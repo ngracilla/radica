@@ -44,3 +44,7 @@ Changes are planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec) befo
 ## Credits
 
 The word cards use [Instrument Serif](https://github.com/Instrument/instrument-serif), under the [SIL Open Font License](Radica/Radica/Fonts/OFL.txt).
+
+## License
+
+© 2026 Nick Gracilla. All rights reserved. The source is public to share how the app is built. Instrument Serif is under its own [SIL Open Font License](Radica/Radica/Fonts/OFL.txt).
