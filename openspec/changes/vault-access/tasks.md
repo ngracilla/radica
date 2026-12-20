@@ -16,7 +16,7 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 - [ ] 3.1 (you) Create a new vault in iCloud Drive with a few notes, with Keep Downloaded on and cellular data allowed for iCloud Drive; run the app on the iPhone, choose the vault, relaunch, then restart the phone, and check it reopens without a prompt
 - [ ] 3.2 (you) Check that reading, creating, saving and a frontmatter edit show correctly in Obsidian, and that an Obsidian edit appears on returning to the app
-- [ ] 3.3 (you) Edit a note in Obsidian on the iPhone, switch to the app within 2 seconds and save; then edit it on the Mac and save; check no text is lost either time, and tell the agent the result
+- [ ] 3.3 (you) Run this twice, once with the Obsidian edit made on the iPhone (switch to the app within 2 seconds) and once on the Mac. Each time: open a note in the app and type your own line without saving, edit the same note in Obsidian with a different line, return to the app and save. Check that the note holds Obsidian's line and a "(Radica copy …)" note holds yours, also after reopening the note, and tell the agent the result
 - [ ] 3.4 (you) Create a note on the Mac and check it appears in the list, and clip a page with the Web Clipper on the Mac and the iPhone and check it appears; create 1,000 notes with a script the agent provides and check the list opens in about 2 seconds
 - [ ] 3.5 (agent) Apply what 3.3 and 3.4 found and verify the unit tests pass; if text can still be lost, revise the design before continuing
 

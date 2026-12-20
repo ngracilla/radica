@@ -21,7 +21,8 @@ The spike left some checks untested: saving within about 2 seconds of an Obsidia
 - **Bookmark kept in the app's preferences.** The spike's way of saving the picked folder worked across relaunch and restart. Alternative: the Keychain, which adds nothing for a folder reference.
 - **File coordination on every read and write**, so the app cooperates with iCloud and Obsidian.
 - **Saving compares before writing.** A save reads the note inside the coordinated write and writes only if it still equals the text that was loaded; otherwise the app's text goes to a new note named `<name> (Radica copy <timestamp>).md` beside it. Alternatives: last write wins, which loses text; a merge, which is more than a single-line change needs and risks mangling a note.
-- **Timing gap.** Obsidian may write a moment after the user stops typing, so a save in that gap sees an unchanged note. The first spike attempt may have been this. The save re-reads the note immediately before writing, and the app checks the note again shortly after saving and keeps both versions if it changed. Whether this is enough is verified on the iPhone, not assumed.
+- **A known limit, stated plainly.** Obsidian may write a moment after the user stops typing, or hold an old copy of a note. If it writes after Radica has saved, it can replace Radica's text, and Radica cannot tell that write from the user editing the note on purpose. The first spike attempt may have been this. The save re-reads the note immediately before writing, which closes the gap before the save and nothing after it. Alternatives: a private copy of every save, which needs a place to recover it from, and a copy note on every save, which clutters the vault. Neither is added now; if text is lost this way in real use, revisit.
+- **Most writing goes elsewhere.** Radica is expected to keep its review state in its own files and to touch vault notes rarely: creating a note, setting a property, saving an edit. That keeps the exposure to the limit above small.
 - **iCloud conflict versions** are read when a note is loaded and kept as notes beside the original.
 - **Not downloaded:** the app asks iCloud for the file and shows a downloading state instead of reading, which would block.
 - **Listing** walks the folder without hidden files, on a background task, so a large vault does not freeze the screen.
@@ -30,7 +31,7 @@ The spike left some checks untested: saving within about 2 seconds of an Obsidia
 
 ## Risks / Trade-offs
 
-- [The app's text is lost when a save lands just before Obsidian writes] → Re-check after saving and keep both versions; test it on the iPhone with a quick switch between the apps, and report the result on #19 if it still loses text.
+- [Obsidian writes an old copy of a note after Radica saved, and Radica's text is lost] → Accepted and documented: the app cannot detect a write that happens after its save. Writes to vault notes are rare. Test a quick switch between the apps on the iPhone, and report on #19 if text is lost.
 - [A copy beside the original clutters the vault] → Copies are rare and named so they can be found; the user is told when one is made.
 - [A free Personal Team install expires after 7 days] → Reinstall from Xcode.
 - [Files stay in iCloud and are not on the phone] → Keep Downloaded and cellular data for iCloud Drive are documented setup; the app still handles the missing file.

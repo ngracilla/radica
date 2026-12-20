@@ -60,8 +60,8 @@ The app SHALL create new notes and save edits to existing notes, and Obsidian SH
 - **WHEN** the app sets a frontmatter property on a note
 - **THEN** the property is added or updated, the other frontmatter and the body are unchanged, and a note without frontmatter gains a frontmatter block
 
-### Requirement: No text is lost
-The app SHALL NOT overwrite a note that has changed since the app loaded it. It SHALL keep both versions: the note as it is on disk stays in place, and the app's text is saved as a new note beside it, and the user is told which.
+### Requirement: Saving never overwrites newer text
+The app SHALL NOT overwrite a note that, at the moment of saving, has changed since the app loaded it. It SHALL keep both versions: the note as it is on disk stays in place, and the app's text is saved as a new note beside it, and the user is told which. A write that another app makes after the save is outside what the app can detect.
 
 #### Scenario: Saving after an edit elsewhere
 - **WHEN** a note is open with unsaved changes, it is edited in Obsidian, and the user saves in the app
