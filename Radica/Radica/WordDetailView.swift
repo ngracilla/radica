@@ -8,17 +8,23 @@ enum WordDetailTab: String, CaseIterable, Hashable {
 
 struct WordDetailView: View {
     let word: Word
-    let initialTab: WordDetailTab
     @Environment(\.dismiss) private var dismiss
     @State private var selectedTab: WordDetailTab
 
     init(word: Word, initialTab: WordDetailTab = .examples) {
         self.word = word
-        self.initialTab = initialTab
-        _selectedTab = State(initialValue: initialTab)
+        _selectedTab = State(initialValue: Self.normalizedTab(initialTab, for: word))
     }
 
     private var availableTabs: [WordDetailTab] {
+        Self.availableTabs(for: word)
+    }
+
+    static func normalizedTab(_ tab: WordDetailTab, for word: Word) -> WordDetailTab {
+        availableTabs(for: word).contains(tab) ? tab : availableTabs(for: word).first ?? .examples
+    }
+
+    private static func availableTabs(for word: Word) -> [WordDetailTab] {
         WordDetailTab.allCases.filter { tab in
             switch tab {
             case .examples:
@@ -32,31 +38,33 @@ struct WordDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                header
-                definition
-                if !availableTabs.isEmpty {
-                    tabBar
-                    tabContent
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    header
+                    definition
+                    if !availableTabs.isEmpty {
+                        tabBar
+                        tabContent
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                .padding(.bottom, 40)
+            }
+            .scrollIndicators(.hidden)
+            .foregroundStyle(Color.cardText)
+            .background(Color.cardBackground)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Chiudi") {
+                        dismiss()
+                    }
+                    .foregroundStyle(Color.cardText)
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 24)
-            .padding(.bottom, 40)
+            .preferredColorScheme(.dark)
         }
-        .scrollIndicators(.hidden)
-        .foregroundStyle(Color.cardText)
-        .background(Color.cardBackground)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Chiudi") {
-                    dismiss()
-                }
-                .foregroundStyle(Color.cardText)
-            }
-        }
-        .preferredColorScheme(.dark)
     }
 
     private var header: some View {

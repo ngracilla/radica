@@ -37,6 +37,11 @@ struct WordTests {
         #expect(words.filter { $0.partOfSpeech == .adverb }.allSatisfy { $0.forms.isEmpty })
     }
 
+    @Test func detailTabFallsBackWhenRequestedTabIsUnavailable() {
+        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .adverb }!) == .examples)
+        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .verb }!) == .forms)
+    }
+
     @Test(arguments: [
         (PartOfSpeech.noun, Gender.masculine as Gender?, "s.m."),
         (.noun, .feminine, "s.f."),
