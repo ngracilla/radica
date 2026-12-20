@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Presents one Italian word at a time as a calm, readable card, so the user can take in the word and its meaning and move on to the next.
+Presents one Italian word at a time as a calm, readable card, so the user can take in the word, try to recall its meaning, and move on to the next.
 
 ## Requirements
 

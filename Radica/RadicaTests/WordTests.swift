@@ -23,6 +23,25 @@ struct WordTests {
         #expect(words.filter { $0.partOfSpeech == .noun }.allSatisfy { $0.gender != nil })
     }
 
+    @Test func everySampleHasDefinitionAndExamples() {
+        #expect(words.allSatisfy { !$0.definition.isEmpty && !$0.examples.isEmpty })
+    }
+
+    @Test func everyExampleEmphasizesTextInItsSentence() {
+        #expect(words.flatMap(\.examples).allSatisfy {
+            !$0.emphasizedText.isEmpty && $0.sentence.contains($0.emphasizedText)
+        })
+    }
+
+    @Test func adverbsHaveNoForms() {
+        #expect(words.filter { $0.partOfSpeech == .adverb }.allSatisfy { $0.forms.isEmpty })
+    }
+
+    @Test func detailTabFallsBackWhenRequestedTabIsUnavailable() {
+        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .adverb }!) == .examples)
+        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .verb }!) == .forms)
+    }
+
     @Test(arguments: [
         (PartOfSpeech.noun, Gender.masculine as Gender?, "s.m."),
         (.noun, .feminine, "s.f."),

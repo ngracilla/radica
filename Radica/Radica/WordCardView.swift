@@ -1,26 +1,51 @@
 import SwiftUI
 
-/// One word, poster style: the lemma at the top, its definition at the bottom.
+/// One word, poster style: the lemma and metadata at the top, with a detail hint.
 struct WordCardView: View {
     let word: Word
+    var opensDetailOnLaunch = false
+    var initialTab: WordDetailTab = .examples
+    @State private var isDetailPresented: Bool
+
+    init(word: Word, opensDetailOnLaunch: Bool = false, initialTab: WordDetailTab = .examples) {
+        self.word = word
+        self.opensDetailOnLaunch = opensDetailOnLaunch
+        self.initialTab = initialTab
+        _isDetailPresented = State(initialValue: opensDetailOnLaunch)
+    }
 
     var body: some View {
         GeometryReader { screen in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    heading
-                    Spacer(minLength: 48)
-                    meaning
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 48)
-                // At least a screen tall, so the two groups sit at its ends.
-                .frame(maxWidth: .infinity, minHeight: screen.size.height, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                heading
+                Spacer(minLength: 48)
+                hint
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 48)
+            .frame(maxWidth: .infinity, minHeight: screen.size.height, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isDetailPresented = true
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24)
+                    .onEnded { value in
+                        guard value.translation.height < -50,
+                              abs(value.translation.height) > abs(value.translation.width)
+                        else { return }
+                        isDetailPresented = true
+                    }
+            )
         }
         .foregroundStyle(Color.cardText)
         .background(Color.cardBackground)
+        .sheet(isPresented: $isDetailPresented) {
+            WordDetailView(word: word, initialTab: initialTab)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.cardBackground)
+        }
     }
 
     private var heading: some View {
@@ -40,13 +65,14 @@ struct WordCardView: View {
         }
     }
 
-    private var meaning: some View {
+    private var hint: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(word.partOfSpeechLabel)
                 .font(.callout)
                 .foregroundStyle(Color.cardSecondaryText)
-            Text(word.definition)
-                .font(AppFont.serif(size: 34, relativeTo: .largeTitle))
+            Text("Tocca per la definizione")
+                .font(.callout)
+                .foregroundStyle(Color.cardSecondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
