@@ -1,0 +1,48 @@
+import Testing
+import UIKit
+@testable import Radica
+
+struct WordTests {
+    private let words = Word.samples
+
+    @Test func sampleIDsAreUnique() {
+        #expect(Set(words.map(\.id)).count == words.count)
+    }
+
+    @Test func samplesCoverTheCardCases() {
+        #expect((5...10).contains(words.count))
+        #expect(words.contains { $0.gender == .masculine && $0.partOfSpeech == .noun })
+        #expect(words.contains { $0.gender == .feminine && $0.partOfSpeech == .noun })
+        #expect(words.contains { $0.partOfSpeech == .verb })
+        #expect(words.contains { $0.partOfSpeech == .adjective })
+        #expect(words.contains { $0.lemma.count >= 20 })
+        #expect(words.contains { $0.ipa == nil })
+    }
+
+    @Test func everyNounHasAGender() {
+        #expect(words.filter { $0.partOfSpeech == .noun }.allSatisfy { $0.gender != nil })
+    }
+
+    @Test(arguments: [
+        (PartOfSpeech.noun, Gender.masculine as Gender?, "s.m."),
+        (.noun, .feminine, "s.f."),
+        (.verb, nil, "v."),
+        (.adjective, nil, "agg."),
+        (.adverb, nil, "avv."),
+    ])
+    func partOfSpeechLabel(partOfSpeech: PartOfSpeech, gender: Gender?, label: String) {
+        let word = Word(id: "x", lemma: "x", partOfSpeech: partOfSpeech, gender: gender, definition: "x")
+        #expect(word.partOfSpeechLabel == label)
+    }
+
+    @Test func startsOnTheRequestedWordOrTheFirst() {
+        #expect(ContentView.startID(requested: words[2].id, in: words) == words[2].id)
+        #expect(ContentView.startID(requested: "missing", in: words) == words[0].id)
+        #expect(ContentView.startID(requested: nil, in: words) == words[0].id)
+    }
+
+    @Test func bundledSerifLoadsByName() {
+        #expect(AppFont.isRegistered)
+        #expect(UIFont(name: AppFont.serifName, size: 20)?.fontName == AppFont.serifName)
+    }
+}

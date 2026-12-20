@@ -21,11 +21,11 @@ The project SHALL contain at least one automated test that runs from the command
 - **THEN** the tests run and pass
 
 ### Requirement: Launches in the Simulator
-The app SHALL launch in an iOS Simulator and show a screen with the app name.
+The app SHALL launch in an iOS Simulator and show a word card.
 
 #### Scenario: Simulator launch
 - **WHEN** the app is installed and launched in a simulator
-- **THEN** a screen showing "Radica" appears
+- **THEN** a screen showing a word card appears
 
 ### Requirement: Runs on an iPhone
 The app SHALL install and launch on a physical iPhone signed with the developer's own Apple Account.

@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct RadicaApp: App {
+    init() {
+        _ = AppFont.isRegistered
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
