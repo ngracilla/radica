@@ -20,4 +20,4 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 ## 4. Ship
 
 - [x] 4.1 (agent) Update the `word-card` spec's Purpose, which says the card shows the meaning; verify `openspec validate --specs` and `openspec validate word-detail --strict` pass
-- [ ] 4.2 (agent) Open a pull request that says `Refs #22` and links this change; verify Copilot's review is requested
+- [x] 4.2 (agent) Open a pull request that says `Refs #22` and links this change; verify Copilot's review is requested
