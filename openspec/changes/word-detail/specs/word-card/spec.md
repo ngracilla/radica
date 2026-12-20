@@ -12,7 +12,7 @@ Each card SHALL show one word: its lemma in lowercase (except where Italian spel
 - **THEN** the other content is shown with no placeholder or empty space for the pronunciation
 
 ### Requirement: Card layout
-The card's content SHALL be left-aligned, with the lemma, pronunciation and part of speech near the top of the screen, and the hint "Scorri su per la definizione" near the bottom.
+The card's content SHALL be left-aligned, with the lemma, pronunciation and part of speech near the top of the screen, and the hint "Tocca per la definizione" near the bottom.
 
 #### Scenario: Reading order
 - **WHEN** the card for an adjective with a pronunciation is shown

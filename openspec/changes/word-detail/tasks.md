@@ -14,9 +14,10 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 - [ ] 3.1 (agent) Screenshot the card and each tab, including a verb's forms, normally and at the largest text size; check the spec scenarios, then restore the text size
 - [ ] 3.2 (you) Run on the iPhone; check the panel and read through the new sample content
-- [ ] 3.3 (both) The agent applies adjustments and reruns the tests; you confirm
+- [ ] 3.3 (agent) Apply the adjustments from 3.2 and verify the unit tests pass
+- [ ] 3.4 (you) Confirm the adjustments on the iPhone
 
 ## 4. Ship
 
-- [ ] 4.1 (agent) Update the `word-card` spec's Purpose, which says the card shows the meaning; verify `openspec validate --specs` passes
+- [ ] 4.1 (agent) Update the `word-card` spec's Purpose, which says the card shows the meaning; verify `openspec validate --specs` and `openspec validate word-detail --strict` pass
 - [ ] 4.2 (agent) Open a pull request that says `Refs #22` and links this change; verify Copilot's review is requested
