@@ -1,2 +1,9 @@
 # Private planning notes, kept local
 docs/context/
+
+# Xcode per-user and build files
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.DS_Store
