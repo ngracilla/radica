@@ -27,3 +27,13 @@ Running on the iPhone is done from Xcode.
 - The app target isolates to the main actor by default.
 - Change signing, targets and capabilities in Xcode.
 - The repository is public. `docs/context/` is private and ignored; keep its contents out of tracked files.
+
+## Workflow
+
+These rules apply to any coding agent.
+
+- The backlog is in GitHub Issues. An issue says what and why, an OpenSpec change in `openspec/changes/` says how, and a pull request implements it.
+- Do the tasks marked (agent) in the change's `tasks.md` and stop at those marked (you). Mark a task done only when its check has passed.
+- Commit or push only when asked. Work on a branch: `main` takes changes only through pull requests.
+- A pull request body links the change folder and says `Fixes #N`, or `Refs #N` if part of the issue stays open. Copilot review is requested automatically.
+- Merging is the developer's decision: merge only when asked.
