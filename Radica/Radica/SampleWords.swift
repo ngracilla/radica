@@ -16,7 +16,7 @@ nonisolated extension Word {
         Word(id: "chiacchierone", lemma: "chiacchierone", partOfSpeech: .noun, gender: .masculine, ipa: "kjakkjeˈrone",
              definition: "Persona che parla molto, spesso troppo, e non sa tenere un segreto."),
         Word(id: "precipitevolissimevolmente", lemma: "precipitevolissimevolmente", partOfSpeech: .adverb,
-             ipa: "pretʃipiteˌvolissimevolˈmente",
+             ipa: "pretʃipitevoˌlissimevolˈmente",
              definition: "In modo estremamente precipitoso, con grandissima fretta; si usa soprattutto per scherzo."),
     ]
 }
