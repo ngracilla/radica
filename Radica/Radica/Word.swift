@@ -7,6 +7,34 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     var ipa: String? = nil
     /// In Italian.
     let definition: String
+    let examples: [WordExample]
+    let forms: [WordForm]
+    let synonyms: [String]
+    let origin: String?
+
+    init(
+        id: String,
+        lemma: String,
+        partOfSpeech: PartOfSpeech,
+        gender: Gender? = nil,
+        ipa: String? = nil,
+        definition: String,
+        examples: [WordExample] = [],
+        forms: [WordForm] = [],
+        synonyms: [String] = [],
+        origin: String? = nil
+    ) {
+        self.id = id
+        self.lemma = lemma
+        self.partOfSpeech = partOfSpeech
+        self.gender = gender
+        self.ipa = ipa
+        self.definition = definition
+        self.examples = examples
+        self.forms = forms
+        self.synonyms = synonyms
+        self.origin = origin
+    }
 
     /// The Italian dictionary abbreviation, with the gender for nouns.
     var partOfSpeechLabel: String {
@@ -22,6 +50,16 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         case .adverb: "avv."
         }
     }
+}
+
+nonisolated struct WordExample: Hashable, Sendable {
+    let sentence: String
+    let emphasizedText: String
+}
+
+nonisolated struct WordForm: Hashable, Sendable {
+    let label: String
+    let value: String
 }
 
 nonisolated enum PartOfSpeech: Sendable {
