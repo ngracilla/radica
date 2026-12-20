@@ -13,7 +13,8 @@ Planned next: a detail view for each word and a Lock Screen widget. Later: savin
 ## Requirements
 
 - Xcode 27.3
-- An iPhone or Simulator running iOS 27.0 or later
+- To run the app: an iPhone or Simulator with iOS 27.0 or later
+- To run the unit tests: a Simulator with iOS 27.3 or later
 
 ## Build and test
 
