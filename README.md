@@ -21,6 +21,15 @@ Radica reads and writes an Obsidian vault as a plain folder in iCloud Drive. Obs
 
 If Radica and Obsidian change the same note, Radica keeps both versions: Obsidian's text stays in the note and Radica's goes into a new note beside it, named like `Note (Radica copy …).md`. A write that Obsidian makes after Radica has saved is not detected.
 
+## Web Clipper setup
+
+Radica finds the words you highlight in pages clipped into the vault. Use the Obsidian Web Clipper's default template and change one setting:
+
+1. Set the template's note location to `sources`, a folder at the top of the vault. Clipped notes stay there; Radica never moves them.
+2. Highlight words on the page before clipping. The clipper keeps them in the note as `==word==`, and each highlight is read as a word or expression to learn.
+
+The clipper's other properties (`title`, `source`, `created`, `author`, `published`, `description`, tags) are kept as they are. Two property names are reserved for Radica, which adds them to a note when it has processed it: `radica_processed` and `radica_id`. Do not add them to the template.
+
 ## Requirements
 
 - Xcode 27.3

@@ -5,16 +5,16 @@ Radica extracts the words a reader highlights in Obsidian (#20). For that it has
 ## What Changes
 
 - Clipped pages go to one folder in the vault, `sources`, and stay there. Nothing is moved when Radica has processed a note.
-- A Web Clipper template saves each page with the properties Radica needs and keeps the page's highlights in the note as `==word==`.
-- The template is kept in the repository, so it can be imported again.
-- The names Radica will use for its own frontmatter properties are reserved, so the template never writes them.
+- The Web Clipper's default template, with its note location set to `sources`, already saves each page with the properties Radica needs and keeps the page's highlights in the note as `==word==`. No custom template is needed.
+- The names Radica will use for its own frontmatter properties are reserved, so nothing in the clipper ever writes them.
+- The README says how to set the clipper up.
 
 Not included: any app code, reading or extracting highlights (#20), listing sources (#31), marking a note as processed (#32), and capturing text inside the app (#48).
 
 ## Capabilities
 
 ### New Capabilities
-- `source-capture`: the `sources` folder, the shape of a clipped note, and the template that produces it.
+- `source-capture`: the `sources` folder and the shape of a clipped note.
 
 ### Modified Capabilities
 
@@ -22,7 +22,6 @@ None.
 
 ## Impact
 
-- `docs/clipper/`: the exported Web Clipper template.
 - `README.md`: a short section on setting up the clipper.
 - No app code, no tests, no project file changes.
-- Setup on each device that clips: the template imported in the Web Clipper.
+- Setup on each device that clips: the clipper's default template with its note location set to `sources`.
