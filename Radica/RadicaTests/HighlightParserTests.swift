@@ -104,20 +104,21 @@ struct HighlightParserTests {
     @Test func theSentenceIsOnlyTheSentenceWithTheHighlight() {
         let note = "Era tardi. La ==nebbia== copriva la valle. Nessuno parlava."
         let highlight = HighlightParser.highlights(in: note).first
-        #expect(highlight?.sentence == "La nebbia copriva la valle.")
+        #expect(highlight?.sentence == "La ==nebbia== copriva la valle.")
         #expect(highlight?.paragraph == "Era tardi. La nebbia copriva la valle. Nessuno parlava.")
     }
 
     @Test func titlesDoNotEndASentence() {
         let note = "Ieri il sig. Rossi ha incontrato la dott. Bianchi e il ==crepuscolo== era vicino."
         #expect(HighlightParser.highlights(in: note).first?.sentence ==
-                "Ieri il sig. Rossi ha incontrato la dott. Bianchi e il crepuscolo era vicino.")
+                "Ieri il sig. Rossi ha incontrato la dott. Bianchi e il ==crepuscolo== era vicino.")
     }
 
     @Test func linksBoldAndImagesBecomeReadableText() {
         let note = "Leggi [questa **guida**](https://esempio.it/x) con ==nebbia== e ![foto](a.png) [[Altra nota|un'altra]]."
         let highlight = HighlightParser.highlights(in: note).first
-        #expect(highlight?.sentence == "Leggi questa guida con nebbia e un'altra.")
+        #expect(highlight?.sentence == "Leggi questa guida con ==nebbia== e un'altra.")
+        #expect(highlight?.plainSentence == "Leggi questa guida con nebbia e un'altra.")
     }
 
     @Test func aHighlightInsideALinkOrBoldKeepsOnlyItsWords() {
@@ -129,7 +130,21 @@ struct HighlightParserTests {
 
     @Test func footnoteMarksAndHtmlAreRemoved() {
         let note = "La ==nebbia==[^1] era <b>fitta</b>."
-        #expect(HighlightParser.highlights(in: note).first?.sentence == "La nebbia era fitta.")
+        #expect(HighlightParser.highlights(in: note).first?.sentence == "La ==nebbia== era fitta.")
+    }
+
+    @Test func theSentenceMarksTheHighlightThatWasMeantNotAnEarlierSameWord() {
+        let highlight = HighlightParser.highlights(in: "La nebbia copriva la ==nebbia==.").first
+        #expect(highlight?.sentence == "La nebbia copriva la ==nebbia==.")
+    }
+
+    @Test func aCodeLineThatStartsWithTheFenceDoesNotEndTheBlock() {
+        let note = "```\n```swift\nlet a = ==x==\n```\nPoi ==parola== qui."
+        #expect(found(note) == ["parola"])
+    }
+
+    @Test func aLongerClosingFenceEndsTheBlock() {
+        #expect(found("````\n==dentro==\n`````\nFuori ==parola==.") == ["parola"])
     }
 
     @Test func aNoteWithoutHighlightsHasNone() {

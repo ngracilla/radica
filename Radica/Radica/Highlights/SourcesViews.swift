@@ -20,7 +20,7 @@ struct SourcesSection: View {
                 }
                 ForEach(model.sources) { source in
                     NavigationLink {
-                        SourceView(source: source, vaultName: vaultName)
+                        SourceView(model: model, sourceID: source.id, vaultName: vaultName)
                     } label: {
                         SourceRow(source: source)
                     }
@@ -46,17 +46,28 @@ private struct SourceRow: View {
     }
 }
 
-/// One source: its highlights with their sentences.
+/// One source: its highlights with their sentences. It follows the model, so a rescan updates it.
 struct SourceView: View {
-    let source: Source
+    let model: SourcesModel
+    let sourceID: URL
     let vaultName: String
 
     @State private var message = ""
 
+    private var source: Source? { model.sources.first { $0.id == sourceID } }
+
     var body: some View {
+        if let source {
+            content(source)
+        } else {
+            Text("This note is no longer in sources.").font(.footnote)
+        }
+    }
+
+    private func content(_ source: Source) -> some View {
         List {
             Section {
-                Button("Open in Obsidian") { Task { await openInObsidian() } }
+                Button("Open in Obsidian") { Task { await openInObsidian(source) } }
                 if !message.isEmpty {
                     Text(message).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -73,7 +84,7 @@ struct SourceView: View {
                 ForEach(Array(source.highlights.enumerated()), id: \.offset) { _, highlight in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(highlight.text).font(.headline)
-                        Text(Self.emphasized(highlight.sentence, highlight.text)).font(.subheadline)
+                        Text(Self.emphasized(highlight.sentence)).font(.subheadline)
                     }
                 }
             }
@@ -82,7 +93,7 @@ struct SourceView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func openInObsidian() async {
+    private func openInObsidian(_ source: Source) async {
         guard let url = ObsidianLink.url(vault: vaultName, notePath: source.note.path) else {
             message = "Could not make an address for this note."
             return
@@ -94,11 +105,13 @@ struct SourceView: View {
         }
     }
 
-    /// The sentence with the highlighted words in bold.
-    static func emphasized(_ sentence: String, _ text: String) -> AttributedString {
-        var result = AttributedString(sentence)
-        if let range = result.range(of: text) {
-            result[range].font = .subheadline.bold()
+    /// The sentence with the text between `==` marks in bold and the marks themselves left out.
+    static func emphasized(_ sentence: String) -> AttributedString {
+        var result = AttributedString()
+        for (index, part) in sentence.components(separatedBy: "==").enumerated() {
+            var piece = AttributedString(part)
+            if index % 2 == 1 { piece.font = .subheadline.bold() }
+            result += piece
         }
         return result
     }

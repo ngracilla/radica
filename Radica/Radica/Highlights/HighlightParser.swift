@@ -32,7 +32,7 @@ nonisolated enum HighlightParser {
 
         var blocks: [Block] = []
         var current: Block?
-        var fence: String?
+        var fence: (character: Character, length: Int)?
         var inMath = false
         func flush() {
             if let block = current { blocks.append(block) }
@@ -41,18 +41,22 @@ nonisolated enum HighlightParser {
 
         for line in lines[start...] {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if let marker = fence {
-                if trimmed.hasPrefix(marker) { fence = nil }
+            if let open = fence {
+                // Only a line of nothing but the fence, as long as the opening one, ends the block.
+                if trimmed.count >= open.length, trimmed.allSatisfy({ $0 == open.character }) { fence = nil }
                 continue
             }
             if inMath {
                 if trimmed.hasSuffix("$$") { inMath = false }
                 continue
             }
-            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
-                flush()
-                fence = String(trimmed.prefix(3))
-                continue
+            if let first = trimmed.first, first == "`" || first == "~" {
+                let length = trimmed.prefix { $0 == first }.count
+                if length >= 3 {
+                    flush()
+                    fence = (first, length)
+                    continue
+                }
             }
             if trimmed.hasPrefix("$$") {
                 flush()
@@ -136,7 +140,10 @@ nonisolated enum HighlightParser {
                 guard !text.isEmpty else { continue }
                 let first = sentences.first { $0.contains(from) } ?? readable.startIndex..<readable.endIndex
                 let last = sentences.first { $0.contains(index) || $0.upperBound == index } ?? first
-                let sentence = withoutMarkers(String(readable[first.lowerBound..<last.upperBound]))
+                // The sentence keeps its highlights as ==text==, so they can be shown where they are.
+                let sentence = String(readable[first.lowerBound..<last.upperBound])
+                    .replacingOccurrences(of: open, with: "==")
+                    .replacingOccurrences(of: close, with: "==")
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 found.append(Highlight(text: text, sentence: sentence, paragraph: paragraph, blockKind: block.kind))
             }

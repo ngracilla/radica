@@ -50,7 +50,7 @@ The app SHALL NOT treat `==` as a highlight inside frontmatter, fenced code bloc
 - **THEN** no highlight is found there
 
 ### Requirement: Highlights keep their context
-Each highlight SHALL keep its text, its sentence, its paragraph and the note it came from. The sentence and the paragraph SHALL be readable text, without highlight markers, link addresses or emphasis marks.
+Each highlight SHALL keep its text, its sentence, its paragraph and the note it came from. The sentence and the paragraph SHALL be readable text, without link addresses or emphasis marks; highlights in the sentence SHALL stay marked as `==text==`.
 
 #### Scenario: Sentence
 - **WHEN** a paragraph has several sentences and one holds a highlight
