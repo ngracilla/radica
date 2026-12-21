@@ -6,9 +6,20 @@ A native iPhone app for building an Italian vocabulary from real reading. Mac an
 
 ## Status
 
-Early development. The app shows word cards for a few built-in sample words, swiped left and right.
+Early development. The app shows word cards for a few built-in sample words, swiped left and right, with a detail panel for each word. It can open an Obsidian vault in iCloud Drive and read, create and save notes in it.
 
-Planned next: a detail view for each word and a Lock Screen widget. Later: saving words from your own reading and reviewing them with spaced repetition.
+Planned next: a Lock Screen widget. Later: saving words from your own reading and reviewing them with spaced repetition.
+
+## Vault setup
+
+Radica reads and writes an Obsidian vault as a plain folder in iCloud Drive. Obsidian Sync is not supported. On each device (iPhone, and later Mac and iPad):
+
+1. Keep the vault in iCloud Drive, in the `Obsidian` folder.
+2. Turn on **Keep Downloaded** for the vault folder: in the Files app on iPhone or iPad, touch and hold the folder; in Finder on Mac, Control-click it.
+3. Allow cellular data for iCloud Drive: Settings > your name > iCloud > Drive, or Settings > Cellular > iCloud Drive. Without it, changes made away from Wi-Fi stay on the phone.
+4. In the app, tap the folder button on the cards and choose the vault folder once.
+
+If Radica and Obsidian change the same note, Radica keeps both versions: Obsidian's text stays in the note and Radica's goes into a new note beside it, named like `Note (Radica copy …).md`. A write that Obsidian makes after Radica has saved is not detected.
 
 ## Requirements
 
