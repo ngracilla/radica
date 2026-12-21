@@ -80,15 +80,22 @@ nonisolated enum VaultFiles {
     /// A name for a new note beside `url`, such as `Note (Radica copy 20261220-120000-123).md`.
     static func copyURL(beside url: URL, label: String) -> URL {
         let name = url.deletingPathExtension().lastPathComponent
-        return url.deletingLastPathComponent().appending(path: "\(name) (\(label) \(stamp())).md")
+        // The random part keeps names apart when several copies are made in the same millisecond.
+        let unique = UUID().uuidString.prefix(4).lowercased()
+        return url.deletingLastPathComponent().appending(path: "\(name) (\(label) \(stamp())-\(unique)).md")
     }
 
     /// Sets one frontmatter property and leaves the rest alone. A note without frontmatter gains a block.
+    /// Notes with Windows line endings (CRLF) keep them.
     static func settingProperty(_ key: String, to value: String, in text: String) -> String {
+        let crlf = text.contains("\r\n")
+        let ending = crlf ? "\r" : ""
         var lines = text.components(separatedBy: "\n")
-        let line = "\(key): \(value)"
-        guard lines.first == "---", let end = lines.dropFirst().firstIndex(of: "---") else {
-            return "---\n\(line)\n---\n" + text
+        let line = "\(key): \(value)\(ending)"
+        let delimiter = "---\(ending)"
+        guard lines.first == delimiter, let end = lines.dropFirst().firstIndex(of: delimiter) else {
+            let newline = crlf ? "\r\n" : "\n"
+            return "---\(newline)\(key): \(value)\(newline)---\(newline)" + text
         }
         if let existing = lines[1..<end].firstIndex(where: { $0.hasPrefix("\(key):") }) {
             lines[existing] = line

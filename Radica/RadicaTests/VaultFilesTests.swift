@@ -69,10 +69,19 @@ struct VaultFilesTests {
         #expect(VaultFiles.notes(in: url.deletingLastPathComponent()).count == 2)
     }
 
+    @Test func copyNamesStayApartWithinTheSameMillisecond() {
+        let url = URL(filePath: "/vault/note.md")
+        let names = Set((0..<200).map { _ in VaultFiles.copyURL(beside: url, label: "iCloud copy").lastPathComponent })
+        #expect(names.count == 200)
+    }
+
     @Test(arguments: [
         ("body", "---\nk: 2\n---\nbody"),
         ("---\na: 1\n---\nbody", "---\na: 1\nk: 2\n---\nbody"),
         ("---\nk: 1\na: 1\n---\nbody", "---\nk: 2\na: 1\n---\nbody"),
+        ("---\r\na: 1\r\n---\r\nbody", "---\r\na: 1\r\nk: 2\r\n---\r\nbody"),
+        ("---\r\nk: 1\r\n---\r\nbody", "---\r\nk: 2\r\n---\r\nbody"),
+        ("one\r\ntwo", "---\r\nk: 2\r\n---\r\none\r\ntwo"),
     ])
     func setsAProperty(text: String, expected: String) {
         #expect(VaultFiles.settingProperty("k", to: "2", in: text) == expected)

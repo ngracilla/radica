@@ -68,7 +68,10 @@ final class VaultModel {
 
     func refresh() async {
         guard let url = vaultURL else { return }
-        notes = await Task.detached { VaultFiles.notes(in: url) }.value
+        let found = await Task.detached { VaultFiles.notes(in: url) }.value
+        // The vault may have been forgotten or replaced while the folder was being read.
+        guard vaultURL == url else { return }
+        notes = found
     }
 
     /// Creates an empty note at the top of the vault.

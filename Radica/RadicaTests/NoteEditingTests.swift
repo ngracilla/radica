@@ -6,8 +6,9 @@ private final class FakeICloud: ICloudFiles {
     /// How many times `isDownloaded` says no before the file arrives.
     var checksUntilDownloaded = 0
     var downloadRequests = 0
-    var conflicts: [String] = []
-    var resolved = false
+    /// The versions iCloud has set aside; nil means one that cannot be read.
+    var conflicts: [String?] = []
+    private(set) var resolvedIndexes: Set<Int> = []
 
     func isDownloaded(_ url: URL) -> Bool {
         if checksUntilDownloaded > 0 {
@@ -18,8 +19,15 @@ private final class FakeICloud: ICloudFiles {
     }
 
     func requestDownload(of url: URL) throws { downloadRequests += 1 }
-    func conflictTexts(of url: URL) -> [String] { conflicts }
-    func markConflictsResolved(of url: URL) { resolved = true }
+    func conflictVersions(of url: URL) -> [ConflictVersion] {
+        conflicts.enumerated()
+            .filter { !resolvedIndexes.contains($0.offset) }
+            .map { ConflictVersion(text: $0.element, token: $0.offset) }
+    }
+
+    func resolve(_ versions: [ConflictVersion], of url: URL) {
+        for version in versions { resolvedIndexes.insert(version.token as! Int) }
+    }
 }
 
 @MainActor
@@ -42,7 +50,7 @@ struct NoteEditingTests {
     @Test func showsObsidiansEditWhenThereIsNoUnsavedText() async throws {
         let (editing, url) = try await open("old")
         try "from obsidian".write(to: url, atomically: true, encoding: .utf8)
-        editing.checkForOutsideChanges()
+        await editing.checkForOutsideChanges()
         #expect(editing.text == "from obsidian")
         #expect(!editing.hasUnsavedChanges)
     }
@@ -51,7 +59,7 @@ struct NoteEditingTests {
         let (editing, url) = try await open("old")
         editing.text = "from radica"
         try "from obsidian".write(to: url, atomically: true, encoding: .utf8)
-        editing.checkForOutsideChanges()
+        await editing.checkForOutsideChanges()
         #expect(editing.text == "from radica")
         #expect(editing.message.contains("unsaved text is kept"))
     }
@@ -59,7 +67,7 @@ struct NoteEditingTests {
     @Test func savesAnEdit() async throws {
         let (editing, url) = try await open("old")
         editing.text = "new"
-        editing.save()
+        await editing.save()
         #expect(try VaultFiles.read(url) == "new")
         #expect(!editing.hasUnsavedChanges)
         #expect(editing.keptCopies.isEmpty)
@@ -69,7 +77,7 @@ struct NoteEditingTests {
         let (editing, url) = try await open("old")
         editing.text = "from radica"
         try "from obsidian".write(to: url, atomically: true, encoding: .utf8)
-        editing.save()
+        await editing.save()
         #expect(try VaultFiles.read(url) == "from obsidian")
         #expect(editing.text == "from obsidian")
         let copy = try #require(editing.keptCopies.first)
@@ -80,7 +88,7 @@ struct NoteEditingTests {
     @Test func setsAFrontmatterProperty() async throws {
         let (editing, url) = try await open("body")
         editing.setProperty("k", to: "v")
-        editing.save()
+        await editing.save()
         #expect(try VaultFiles.read(url) == "---\nk: v\n---\nbody")
     }
 
@@ -108,7 +116,7 @@ struct NoteEditingTests {
         let icloud = FakeICloud()
         icloud.conflicts = ["version one", "version two"]
         let (editing, url) = try await open("current", icloud: icloud)
-        #expect(icloud.resolved)
+        #expect(icloud.resolvedIndexes == [0, 1])
         #expect(editing.keptCopies.count == 2)
         #expect(try VaultFiles.read(url) == "current")
         let texts = try editing.keptCopies.map { try VaultFiles.read($0) }.sorted()
@@ -119,6 +127,34 @@ struct NoteEditingTests {
     @Test func leavesTheNoteAloneWhenICloudHasNoOtherVersions() async throws {
         let icloud = FakeICloud()
         _ = try await open("current", icloud: icloud)
-        #expect(!icloud.resolved)
+        #expect(icloud.resolvedIndexes.isEmpty)
+    }
+
+    @Test func leavesAVersionThatCannotBeReadWithICloud() async throws {
+        let icloud = FakeICloud()
+        icloud.conflicts = ["one", nil, "three"]
+        let (editing, _) = try await open("current", icloud: icloud)
+        #expect(icloud.resolvedIndexes == [0, 2])
+        #expect(editing.keptCopies.count == 2)
+        #expect(editing.message.contains("still kept by iCloud"))
+    }
+
+    @Test func doesNotResolveAVersionThatArrivedAfterItWasRead() async throws {
+        let icloud = FakeICloud()
+        icloud.conflicts = ["one"]
+        let (editing, _) = try await open("current", icloud: icloud)
+        icloud.conflicts.append("late")
+        #expect(icloud.resolvedIndexes == [0])
+        await editing.load()
+        #expect(icloud.resolvedIndexes == [0, 1])
+        #expect(editing.keptCopies.count == 2)
+    }
+
+    @Test func savesSeveralVersionsMadeAtTheSameTimeAsSeparateNotes() async throws {
+        let icloud = FakeICloud()
+        icloud.conflicts = (1...20).map { "version \($0)" }
+        let (editing, _) = try await open("current", icloud: icloud)
+        #expect(Set(editing.keptCopies).count == 20)
+        #expect(icloud.resolvedIndexes.count == 20)
     }
 }

@@ -29,7 +29,7 @@ struct VaultNoteView: View {
         .navigationTitle(editing.url.deletingPathExtension().lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button("Save") { editing.save() }
+            Button("Save") { Task { await editing.save() } }
                 .disabled(editing.phase != .ready || !editing.hasUnsavedChanges)
             Menu("More", systemImage: "ellipsis.circle") {
                 Button("Add property") {
@@ -41,7 +41,7 @@ struct VaultNoteView: View {
         }
         .task { await editing.load() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { editing.checkForOutsideChanges() }
+            if phase == .active { Task { await editing.checkForOutsideChanges() } }
         }
     }
 }

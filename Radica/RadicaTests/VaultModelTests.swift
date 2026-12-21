@@ -66,6 +66,35 @@ struct VaultModelTests {
         #expect(!reason.isEmpty)
     }
 
+    @Test func ignoresAListingThatFinishesAfterTheVaultWasForgotten() async throws {
+        let vault = try makeTempVault()
+        try VaultFiles.create("x", at: vault.appending(path: "a.md"))
+        let model = VaultModel(bookmarks: MemoryBookmarkStore())
+        model.choose(vault)
+        let listing = Task { await model.refresh() }
+        await Task.yield()
+        model.forget()
+        await listing.value
+        #expect(model.notes.isEmpty)
+        #expect(model.state == .none)
+    }
+
+    @Test func ignoresAListingOfTheVaultThatWasReplaced() async throws {
+        let first = try makeTempVault()
+        try VaultFiles.create("x", at: first.appending(path: "first.md"))
+        let second = try makeTempVault()
+        try VaultFiles.create("x", at: second.appending(path: "second.md"))
+        let model = VaultModel(bookmarks: MemoryBookmarkStore())
+        model.choose(first)
+        let listing = Task { await model.refresh() }
+        await Task.yield()
+        model.choose(second)
+        await listing.value
+        #expect(model.notes.isEmpty || model.notes.map(\.path) == ["second.md"])
+        await model.refresh()
+        #expect(model.notes.map(\.path) == ["second.md"])
+    }
+
     @Test func createsANoteWithoutReplacingOthers() async throws {
         let vault = try makeTempVault()
         try VaultFiles.create("keep", at: vault.appending(path: "a.md"))

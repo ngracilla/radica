@@ -59,7 +59,8 @@ final class NoteEditing {
             }
         }
         do {
-            let content = try VaultFiles.read(url)
+            let url = url
+            let content = try await Task.detached { try VaultFiles.read(url) }.value
             text = content
             loaded = content
             phase = .ready
@@ -71,11 +72,13 @@ final class NoteEditing {
     }
 
     /// Call when the app returns to the foreground. Shows Obsidian's edits, but never replaces unsaved text.
-    func checkForOutsideChanges() {
-        guard phase == .ready, let loaded else { return }
+    func checkForOutsideChanges() async {
+        guard phase == .ready, loaded != nil else { return }
         do {
-            let onDisk = try VaultFiles.read(url)
-            guard onDisk != loaded else { return }
+            let url = url
+            let onDisk = try await Task.detached { try VaultFiles.read(url) }.value
+            // The note may have been loaded or saved while the file was being read.
+            guard let loaded, onDisk != loaded else { return }
             if text == loaded {
                 text = onDisk
                 self.loaded = onDisk
@@ -88,17 +91,21 @@ final class NoteEditing {
         }
     }
 
-    func save() {
+    func save() async {
         guard phase == .ready, let loaded else { return }
+        let saving = text
         do {
-            switch try VaultFiles.save(text, to: url, loaded: loaded) {
+            let url = url
+            let result = try await Task.detached { try VaultFiles.save(saving, to: url, loaded: loaded) }.value
+            switch result {
             case .saved:
-                self.loaded = text
+                self.loaded = saving
                 message = "Saved."
             case .keptBoth(let copy):
                 keptCopies.append(copy)
-                let onDisk = try VaultFiles.read(url)
-                text = onDisk
+                let onDisk = try await Task.detached { try VaultFiles.read(url) }.value
+                // Text typed while saving stays on screen.
+                if text == saving { text = onDisk }
                 self.loaded = onDisk
                 message = "The note had changed. Your text is saved as \(copy.lastPathComponent)."
             }
@@ -112,22 +119,37 @@ final class NoteEditing {
         text = VaultFiles.settingProperty(key, to: value, in: text)
     }
 
+    /// Saves each version iCloud set aside as a note, and resolves only the versions that were saved.
     private func keepConflictVersions() {
-        let versions = icloud.conflictTexts(of: url)
+        let versions = icloud.conflictVersions(of: url)
         guard !versions.isEmpty else { return }
+        var saved: [ConflictVersion] = []
         var copies: [URL] = []
-        do {
-            for version in versions {
-                let copy = VaultFiles.copyURL(beside: url, label: "iCloud copy")
-                try VaultFiles.create(version, at: copy)
-                copies.append(copy)
+        var failures = 0
+        for version in versions {
+            guard let text = version.text else {
+                failures += 1
+                continue
             }
-            icloud.markConflictsResolved(of: url)
-            keptCopies += copies
-            message = "iCloud had set aside \(versions.count) other version\(versions.count == 1 ? "" : "s"). Saved as \(copies.map(\.lastPathComponent).joined(separator: ", "))."
-        } catch {
-            message = "iCloud has other versions of this note and they could not be saved: \(error.localizedDescription)"
+            let copy = VaultFiles.copyURL(beside: url, label: "iCloud copy")
+            do {
+                try VaultFiles.create(text, at: copy)
+                saved.append(version)
+                copies.append(copy)
+            } catch {
+                failures += 1
+            }
         }
+        icloud.resolve(saved, of: url)
+        keptCopies += copies
+        var parts: [String] = []
+        if !copies.isEmpty {
+            parts.append("iCloud had set aside \(copies.count) other version\(copies.count == 1 ? "" : "s"). Saved as \(copies.map(\.lastPathComponent).joined(separator: ", ")).")
+        }
+        if failures > 0 {
+            parts.append("\(failures) other version\(failures == 1 ? "" : "s") could not be saved and \(failures == 1 ? "is" : "are") still kept by iCloud.")
+        }
+        message = parts.joined(separator: " ")
     }
 
     private func fail(_ message: String) {
