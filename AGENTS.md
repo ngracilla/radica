@@ -35,5 +35,6 @@ These rules apply to any coding agent.
 - The backlog is in GitHub Issues. An issue says what and why, an OpenSpec change in `openspec/changes/` says how, and a pull request implements it.
 - Do the tasks marked (agent) in the change's `tasks.md` and stop at those marked (you). Mark a task done only when its check has passed.
 - Commit or push only when asked. Work on a branch: `main` takes changes only through pull requests.
-- A pull request body links the change folder and says `Fixes #N`, or `Refs #N` if part of the issue stays open. Copilot review is requested automatically.
+- A pull request body links the change folder and says `Fixes #N`, or `Refs #N` if part of the issue stays open. Copilot review is not automatic: the developer turns it on for a pull request when wanted, so do not wait for it or request it.
+- A change takes two pull requests: one that plans it (the artifacts in `openspec/changes/`), and one that builds it. The build pull request archives the change: the last (agent) task in `tasks.md` is to run `openspec archive`, after the (you) checks pass and before merging. Never archive after merging.
 - Merging is the developer's decision: merge only when asked.
