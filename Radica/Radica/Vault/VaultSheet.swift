@@ -8,12 +8,14 @@ struct VaultSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var isPicking = false
+    @State private var sources = SourcesModel()
 
     var body: some View {
         NavigationStack {
             List {
                 statusSection
-                if case .open = model.state {
+                if case .open(let url) = model.state {
+                    SourcesSection(model: sources, vaultName: url.lastPathComponent)
                     notesSection
                 }
             }
@@ -29,9 +31,20 @@ struct VaultSheet: View {
                 Task { await model.refresh() }
             }
         }
-        .task { await model.refresh() }
+        .task(id: model.vaultURL) {
+            await model.refresh()
+            if let url = model.vaultURL {
+                await sources.refresh(vault: url)
+            } else {
+                sources.forget()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.refresh() } }
+            guard phase == .active else { return }
+            Task {
+                await model.refresh()
+                if let url = model.vaultURL { await sources.refresh(vault: url) }
+            }
         }
     }
 
