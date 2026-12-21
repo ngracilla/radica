@@ -37,4 +37,5 @@ These rules apply to any coding agent.
 - Commit or push only when asked. Work on a branch: `main` takes changes only through pull requests.
 - A pull request body links the change folder and says `Fixes #N`, or `Refs #N` if part of the issue stays open. Copilot review is not automatic: the developer turns it on for a pull request when wanted, so do not wait for it or request it.
 - A change takes two pull requests: one that plans it (the artifacts in `openspec/changes/`), and one that builds it. The build pull request archives the change: the last (agent) task in `tasks.md` is to run `openspec archive`, after the (you) checks pass and before merging. Never archive after merging.
+- A branch name says its stage: `<change>-plan` for the planning pull request and `<change>-build` for the build pull request, such as `source-capture-plan` and `source-capture-build`. Never rename a branch that has an open pull request: GitHub closes the pull request.
 - Merging is the developer's decision: merge only when asked.
