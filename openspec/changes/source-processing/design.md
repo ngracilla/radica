@@ -24,12 +24,11 @@ Highlight extraction (#20) reads every note in `sources` on each scan and return
 - **`radica_id` is a UUID, `radica_processed` is an ISO 8601 date and time with the zone.**
 - **Duplicate ids.** After reading the sources, notes that share a `radica_id` are grouped; the note with the earliest `radica_processed` keeps it, ties go to the path that sorts first, and the others get a new id through the same save. Alternative: ignore, rejected because two notes would share every highlight identity.
 - **Processing runs in the background after the scan, on notes that are on the device.** A note not downloaded is skipped, as in the scan. After a write the note is read again so the screen shows its processed state.
-- **Opening at a paragraph uses an Obsidian address that names the block.** The exact form is fixed after the check in task 1.1 on the iPhone, which tries `file=<name>#^<id>` (the `#^` encoded) on a note with a hand-written block id. If Obsidian cannot open a block, the action opens the note as before and the block id still serves the word-note links. A highlight with no block id opens the note.
+- **Opening at a paragraph uses an Obsidian address that names the block:** `obsidian://open?vault=<vault>&file=<name>%23%5E<id>`, with the `#^` encoded. Checked on the iPhone (task 1.1): Obsidian opens the note at that paragraph. The block id still serves the word-note links. A highlight with no block id opens the note.
 
 ## Risks / Trade-offs
 
 - [Obsidian writes the note at the same moment as Radica] → The quiet period makes this rare, and the compare-before-save refuses to overwrite a change it can see. A write by Obsidian after the save is outside what Radica can detect, as in vault access.
 - [Copying a note in Obsidian copies its ids] → The duplicate rule above.
-- [Obsidian does not open a block from an address] → The note opens instead; checked first in task 1.1.
 - [A note is edited by hand while Radica is closed, so a paragraph loses its id] → The next scan adds one; the identity of its highlights changes with it, which is accepted until word notes exist.
 - [Processing rewrites a note that Obsidian has open on another device] → Obsidian reloads a changed file when its own copy is unchanged; checked on the phone in task 4.2.
