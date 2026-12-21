@@ -77,6 +77,23 @@ nonisolated enum VaultFiles {
         return try result.get()
     }
 
+    /// Replaces the note's text only if it still holds `loaded`, read again at the moment of saving.
+    /// Unlike `save`, it never makes a copy: when the note has changed it returns false and writes nothing.
+    static func replace(_ text: String, at url: URL, ifStill loaded: String) throws -> Bool {
+        var coordinationError: NSError?
+        var result: Result<Bool, Error>?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
+            result = Result {
+                guard try String(contentsOf: url, encoding: .utf8) == loaded else { return false }
+                try text.write(to: url, atomically: true, encoding: .utf8)
+                return true
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let result else { throw CocoaError(.fileWriteUnknown) }
+        return try result.get()
+    }
+
     /// A name for a new note beside `url`, such as `Note (Radica copy 20261220-120000-123).md`.
     static func copyURL(beside url: URL, label: String) -> URL {
         let name = url.deletingPathExtension().lastPathComponent

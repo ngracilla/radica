@@ -10,10 +10,35 @@ nonisolated enum HighlightParser {
     struct Block: Equatable {
         var kind: BlockKind
         var lines: [String]
+        /// The line of the note (counted from 0) where the block ends.
+        var lastLine: Int
+    }
+
+    /// What reading a note finds: its highlights, and the plain paragraphs with a highlight but no block id.
+    struct Analysis: Equatable {
+        var highlights: [Highlight] = []
+        /// The last line of each plain paragraph that has a highlight and no block id.
+        var paragraphsWithoutID: [Int] = []
+        /// Whether some plain paragraph has a highlight.
+        var hasPlainParagraphHighlight = false
     }
 
     static func highlights(in note: String) -> [Highlight] {
-        blocks(in: note).flatMap(highlights(in:))
+        analyze(note).highlights
+    }
+
+    static func analyze(_ note: String) -> Analysis {
+        var analysis = Analysis()
+        for block in blocks(in: note) {
+            let found = highlights(in: block)
+            guard let first = found.first else { continue }
+            analysis.highlights += found
+            if block.kind == .paragraph {
+                analysis.hasPlainParagraphHighlight = true
+                if first.blockID == nil { analysis.paragraphsWithoutID.append(block.lastLine) }
+            }
+        }
+        return analysis
     }
 
     // MARK: Blocks
@@ -39,7 +64,8 @@ nonisolated enum HighlightParser {
             current = nil
         }
 
-        for line in lines[start...] {
+        for (offset, line) in lines[start...].enumerated() {
+            let number = start + offset
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if let open = fence {
                 // Only a line of nothing but the fence, as long as the opening one, ends the block.
@@ -71,20 +97,22 @@ nonisolated enum HighlightParser {
             switch kind {
             case .heading, .listItem, .tableRow:
                 flush()
-                current = Block(kind: kind, lines: [content])
+                current = Block(kind: kind, lines: [content], lastLine: number)
             case .quote:
                 if current?.kind == .quote {
                     current?.lines.append(content)
+                    current?.lastLine = number
                 } else {
                     flush()
-                    current = Block(kind: .quote, lines: [content])
+                    current = Block(kind: .quote, lines: [content], lastLine: number)
                 }
             case .paragraph:
                 if let kind = current?.kind, kind == .paragraph || kind == .listItem || kind == .quote {
                     current?.lines.append(content)
+                    current?.lastLine = number
                 } else {
                     flush()
-                    current = Block(kind: .paragraph, lines: [content])
+                    current = Block(kind: .paragraph, lines: [content], lastLine: number)
                 }
             }
         }
@@ -120,7 +148,13 @@ nonisolated enum HighlightParser {
     // MARK: Highlights in a block
 
     static func highlights(in block: Block) -> [Highlight] {
-        let raw = block.lines.joined(separator: " ")
+        var raw = block.lines.joined(separator: " ")
+        // A block id at the end of the block is not text to read.
+        var blockID: String?
+        if let match = firstMatch(#"(?:^|\s)\^([A-Za-z0-9-]+)\s*$"#, in: raw) {
+            blockID = match[1]
+            raw = replacing(#"(?:^|\s)\^[A-Za-z0-9-]+\s*$"#, with: "", in: raw)
+        }
         let marked = markHighlights(in: raw)
         guard marked.contains(open) else { return [] }
         let readable = readableText(marked)
@@ -128,6 +162,7 @@ nonisolated enum HighlightParser {
         let paragraph = withoutMarkers(readable)
 
         var found: [Highlight] = []
+        var seen: [String: Int] = [:]
         var openIndex: String.Index?
         for index in readable.indices {
             let character = String(readable[index])
@@ -145,7 +180,10 @@ nonisolated enum HighlightParser {
                     .replacingOccurrences(of: open, with: "==")
                     .replacingOccurrences(of: close, with: "==")
                     .trimmingCharacters(in: .whitespacesAndNewlines)
-                found.append(Highlight(text: text, sentence: sentence, paragraph: paragraph, blockKind: block.kind))
+                seen[text, default: 0] += 1
+                found.append(Highlight(
+                    text: text, sentence: sentence, paragraph: paragraph, blockKind: block.kind,
+                    blockID: blockID, occurrence: seen[text] ?? 1))
             }
         }
         return found

@@ -6,7 +6,8 @@ nonisolated enum ObsidianLink {
         charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")
 
     /// `vault` is the vault's name and `notePath` the note's path inside it, such as `sources/Page.md`; the address carries only the note's name.
-    static func url(vault: String, notePath: String) -> URL? {
+    /// With a `blockID`, Obsidian opens the note at that block.
+    static func url(vault: String, notePath: String, blockID: String? = nil) -> URL? {
         // Only the note's name: a path is read relative to the note open in Obsidian,
         // which gave `sources/sources/...`. Obsidian finds a note by name wherever it is.
         let name = notePath.split(separator: "/").last.map(String.init) ?? notePath
@@ -17,6 +18,7 @@ nonisolated enum ObsidianLink {
             let composed = text.precomposedStringWithCanonicalMapping
             return composed.addingPercentEncoding(withAllowedCharacters: allowed) ?? composed
         }
-        return URL(string: "obsidian://open?vault=\(encoded(vault))&file=\(encoded(file))")
+        let block = blockID.map { "%23%5E\(encoded($0))" } ?? ""
+        return URL(string: "obsidian://open?vault=\(encoded(vault))&file=\(encoded(file))\(block)")
     }
 }

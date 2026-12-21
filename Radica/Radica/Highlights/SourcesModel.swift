@@ -67,8 +67,25 @@ final class SourcesModel {
         let read = await Task.detached { SourceScanner.read(ready) }.value
         // The vault may have been forgotten or replaced while the notes were being read.
         guard scanning == vault, number == latestScan else { return false }
-        sources = (read + waiting).sorted { $0.note.path.localizedStandardCompare($1.note.path) == .orderedAscending }
+        sources = Self.sorted(read + waiting)
         state = .ready
+
+        // Processing writes only after a quiet period, and the highlights above are already listed.
+        let needing = read.filter(\.needsProcessing).map(\.note)
+        let renewing = SourceProcessing.notesNeedingNewID(in: read).map(\.note)
+        if !needing.isEmpty || !renewing.isEmpty {
+            let wrote = await Task.detached { SourceProcessor.processAll(needing, renewing: renewing) }.value
+            guard scanning == vault, number == latestScan else { return false }
+            if wrote {
+                let again = await Task.detached { SourceScanner.read(ready) }.value
+                guard scanning == vault, number == latestScan else { return false }
+                sources = Self.sorted(again + waiting)
+            }
+        }
         return !waiting.isEmpty
+    }
+
+    private static func sorted(_ sources: [Source]) -> [Source] {
+        sources.sorted { $0.note.path.localizedStandardCompare($1.note.path) == .orderedAscending }
     }
 }
