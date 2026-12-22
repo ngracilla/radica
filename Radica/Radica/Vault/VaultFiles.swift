@@ -109,8 +109,10 @@ nonisolated enum VaultFiles {
         let ending = crlf ? "\r" : ""
         var lines = text.components(separatedBy: "\n")
         let line = "\(key): \(value)\(ending)"
-        let delimiter = "---\(ending)"
-        guard lines.first == delimiter, let end = lines.dropFirst().firstIndex(of: delimiter) else {
+        // Frontmatter opens with `---` and closes with `---` or `...`, as YAML allows; the closing line is kept.
+        func trimmed(_ line: String) -> String { line.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard let first = lines.first, trimmed(first) == "---",
+              let end = lines.dropFirst().firstIndex(where: { trimmed($0) == "---" || trimmed($0) == "..." }) else {
             let newline = crlf ? "\r\n" : "\n"
             return "---\(newline)\(key): \(value)\(newline)---\(newline)" + text
         }

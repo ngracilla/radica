@@ -114,6 +114,21 @@ struct SourceProcessingTests {
         #expect(result.contains("qui. ^id1"))
     }
 
+    @Test func trailingWhitespaceIsKept() {
+        let note = "Una ==parola== qui.  \n\nFine.\n"
+        #expect(process(note).contains("qui.  ^id1\n"))
+        let tab = "Una ==parola== qui.\t\n\nFine.\n"
+        #expect(process(tab).contains("qui.\t^id1\n"))
+    }
+
+    @Test func frontmatterClosedWithThreeDotsGainsItsPropertiesInThatBlock() {
+        let note = "---\ntitle: x\n...\nUna ==parola== qui.\n"
+        let result = process(note)
+        #expect(result.hasPrefix("---\ntitle: x\nradica_id: note-id\nradica_processed: "))
+        #expect(result.contains("\n...\nUna ==parola== qui. ^id1\n"))
+        #expect(result.components(separatedBy: "---").count == 2)
+    }
+
     @Test func renewingGivesANewRadicaId() {
         let first = process(clipped)
         let renewed = SourceProcessing.process(

@@ -74,8 +74,9 @@ nonisolated enum SourceProcessing {
             let carriageReturn = lines[index].hasSuffix("\r")
             var line = lines[index]
             if carriageReturn { line.removeLast() }
-            while line.last == " " || line.last == "\t" { line.removeLast() }
-            lines[index] = line + " ^" + id + (carriageReturn ? "\r" : "")
+            // The line keeps every byte it had; a space goes before the id only if there is none.
+            let separator = (line.last == " " || line.last == "\t") ? "" : " "
+            lines[index] = line + separator + "^" + id + (carriageReturn ? "\r" : "")
         }
 
         var result = lines.joined(separator: "\n")
