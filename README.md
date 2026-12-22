@@ -1,8 +1,8 @@
 # Radica
 
-A native iPhone app for building an Italian vocabulary from real reading. Mac and iPad are planned later.
+A native iPhone app for building an Italian vocabulary, based on highlighted words found in real text readings stored in Obsidian. Mac and iPad are planned later.
 
-<img src="docs/word-card.png" alt="A word card showing the Italian noun radice, its pronunciation and its definition" width="280">
+<img src="docs/word-detail.png" alt="The word panel for the Italian noun radice, with its definition from the dictionary and the sentence it was highlighted in as the first example" width="280">
 
 ## Status
 
