@@ -38,7 +38,11 @@ private struct SourceRow: View {
             Text(source.note.url.deletingPathExtension().lastPathComponent).lineLimit(2)
             Spacer()
             switch source.state {
-            case .ready: Text("\(source.highlights.count)").foregroundStyle(.secondary)
+            case .ready:
+                if source.isProcessed {
+                    Image(systemName: "checkmark.circle").foregroundStyle(.secondary).accessibilityLabel("Processed")
+                }
+                Text("\(source.highlights.count)").foregroundStyle(.secondary)
             case .downloading: Text("downloading").font(.footnote).foregroundStyle(.secondary)
             case .unreadable: Text("unreadable").font(.footnote).foregroundStyle(.secondary)
             }
@@ -67,7 +71,10 @@ struct SourceView: View {
     private func content(_ source: Source) -> some View {
         List {
             Section {
-                Button("Open in Obsidian") { Task { await openInObsidian(source) } }
+                Button("Open in Obsidian") { Task { await open(source) } }
+                if source.state == .ready {
+                    Text(Self.processedText(source)).font(.footnote).foregroundStyle(.secondary)
+                }
                 if !message.isEmpty {
                     Text(message).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -82,10 +89,15 @@ struct SourceView: View {
                     Text("No highlights in this note.").font(.footnote)
                 }
                 ForEach(Array(source.highlights.enumerated()), id: \.offset) { _, highlight in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(highlight.text).font(.headline)
-                        Text(Self.emphasized(highlight.sentence)).font(.subheadline)
+                    // Tapping a highlight opens its paragraph; one without a block id opens the note.
+                    Button { Task { await open(source, blockID: highlight.blockID) } } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(highlight.text).font(.headline)
+                            Text(Self.emphasized(highlight.sentence)).font(.subheadline)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -93,8 +105,8 @@ struct SourceView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func openInObsidian(_ source: Source) async {
-        guard let url = ObsidianLink.url(vault: vaultName, notePath: source.note.path) else {
+    private func open(_ source: Source, blockID: String? = nil) async {
+        guard let url = ObsidianLink.url(vault: vaultName, notePath: source.note.path, blockID: blockID) else {
             message = "Could not make an address for this note."
             return
         }
@@ -103,6 +115,14 @@ struct SourceView: View {
         } else {
             message = "Obsidian could not be opened. Is it installed, and is the vault called \(vaultName)?"
         }
+    }
+
+    static func processedText(_ source: Source) -> String {
+        if let date = source.processedAt {
+            return "Processed \(date.formatted(date: .abbreviated, time: .shortened))"
+        }
+        return source.needsProcessing ? "Not processed yet. It is processed once the note has been quiet for a few minutes."
+                                      : "Not processed"
     }
 
     /// The sentence with the text between `==` marks in bold and the marks themselves left out.

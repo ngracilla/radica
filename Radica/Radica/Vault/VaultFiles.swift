@@ -77,6 +77,23 @@ nonisolated enum VaultFiles {
         return try result.get()
     }
 
+    /// Replaces the note's text only if it still holds `loaded`, read again at the moment of saving.
+    /// Unlike `save`, it never makes a copy: when the note has changed it returns false and writes nothing.
+    static func replace(_ text: String, at url: URL, ifStill loaded: String) throws -> Bool {
+        var coordinationError: NSError?
+        var result: Result<Bool, Error>?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
+            result = Result {
+                guard try String(contentsOf: url, encoding: .utf8) == loaded else { return false }
+                try text.write(to: url, atomically: true, encoding: .utf8)
+                return true
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let result else { throw CocoaError(.fileWriteUnknown) }
+        return try result.get()
+    }
+
     /// A name for a new note beside `url`, such as `Note (Radica copy 20261220-120000-123).md`.
     static func copyURL(beside url: URL, label: String) -> URL {
         let name = url.deletingPathExtension().lastPathComponent
@@ -92,8 +109,10 @@ nonisolated enum VaultFiles {
         let ending = crlf ? "\r" : ""
         var lines = text.components(separatedBy: "\n")
         let line = "\(key): \(value)\(ending)"
-        let delimiter = "---\(ending)"
-        guard lines.first == delimiter, let end = lines.dropFirst().firstIndex(of: delimiter) else {
+        // Frontmatter opens with `---` and closes with `---` or `...`, as YAML allows; the closing line is kept.
+        func trimmed(_ line: String) -> String { line.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard let first = lines.first, trimmed(first) == "---",
+              let end = lines.dropFirst().firstIndex(where: { trimmed($0) == "---" || trimmed($0) == "..." }) else {
             let newline = crlf ? "\r\n" : "\n"
             return "---\(newline)\(key): \(value)\(newline)---\(newline)" + text
         }

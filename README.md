@@ -28,6 +28,8 @@ Radica finds the words you highlight in pages clipped into the vault. Use the Ob
 1. Set the template's note location to `sources`, a folder at the top of the vault. Clipped notes stay there; Radica never moves them.
 2. Highlight words on the page before clipping. The clipper keeps them in the note as `==word==`, and each highlight is read as a word or expression to learn.
 
+To highlight in Obsidian on the phone, add the highlight command to the mobile toolbar: Settings → Mobile → Configure mobile toolbar, then add **Toggle highlight**. Selecting text and tapping it wraps the text in `==…==`. Typing the `==` marks by hand works too.
+
 The clipper's other properties (`title`, `source`, `created`, `author`, `published`, `description`, tags) are kept as they are. Two property names are reserved for Radica, which adds them to a note when it has processed it: `radica_processed` and `radica_id`. Do not add them to the template.
 
 ## Requirements
