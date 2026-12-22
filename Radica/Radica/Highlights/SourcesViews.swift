@@ -57,6 +57,8 @@ struct SourceView: View {
     let vaultName: String
 
     @State private var message = ""
+    @State private var wordData = WordDataModel()
+    @State private var shownWord: Word?
 
     private var source: Source? { model.sources.first { $0.id == sourceID } }
 
@@ -88,21 +90,68 @@ struct SourceView: View {
                 if source.highlights.isEmpty, source.state == .ready {
                     Text("No highlights in this note.").font(.footnote)
                 }
+                if case .dictionaryNotInstalled = wordData.state {
+                    Text("The dictionary is not installed, so there is no word data.").font(.footnote).foregroundStyle(.secondary)
+                }
                 ForEach(Array(source.highlights.enumerated()), id: \.offset) { _, highlight in
-                    // Tapping a highlight opens its paragraph; one without a block id opens the note.
-                    Button { Task { await open(source, blockID: highlight.blockID) } } label: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        // Tapping the sentence opens its paragraph; one without a block id opens the note.
+                        // Tap gestures, not buttons: two buttons in one list row both take the row's taps.
                         VStack(alignment: .leading, spacing: 4) {
                             Text(highlight.text).font(.headline)
                             Text(Self.emphasized(highlight.sentence)).font(.subheadline)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { Task { await open(source, blockID: highlight.blockID) } }
+                        .accessibilityAddTraits(.isButton)
+                        wordLine(wordData.enrichment(for: highlight))
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
+        .task(id: source.highlights) { await wordData.load(source.highlights) }
+        .sheet(item: $shownWord) { word in
+            WordDetailView(word: word)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.cardBackground)
+        }
         .navigationTitle(source.note.url.deletingPathExtension().lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The dictionary form and first definition under a highlight, or a quiet line when there are none.
+    @ViewBuilder
+    private func wordLine(_ enrichment: Enrichment?) -> some View {
+        if let enrichment {
+            switch enrichment.status {
+            case .found:
+                if let word = enrichment.word {
+                    HStack(alignment: .firstTextBaseline) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
+                                Text(word.definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                        }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { shownWord = word }
+                    .accessibilityAddTraits(.isButton)
+                }
+            case .unconfirmed:
+                Text("\(enrichment.lemma) · Unconfirmed").font(.footnote).foregroundStyle(.secondary)
+            case .notFound:
+                Text("Couldn't find this one").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    static func dictionaryFormText(_ enrichment: Enrichment) -> String {
+        guard let auxiliary = enrichment.auxiliary, enrichment.kind == .verb else { return enrichment.lemma }
+        return "\(enrichment.lemma) · \(auxiliary.replacingOccurrences(of: ",", with: " / "))"
     }
 
     private func open(_ source: Source, blockID: String? = nil) async {

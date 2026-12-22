@@ -1,3 +1,5 @@
+import Foundation
+
 /// A word as the app shows it. `id` stays the same when the other fields change.
 nonisolated struct Word: Identifiable, Hashable, Sendable {
     let id: String
@@ -5,6 +7,8 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     let partOfSpeech: PartOfSpeech
     var gender: Gender? = nil
     var ipa: String? = nil
+    /// `avere`, `essere` or `avere,essere` for a verb; nil when not known.
+    var auxiliary: String? = nil
     /// In Italian.
     let definition: String
     let examples: [WordExample]
@@ -18,6 +22,7 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         partOfSpeech: PartOfSpeech,
         gender: Gender? = nil,
         ipa: String? = nil,
+        auxiliary: String? = nil,
         definition: String,
         examples: [WordExample] = [],
         forms: [WordForm] = [],
@@ -29,6 +34,7 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         self.partOfSpeech = partOfSpeech
         self.gender = gender
         self.ipa = ipa
+        self.auxiliary = auxiliary
         self.definition = definition
         self.examples = examples
         self.forms = forms
@@ -45,9 +51,12 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
             case .feminine: "s.f."
             case nil: "s."
             }
-        case .verb: "v."
+        case .verb:
+            if let auxiliary { "v. (aus. \(auxiliary.replacingOccurrences(of: ",", with: " / ")))" } else { "v." }
         case .adjective: "agg."
         case .adverb: "avv."
+        case .phrase: "loc."
+        case .other: ""
         }
     }
 }
@@ -64,6 +73,10 @@ nonisolated struct WordForm: Hashable, Sendable {
 
 nonisolated enum PartOfSpeech: Sendable {
     case noun, verb, adjective, adverb
+    /// An expression of several words.
+    case phrase
+    /// Anything else the dictionary lists, such as a pronoun or a preposition.
+    case other
 }
 
 nonisolated enum Gender: Sendable {
