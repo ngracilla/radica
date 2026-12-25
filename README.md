@@ -30,7 +30,7 @@ Radica finds the words you highlight in pages clipped into the vault. Use the Ob
 
 To highlight in Obsidian on the phone, add the highlight command to the mobile toolbar: Settings → Mobile → Configure mobile toolbar, then add **Toggle highlight**. Selecting text and tapping it wraps the text in `==…==`. Typing the `==` marks by hand works too.
 
-The clipper's other properties (`title`, `source`, `created`, `author`, `published`, `description`, tags) are kept as they are. Two property names are reserved for Radica, which adds them to a note when it has processed it: `radica_processed` and `radica_id`. Do not add them to the template.
+The clipper's other properties (`title`, `source`, `created`, `author`, `published`, `description`, tags) are kept as they are. Two property names are reserved for Radica, which adds them to a note when it has processed it: `radica_processed` and `radica_source_id`. Do not add them to the template.
 
 ## Dictionary data
 
