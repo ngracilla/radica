@@ -2,13 +2,13 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 ## 1. Words from highlights
 
-- [ ] 1.1 (agent) Let `Word` cover words without a definition and sentences with their note path and block id, remove `synonyms`, and add the function that builds the cards from sources and lookup results; verify unit tests cover grouping, the same lemma as verb and noun, unconfirmed and not found, order and repeated sentences
+- [ ] 1.1 (agent) Let `Word` cover words without a definition and sentences with their note path and block id, remove `synonyms`, and add the function that builds the cards from sources and lookup results; verify unit tests cover grouping, the same lemma as verb and noun, unconfirmed and not found, order, repeated sentences and the same sentence in two sources
 - [ ] 1.2 (agent) Keep earlier lookup results while a new load runs; verify a unit test shows the results stay available during a second load
 
 ## 2. Cards
 
 - [ ] 2.1 (agent) Share one `SourcesModel` between the main screen and the vault sheet, show cards from the user's highlights, and add the debug launch arguments for sample words and a vault path; verify the unit tests pass and a Simulator screenshot of a fixture vault shows its words
-- [ ] 2.2 (agent) Add the messages for no vault, no `sources`, no highlights, downloading, looking up and no dictionary; verify unit tests cover which state is chosen and Simulator screenshots show the no-vault and no-highlights screens
+- [ ] 2.2 (agent) Add the messages for no vault, no `sources`, no highlights, unreadable notes, downloading, looking up and no dictionary; verify unit tests cover which state is chosen and Simulator screenshots show the no-vault and no-highlights screens
 
 ## 3. Word panel
 

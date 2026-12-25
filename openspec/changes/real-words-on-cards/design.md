@@ -11,7 +11,7 @@
 ## Decisions
 
 - **One `SourcesModel`, owned by `ContentView`** and passed to the vault sheet. Two scanners could process the same note at the same time.
-- **A pure function builds the cards** from the sources and the lookup results. It groups by dictionary lemma and kind (by normalized text when there is no definition), orders by the source's modification date, then path, then position in the note, and drops repeated identical sentences. Unit tests cover it directly.
+- **A pure function builds the cards** from the sources and the lookup results. It groups by dictionary lemma and kind (by normalized text when there is no definition), orders by the source's modification date, then path, then position in the note, and drops a repeated sentence only when its text, highlighted words, note and block are all the same, so that every source stays reachable. Unit tests cover it directly.
 - **Card identity is that group key**, so the card in view stays in view when the list is rebuilt.
 - **`Word` covers every card.** It gains a status (found, unconfirmed, not found), and sentences that carry their note path and block id. The definition may be absent. `synonyms` is removed, since nothing shows it (Issue #76 Spec: synonyms and more examples).
 - **Keep the previous cards while looking up again.** `WordDataModel` currently drops its results when a new load starts, which would blank the screen on every return to the app.

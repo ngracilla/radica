@@ -22,6 +22,10 @@ The panel SHALL show the lemma, pronunciation when known and part of speech abov
 - **WHEN** a word is highlighted in two sentences
 - **THEN** both appear under "Le tue frasi"
 
+#### Scenario: Same sentence in two sources
+- **WHEN** two sources hold the same sentence with the same highlighted word
+- **THEN** the sentence appears once for each, and each opens its own source
+
 #### Scenario: Nothing looks tappable that is not
 - **WHEN** sentences are shown
 - **THEN** no word in them is underlined or styled as a button or tag

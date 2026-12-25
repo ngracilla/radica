@@ -23,7 +23,7 @@ A highlight that is a phrase the dictionary does not list, or that the dictionar
 - **THEN** there is a card with the phrase, and its panel says the dictionary does not have it
 
 ### Requirement: The screen explains why there are no cards
-When there are no cards, the app SHALL say why and what to do: no vault is chosen or it cannot be opened, the vault has no `sources` folder, the sources have no highlights, notes are still downloading, or the app has no dictionary. While words are being looked up for the first time, the app SHALL show that it is working.
+When there are no cards, the app SHALL say why and what to do: no vault is chosen or it cannot be opened, the vault has no `sources` folder, the sources have no highlights, notes are still downloading, notes could not be read, or the app has no dictionary. While words are being looked up for the first time, the app SHALL show that it is working.
 
 #### Scenario: First launch
 - **WHEN** no vault has been chosen
@@ -32,6 +32,10 @@ When there are no cards, the app SHALL say why and what to do: no vault is chose
 #### Scenario: No highlights
 - **WHEN** the vault's sources have no highlights
 - **THEN** the screen says to highlight a word in a page saved to `sources`
+
+#### Scenario: Notes cannot be read
+- **WHEN** there are no cards and a note in `sources` could not be read
+- **THEN** the screen says the note could not be read, and does not say to add highlights
 
 #### Scenario: Vault forgotten
 - **WHEN** the user forgets the vault
