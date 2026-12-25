@@ -24,7 +24,7 @@ struct WordTests {
     }
 
     @Test func everySampleHasDefinitionAndExamples() {
-        #expect(words.allSatisfy { !$0.definition.isEmpty && !$0.examples.isEmpty })
+        #expect(words.allSatisfy { $0.definition?.isEmpty == false && !$0.examples.isEmpty })
     }
 
     @Test func everyExampleEmphasizesTextInItsSentence() {
@@ -38,7 +38,7 @@ struct WordTests {
     }
 
     @Test func detailTabFallsBackWhenRequestedTabIsUnavailable() {
-        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .adverb }!) == .examples)
+        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .adverb }!) == .meanings)
         #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .verb }!) == .forms)
     }
 

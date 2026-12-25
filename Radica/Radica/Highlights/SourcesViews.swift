@@ -105,7 +105,7 @@ struct SourceView: View {
                         .contentShape(Rectangle())
                         .onTapGesture { Task { await open(source, blockID: highlight.blockID) } }
                         .accessibilityAddTraits(.isButton)
-                        wordLine(wordData.enrichment(for: highlight))
+                        wordLine(wordData.enrichment(for: highlight), of: highlight, in: source)
                     }
                 }
             }
@@ -123,15 +123,16 @@ struct SourceView: View {
 
     /// The dictionary form and first definition under a highlight, or a quiet line when there are none.
     @ViewBuilder
-    private func wordLine(_ enrichment: Enrichment?) -> some View {
+    private func wordLine(_ enrichment: Enrichment?, of highlight: Highlight, in source: Source) -> some View {
         if let enrichment {
             switch enrichment.status {
             case .found:
-                if let word = enrichment.word {
+                let word = enrichment.word(id: enrichment.lemma, examples: [Self.example(of: enrichment, highlight, in: source)])
+                if let definition = word.definition {
                     HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
-                                Text(word.definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                                Text(definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
@@ -147,6 +148,14 @@ struct SourceView: View {
                 Text("Couldn't find this one").font(.footnote).foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// The highlight's sentence, with the way back to its source.
+    private static func example(of enrichment: Enrichment, _ highlight: Highlight, in source: Source) -> WordExample {
+        var example = enrichment.example
+        example.notePath = source.note.path
+        example.blockID = highlight.blockID
+        return example
     }
 
     static func dictionaryFormText(_ enrichment: Enrichment) -> String {

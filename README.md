@@ -10,7 +10,7 @@ When you read in another language, you meet words you don't know. You look one u
 
 ## What Radica does
 
-You read pages you have saved to [Obsidian](https://obsidian.md), a note-taking app, and highlight the words you want to learn. Radica finds those highlights and looks each one up:
+You read pages you have saved to [Obsidian](https://obsidian.md), a note-taking app, and highlight the words you want to learn. Radica finds those highlights and makes a card for each word, which you swipe through. Tap a card to see:
 
 - the dictionary form, so *ho mangiato* leads you to *mangiare*
 - the definition, in Italian
@@ -22,11 +22,10 @@ Lookups work offline. Your reading and highlights stay in your own notes, as pla
 
 ## Where it stands
 
-Radica is early and still being built. Today it finds your highlights in the vault and lists them with their definitions; tapping one opens the word in full. The main word cards still show a few sample words.
+Radica is early and still being built. Today your highlighted words appear as cards, with a panel for each word. The definition shown first is the dictionary's first, which is not always the meaning in your sentence.
 
 Next:
 
-- your own words on the cards
 - a note for each word, saved in your vault
 - choosing the meaning that fits your sentence
 - review over time, so that words stay with you

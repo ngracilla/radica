@@ -21,4 +21,17 @@ struct WordDataModelTests {
         let result = try #require(model.enrichment(for: highlight))
         #expect(result.example.sentence == "Due gatti qui.")
     }
+
+    @Test func earlierResultsStayDuringASecondLoad() async throws {
+        let dictionary = try FixtureDictionary.make([.init(word: "gatto", kind: "noun", seenAs: [("gatti", "morphit")])])
+        let model = WordDataModel(dictionary: dictionary)
+        await model.load([highlight])
+
+        // A cancelled load stops before it has results, which is how a load in progress looks.
+        let second = Task { await model.load([]) }
+        second.cancel()
+        await second.value
+        guard case .working = model.state else { Issue.record("wrong state"); return }
+        #expect(model.enrichment(for: highlight) != nil)
+    }
 }

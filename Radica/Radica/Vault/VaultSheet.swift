@@ -4,11 +4,11 @@ import UniformTypeIdentifiers
 /// Choose or forget the vault, and see its notes.
 struct VaultSheet: View {
     let model: VaultModel
+    let sources: SourcesModel
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var isPicking = false
-    @State private var sources = SourcesModel()
 
     var body: some View {
         NavigationStack {
@@ -33,18 +33,10 @@ struct VaultSheet: View {
         }
         .task(id: model.vaultURL) {
             await model.refresh()
-            if let url = model.vaultURL {
-                await sources.refresh(vault: url)
-            } else {
-                sources.forget()
-            }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
-            Task {
-                await model.refresh()
-                if let url = model.vaultURL { await sources.refresh(vault: url) }
-            }
+            Task { await model.refresh() }
         }
     }
 
