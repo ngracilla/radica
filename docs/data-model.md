@@ -322,6 +322,6 @@ As of 2026-12-25. Next, in this order:
 
 1. Settle what else the word file holds (the first open question above).
 2. Decide the rules marked **(proposed)**.
-3. Settle the order of work. Word files need a proposed sense for each sentence, so Issue #62 Spec: sense-selection and Issue #89 Spec: queue for new senses may have to move ahead of, or into, the My words milestone.
+3. Settle the order of work within the My words milestone, which now includes the former Making sense issues. Word files need a proposed sense for each sentence, so Issue #62 Spec: sense-selection and Issue #89 Spec: queue for new senses come before or with them.
 
 Related issues: Issue #35 Spec: word-note-generation, Issue #57 Spec: block ids for highlights in lists, quotes and tables, Issue #89 Spec: queue for new senses, Issue #90 Page that explains the Italian abbreviations.
