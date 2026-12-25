@@ -3,7 +3,7 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 ## 1. Code
 
 - [x] 1.1 (agent) Write and read `radica_source_id`, falling back to `radica_id`, and rename the Swift names to match; verify the unit tests pass with the new name and cover "Not yet renamed", "Both names present" and "Identity is kept"
-- [ ] 1.2 (agent) Make a note with only `radica_id` need processing, with or without highlights, and rename the line in place without touching `radica_processed`; verify unit tests cover every scenario of "The old property name is replaced", including Windows line endings and a quoted value, and that a copied pair with the old name still ends with two different ids
+- [x] 1.2 (agent) Make a note with only `radica_id` need processing, with or without highlights, and rename the line in place without touching `radica_processed`; verify unit tests cover every scenario of "The old property name is replaced", including Windows line endings and a quoted value, and that a copied pair with the old name still ends with two different ids
 - [ ] 1.3 (agent) Name `radica_source_id` in the README; verify `git grep radica_id` finds it only in the code and tests that handle the old name, and in the specs
 
 ## 2. On the iPhone

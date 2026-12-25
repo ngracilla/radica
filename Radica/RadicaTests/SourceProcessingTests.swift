@@ -163,9 +163,38 @@ struct OldSourceIDNameTests {
         #expect(process(both) == both)
     }
 
-    @Test func identitiesAreTheSameUnderEitherName() {
-        #expect(identities(old) == identities(new))
+    @Test func identitiesAreTheSameBeforeAndAfterTheRename() {
+        #expect(process(old) == new)
+        #expect(identities(old) == identities(process(old)))
         #expect(identities(old).count == 1)
+    }
+
+    @Test func onlyTheNameChangesAndTheProcessedTimeStays() {
+        let note = "---\ntitle: x\nradica_id: \"n\"\nradica_processed: 2026-12-21T10:00:00+01:00\n---\nUna ==parola== qui. ^k1\n"
+        #expect(SourceProcessing.needsProcessing(HighlightParser.analyze(note), in: note))
+        #expect(process(note) == note.replacingOccurrences(of: "radica_id", with: "radica_source_id"))
+    }
+
+    @Test func aNoteWhoseHighlightsWereRemovedIsRenamed() {
+        let note = "---\nradica_id: n\n---\nNiente qui.\n"
+        #expect(process(note) == "---\nradica_source_id: n\n---\nNiente qui.\n")
+    }
+
+    @Test func windowsLineEndingsAreKeptByTheRename() {
+        let note = "---\r\nradica_id: n\r\n---\r\nNiente qui.\r\n"
+        #expect(process(note) == "---\r\nradica_source_id: n\r\n---\r\nNiente qui.\r\n")
+    }
+
+    @Test func theNameInTheBodyIsLeftAlone() {
+        let note = "---\ntitle: x\n---\nradica_id: n\n"
+        #expect(process(note) == note)
+    }
+
+    @Test func aRenamedNoteThatAlsoNeedsABlockIdKeepsItsId() {
+        let result = process("---\nradica_id: n\n---\nUna ==parola== qui.\n")
+        #expect(SourceProcessing.property("radica_source_id", in: result) == "n")
+        #expect(SourceProcessing.property("radica_id", in: result) == nil)
+        #expect(result.contains("qui. ^id1"))
     }
 }
 
