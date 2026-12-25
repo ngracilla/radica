@@ -14,7 +14,7 @@ The main cards still show built-in sample words, so there is nothing to learn fr
   - noun and adjective forms as a table
 - Vault sources are now scanned, and so processed, when the app opens, not only when the vault sheet is opened.
 
-Not in this change: word files (Issue #35 Spec: word-note-generation, next), choosing the sense that fits a sentence (Issue #62 Spec: sense-selection), choosing which verb forms to see (Issue #93 Choose which verb forms to see), pronunciation, synonyms, the abbreviation page (Issue #90 Page that explains the Italian abbreviations), levels and reviews, and the mockup's "Scrivi un significato" and "Scarta" buttons, which need saved word files.
+Not in this change: word files (Issue #35 Spec: word-note-generation, next), choosing the sense that fits a sentence (Issue #62 Spec: sense-selection), choosing which verb forms to see (Issue #93 Choose which verb forms to see), pronunciation (Issue #38 Spec: pronunciation (source, audio and guide)), synonyms (Issue #76 Spec: synonyms and more examples), the abbreviation page (Issue #90 Page that explains the Italian abbreviations), levels and reviews, and the mockup's "Scrivi un significato" and "Scarta" buttons, which need saved word files.
 
 ## Capabilities
 
