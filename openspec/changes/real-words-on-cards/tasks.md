@@ -14,7 +14,7 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 - [x] 3.1 (agent) Lay out "Significati" and "Origine" as in the mockups, with "Le tue frasi", source links, folded senses and the text for words without a definition; verify with Simulator screenshots of a found and an unconfirmed word
 - [x] 3.2 (agent) Add the verb, noun and adjective form tables and "Tutte le forme"; verify unit tests cover the table layout and Simulator screenshots show a verb, all its forms and a noun, including at the largest text size
-- [ ] 3.3 (agent) Update `README.md` status and use; verify it no longer says the cards show sample words
+- [x] 3.3 (agent) Update `README.md` status and use; verify it no longer says the cards show sample words
 
 ## 4. On the iPhone
 
