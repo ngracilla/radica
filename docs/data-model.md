@@ -306,9 +306,22 @@ These can wait until review is built.
 - Whether Radica checks what you type or you grade yourself, and how accents and phrases are treated.
 - Whether to add other exercises, such as giving the word from its definition, or practising verb and noun forms.
 
-These are still to be settled:
+These are still to be settled, and the first is needed before word files can be planned:
 
+- Where a word's forms, origin, synonyms and pronunciation go in the word file. The layout above shows only senses and sentences.
+- What the file of an unconfirmed or unfound word holds before it has a definition.
+- Whether related files, such as `lavare.md` and `lavarsi.md`, link to each other.
 - How a sense that is waiting in the queue appears in the word file.
 - How each fact's origin is recorded in the word file (Issue #60 Spec: show the source of each word-data field on the card).
 - Whether the dictionary says which auxiliary goes with which sense.
 - Whether the word file needs a format version.
+
+## Where we stopped
+
+As of 2026-12-25. Next, in this order:
+
+1. Settle what else the word file holds (the first open question above).
+2. Decide the rules marked **(proposed)**.
+3. Settle the order of work. Word files need a proposed sense for each sentence, so Issue #62 Spec: sense-selection and Issue #89 Spec: queue for new senses may have to move ahead of, or into, the My words milestone.
+
+Related issues: Issue #35 Spec: word-note-generation, Issue #57 Spec: block ids for highlights in lists, quotes and tables, Issue #89 Spec: queue for new senses, Issue #90 Page that explains the Italian abbreviations.
