@@ -86,6 +86,30 @@ If two devices add lines before syncing, iCloud keeps two versions of the file. 
 
 Radica calculates the next review date with FSRS from the saved results. The result depends on the order of the reviews, so every reader takes them in the order of `at`, compared as moments in time, and by review id when two are equal **(proposed)**. The FSRS version and settings are recorded with the history. With the same reviews, order, version and settings, every reader calculates the same dates.
 
+### Exercises
+
+Each sense starts with **meaning in context** and later moves to **fill the gap**. It keeps one schedule throughout.
+
+| Exercise | You see | You do |
+| --- | --- | --- |
+| Meaning in context | a sentence with the word marked | recall what it means there |
+| Fill the gap | the same sentence with the word left out | type the word |
+
+A sense moves to fill the gap when both are true: Radica expects you to remember it for at least two weeks, and you have reviewed it at least three times. If you answer "Don't know" to a gap, it goes back to meaning in context.
+
+Fill the gap has three steps, from easiest to hardest:
+
+1. The letters of the word are shown in a scrambled order, and you type the word.
+2. A space is shown for each letter, and you fill them in.
+3. One blank is shown, and you type the word.
+
+### Browsing
+
+Besides review, you can scroll through your words whenever you like. Nothing is asked of you.
+
+- Browsing does not change the schedule. Views are saved in the review history **(proposed)**.
+- Highlighting a sense again in your reading makes it due right away **(proposed)**.
+
 ### Grades
 
 | Button | FSRS grade |
@@ -104,7 +128,9 @@ Radica calculates a level for each sense from the review results and writes it i
 - How an encounter is identified when its highlight has no identity, so that it is not added twice (Issue #57 Spec: block ids for highlights in lists, quotes and tables).
 - Which frontmatter properties start with `radica_`. Today only some do.
 - The names of the levels, and where one ends and the next begins. Proposed: new, learning, familiar, solid.
-- What a review asks you to do, such as filling a gap in your sentence or giving the meaning.
+- When a sense moves from one fill-the-gap step to the next.
+- Whether Radica checks what you type or you grade yourself, and how accents and phrases are treated.
+- Whether to add other exercises, such as giving the word from its definition, or practising verb and noun forms.
 - How a new encounter is matched to a sense (Issue #62 Spec: sense-selection). Until it is, an encounter has to be able to wait without a sense **(proposed)**.
 - How each fact's origin is recorded in the word file (Issue #60 Spec: show the source of each word-data field on the card).
 - Whether the word file needs a format version.
