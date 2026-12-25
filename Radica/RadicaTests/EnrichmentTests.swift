@@ -125,7 +125,7 @@ struct EnrichmentWordTests {
     }
 
     @Test func aFoundWordBecomesAWordForTheCard() throws {
-        let word = try #require(try enrichment("gatti", [WordReading(surface: "gatti", lemma: "gatto", kind: .noun)]).word)
+        let word = try enrichment("gatti", [WordReading(surface: "gatti", lemma: "gatto", kind: .noun)]).word
         #expect(word.lemma == "gatto")
         #expect(word.partOfSpeech == .noun)
         #expect(word.gender == .masculine)
@@ -137,17 +137,21 @@ struct EnrichmentWordTests {
     }
 
     @Test func aVerbBecomesAVerb() throws {
-        let word = try #require(try enrichment("mangio", [WordReading(surface: "mangio", lemma: "mangiare", kind: .verb)]).word)
+        let word = try enrichment("mangio", [WordReading(surface: "mangio", lemma: "mangiare", kind: .verb)]).word
         #expect(word.partOfSpeech == .verb)
         #expect(word.gender == nil)
         #expect(word.auxiliary == "avere")
         #expect(word.partOfSpeechLabel == "v. (aus. avere)")
     }
 
-    @Test func noWordWithoutADefinition() throws {
-        #expect(try enrichment("xyzzy", [WordReading(surface: "xyzzy", lemma: nil, kind: nil)]).word == nil)
-        let phrase = try enrichment("bella giornata", [WordReading(surface: "bella", lemma: nil, kind: nil), WordReading(surface: "giornata", lemma: nil, kind: nil)])
+    @Test func aWordWithoutADefinitionStillHasACard() throws {
+        let unknown = try enrichment("xyzzy", [WordReading(surface: "xyzzy", lemma: nil, kind: nil)]).word
+        #expect(unknown.status == .notFound)
+        #expect(unknown.definition == nil)
+        #expect(unknown.partOfSpeechLabel == "")
+        let phrase = try enrichment("bella giornata", [WordReading(surface: "bella", lemma: nil, kind: nil), WordReading(surface: "giornata", lemma: nil, kind: nil)]).word
         #expect(phrase.status == .unconfirmed)
-        #expect(phrase.word == nil)
+        #expect(phrase.definition == nil)
+        #expect(phrase.partOfSpeechLabel == "loc.")
     }
 }

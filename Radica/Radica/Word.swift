@@ -3,36 +3,38 @@ import Foundation
 /// A word as the app shows it. `id` stays the same when the other fields change.
 nonisolated struct Word: Identifiable, Hashable, Sendable {
     let id: String
+    /// Whether the dictionary has the word.
+    var status: EnrichmentStatus = .found
     let lemma: String
     let partOfSpeech: PartOfSpeech
     var gender: Gender? = nil
     var ipa: String? = nil
     /// `avere`, `essere` or `avere,essere` for a verb; nil when not known.
     var auxiliary: String? = nil
-    /// In Italian.
-    let definition: String
+    /// In Italian; nil when the dictionary has none.
+    let definition: String?
     /// The senses after the first, in the dictionary's order.
     let otherSenses: [String]
     let examples: [WordExample]
     let forms: [WordForm]
-    let synonyms: [String]
     let origin: String?
 
     init(
         id: String,
+        status: EnrichmentStatus = .found,
         lemma: String,
         partOfSpeech: PartOfSpeech,
         gender: Gender? = nil,
         ipa: String? = nil,
         auxiliary: String? = nil,
-        definition: String,
+        definition: String?,
         otherSenses: [String] = [],
         examples: [WordExample] = [],
         forms: [WordForm] = [],
-        synonyms: [String] = [],
         origin: String? = nil
     ) {
         self.id = id
+        self.status = status
         self.lemma = lemma
         self.partOfSpeech = partOfSpeech
         self.gender = gender
@@ -42,7 +44,6 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         self.otherSenses = otherSenses
         self.examples = examples
         self.forms = forms
-        self.synonyms = synonyms
         self.origin = origin
     }
 
@@ -68,6 +69,9 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
 nonisolated struct WordExample: Hashable, Sendable {
     let sentence: String
     let emphasizedText: String
+    /// Where the sentence was highlighted; nil for a sample.
+    var notePath: String? = nil
+    var blockID: String? = nil
 }
 
 nonisolated struct WordForm: Hashable, Sendable {

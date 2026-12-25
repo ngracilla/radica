@@ -24,7 +24,7 @@ struct WordTests {
     }
 
     @Test func everySampleHasDefinitionAndExamples() {
-        #expect(words.allSatisfy { !$0.definition.isEmpty && !$0.examples.isEmpty })
+        #expect(words.allSatisfy { $0.definition?.isEmpty == false && !$0.examples.isEmpty })
     }
 
     @Test func everyExampleEmphasizesTextInItsSentence() {

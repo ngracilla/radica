@@ -130,9 +130,12 @@ nonisolated enum ItalianFormLabels {
 }
 
 nonisolated extension Enrichment {
-    /// The word as the existing card and panel show it; nil when there is no definition to show.
-    var word: Word? {
-        guard let definition else { return nil }
+    /// The word as the card and panel show it, with its own sentence.
+    var word: Word {
+        word(id: WordDictionary.normalized(lemma), examples: [example])
+    }
+
+    func word(id: String, examples: [WordExample]) -> Word {
         let partOfSpeech: PartOfSpeech = switch kind {
         case .noun: .noun
         case .verb: .verb
@@ -146,7 +149,7 @@ nonisolated extension Enrichment {
         case "feminine": .feminine
         default: nil
         }
-        return Word(id: WordDictionary.normalized(lemma), lemma: lemma, partOfSpeech: partOfSpeech, gender: gender, auxiliary: auxiliary,
-                    definition: definition, otherSenses: otherSenses, examples: [example], forms: forms, origin: origin)
+        return Word(id: id, status: status, lemma: lemma, partOfSpeech: partOfSpeech, gender: gender, auxiliary: auxiliary,
+                    definition: definition, otherSenses: otherSenses, examples: examples, forms: forms, origin: origin)
     }
 }

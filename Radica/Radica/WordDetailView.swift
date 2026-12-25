@@ -32,7 +32,7 @@ struct WordDetailView: View {
             case .forms:
                 !word.forms.isEmpty
             case .wordsAndOrigin:
-                !word.synonyms.isEmpty || word.origin != nil
+                word.origin != nil
             }
         }
     }
@@ -87,7 +87,7 @@ struct WordDetailView: View {
     }
 
     private var definition: some View {
-        Text(word.definition)
+        Text(word.definition ?? "")
             .font(AppFont.serif(size: 30, relativeTo: .title))
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -153,11 +153,6 @@ struct WordDetailView: View {
             }
         case .wordsAndOrigin:
             VStack(alignment: .leading, spacing: 16) {
-                if !word.synonyms.isEmpty {
-                    Text(word.synonyms.joined(separator: ", "))
-                        .font(AppFont.serif(size: 24, relativeTo: .body))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 if let origin = word.origin {
                     Text(origin)
                         .font(AppFont.serif(size: 24, relativeTo: .body))

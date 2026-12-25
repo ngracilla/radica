@@ -127,11 +127,12 @@ struct SourceView: View {
         if let enrichment {
             switch enrichment.status {
             case .found:
-                if let word = enrichment.word {
+                let word = enrichment.word
+                if let definition = word.definition {
                     HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
-                                Text(word.definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                                Text(definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
