@@ -13,6 +13,8 @@ final class WordDataModel {
     }
 
     private(set) var state: State = .idle
+    /// The last finished results, kept while a new load runs so the screen does not blank.
+    private(set) var results: [Highlight: Enrichment] = [:]
     private let dictionary: WordDictionary?
 
     /// Uses the dictionary inside the app unless another is given (nil stands for a missing file).
@@ -36,11 +38,12 @@ final class WordDataModel {
             }
             return result
         }.value
-        if !Task.isCancelled { state = .ready(result) }
+        guard !Task.isCancelled else { return }
+        results = result
+        state = .ready(result)
     }
 
     func enrichment(for highlight: Highlight) -> Enrichment? {
-        if case .ready(let all) = state { return all[highlight] }
-        return nil
+        results[highlight]
     }
 }
