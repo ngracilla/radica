@@ -63,6 +63,32 @@ erDiagram
 
 A word has one file. The file holds all of the word's senses, and senses do not have files of their own. A highlight belongs to one sense, or to none while it waits for one. The word file keeps a copy of each highlight's sentence with its sense, and a link back to the source context.
 
+## From clipping to review
+
+```mermaid
+flowchart TD
+    A[Clip a page with the Web Clipper] --> B[Source context saved in sources/]
+    B --> C[Highlight a word, when clipping or later in Obsidian]
+    C --> D[After 3 quiet minutes, Radica adds its ids]
+    D --> E{Does the word have a file?}
+    E -->|No| F[Radica creates it from the dictionary]
+    E -->|Yes| G[Radica reads it]
+    F --> H[Radica proposes a sense]
+    G --> H
+    H --> I{Is it already a highlighted sense?}
+    I -->|Yes| J[Sentence is added to that sense]
+    I -->|No| K[Queue for new senses]
+    K --> L{You check it}
+    L -->|Accept, pick another or write your own| M[Radica creates the sense id]
+    L -->|Discard| N[Not reviewed]
+    M --> O[Ready for review]
+    J --> O
+```
+
+Today Radica does the steps up to adding its ids, and only for paragraphs. The rest is planned.
+
+The step where a sentence is added to an already highlighted sense without a check is **(proposed)**. An archived word that you highlight again moves back to `words/` first.
+
 ## Vault layout
 
     sources/           what you read
@@ -282,6 +308,8 @@ These can wait until review is built.
 
 These are still to be settled:
 
+- Whether a sentence matched to an already highlighted sense needs your check.
+- How a sense that is waiting in the queue appears in the word file.
 - How each fact's origin is recorded in the word file (Issue #60 Spec: show the source of each word-data field on the card).
 - Whether the dictionary says which auxiliary goes with which sense.
 - Whether the word file needs a format version.
