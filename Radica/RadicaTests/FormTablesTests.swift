@@ -25,20 +25,27 @@ struct FormTablesTests {
     @Test func nounFormsAreRowsByGenderAndColumnsByNumber() {
         let forms = [("maschile singolare", "gatto"), ("femminile singolare", "gatta"), ("maschile plurale", "gatti"), ("femminile plurale", "gatte")]
             .map { WordForm(label: $0.0, value: $0.1) }
-        #expect(FormTables.nominalForms(forms, headword: "gatto", gender: .masculine) == [FormTable(columns: ["singolare", "plurale"], rows: [
+        #expect(FormTables.nominalForms(forms, headword: "gatto", partOfSpeech: .noun, gender: .masculine) == [FormTable(columns: ["singolare", "plurale"], rows: [
             .init(label: "maschile", values: ["gatto", "gatti"]), .init(label: "femminile", values: ["gatta", "gatte"]),
         ])])
     }
 
     @Test func theHeadwordFillsItsOwnSingular() {
         let forms = [("femminile singolare", "gatta"), ("maschile plurale", "gatti")].map { WordForm(label: $0.0, value: $0.1) }
-        #expect(FormTables.nominalForms(forms, headword: "gatto", gender: .masculine).first?.rows.first
+        #expect(FormTables.nominalForms(forms, headword: "gatto", partOfSpeech: .noun, gender: .masculine).first?.rows.first
                 == .init(label: "maschile", values: ["gatto", "gatti"]))
     }
 
     @Test func aPluralAloneStandsBesideTheHeadword() {
-        #expect(FormTables.nominalForms([WordForm(label: "plurale", value: "radici")], headword: "radice", gender: .feminine)
+        #expect(FormTables.nominalForms([WordForm(label: "plurale", value: "radici")], headword: "radice", partOfSpeech: .noun, gender: .feminine)
                 == [FormTable(columns: ["singolare", "plurale"], rows: [.init(label: "", values: ["radice", "radici"])])])
-        #expect(FormTables.nominalForms([], headword: "radice", gender: .feminine).isEmpty)
+        #expect(FormTables.nominalForms([], headword: "radice", partOfSpeech: .noun, gender: .feminine).isEmpty)
+    }
+
+    @Test func anAdjectiveHeadwordIsTheMasculineSingular() {
+        let forms = [("femminile singolare", "sapida"), ("maschile plurale", "sapidi"), ("femminile plurale", "sapide")]
+            .map { WordForm(label: $0.0, value: $0.1) }
+        #expect(FormTables.nominalForms(forms, headword: "sapido", partOfSpeech: .adjective, gender: nil).first?.rows.first
+                == .init(label: "maschile", values: ["sapido", "sapidi"]))
     }
 }

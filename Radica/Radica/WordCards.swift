@@ -22,10 +22,15 @@ nonisolated enum WordCards {
                     order.append(id)
                     data[id] = enrichment
                 }
-                let example = WordExample(sentence: enrichment.example.sentence, emphasizedText: enrichment.example.emphasizedText,
-                                          notePath: source.note.path, blockID: highlight.blockID)
+                var example = enrichment.example
+                example.notePath = source.note.path
+                example.blockID = highlight.blockID
                 // Only a sentence from the same note and block is a repeat, so every source stays reachable.
-                if examples[id]?.contains(example) != true { examples[id, default: []].append(example) }
+                let repeats = examples[id]?.contains {
+                    $0.sentence == example.sentence && $0.emphasizedText == example.emphasizedText
+                        && $0.notePath == example.notePath && $0.blockID == example.blockID
+                } ?? false
+                if !repeats { examples[id, default: []].append(example) }
             }
         }
         return order.compactMap { id in data[id]?.word(id: id, examples: examples[id] ?? []) }

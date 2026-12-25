@@ -69,9 +69,21 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
 nonisolated struct WordExample: Hashable, Sendable {
     let sentence: String
     let emphasizedText: String
+    /// Where in the sentence, counted in characters, when it is not the first match of the text.
+    var emphasizedOffset: Int? = nil
     /// Where the sentence was highlighted; nil for a sample.
     var notePath: String? = nil
     var blockID: String? = nil
+
+    /// The part of the sentence to emphasize.
+    var emphasizedRange: Range<String.Index>? {
+        if let emphasizedOffset,
+           let start = sentence.index(sentence.startIndex, offsetBy: emphasizedOffset, limitedBy: sentence.endIndex),
+           sentence[start...].hasPrefix(emphasizedText) {
+            return start..<sentence.index(start, offsetBy: emphasizedText.count)
+        }
+        return sentence.range(of: emphasizedText)
+    }
 }
 
 nonisolated struct WordForm: Hashable, Sendable {

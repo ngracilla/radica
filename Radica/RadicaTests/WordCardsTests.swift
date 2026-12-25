@@ -81,4 +81,12 @@ struct WordCardsTests {
         let one = highlight("gatto", "==gatto==")
         #expect(WordCards.build([source("a", changed: 1, [one])], enrichments: [:]).isEmpty)
     }
+
+    @Test func theMarkedOccurrenceIsTheOneEmphasized() throws {
+        let second = Highlight(text: "porta", sentence: "La porta che lui ==porta== è pesante.", paragraph: "",
+                               blockKind: .paragraph, blockID: nil, occurrence: 1)
+        let example = Enricher.make(second, outcome: .notFound, in: try FixtureDictionary.make([])).example
+        let range = try #require(example.emphasizedRange)
+        #expect(example.sentence[..<range.lowerBound] == "La porta che lui ")
+    }
 }

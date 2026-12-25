@@ -127,9 +127,7 @@ struct SourceView: View {
         if let enrichment {
             switch enrichment.status {
             case .found:
-                let word = enrichment.word(id: enrichment.lemma, examples: [WordExample(
-                    sentence: enrichment.example.sentence, emphasizedText: enrichment.example.emphasizedText,
-                    notePath: source.note.path, blockID: highlight.blockID)])
+                let word = enrichment.word(id: enrichment.lemma, examples: [Self.example(of: enrichment, highlight, in: source)])
                 if let definition = word.definition {
                     HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -150,6 +148,14 @@ struct SourceView: View {
                 Text("Couldn't find this one").font(.footnote).foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// The highlight's sentence, with the way back to its source.
+    private static func example(of enrichment: Enrichment, _ highlight: Highlight, in source: Source) -> WordExample {
+        var example = enrichment.example
+        example.notePath = source.note.path
+        example.blockID = highlight.blockID
+        return example
     }
 
     static func dictionaryFormText(_ enrichment: Enrichment) -> String {

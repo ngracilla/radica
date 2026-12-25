@@ -264,7 +264,7 @@ struct WordDetailView: View {
                 verbForms
             } else {
                 VStack(alignment: .leading, spacing: 20) {
-                    ForEach(Array(FormTables.nominalForms(word.forms, headword: word.lemma, gender: word.gender).enumerated()), id: \.offset) { _, table in
+                    ForEach(Array(FormTables.nominalForms(word.forms, headword: word.lemma, partOfSpeech: word.partOfSpeech, gender: word.gender).enumerated()), id: \.offset) { _, table in
                         FormTableView(table: table)
                     }
                 }
@@ -279,7 +279,7 @@ struct WordDetailView: View {
     }
 
     private func emphasizedSentence(_ example: WordExample) -> Text {
-        guard let range = example.sentence.range(of: example.emphasizedText) else {
+        guard let range = example.emphasizedRange else {
             return Text(example.sentence)
         }
         let prefix = String(example.sentence[..<range.lowerBound])

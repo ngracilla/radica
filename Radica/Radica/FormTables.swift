@@ -27,14 +27,15 @@ nonisolated enum FormTables {
 
     /// Gender in rows and number in columns; a column or row without any form is left out.
     /// The dictionary does not list the headword among its forms, so it fills its own singular.
-    static func nominalForms(_ forms: [WordForm], headword: String, gender: Gender?) -> [FormTable] {
+    static func nominalForms(_ forms: [WordForm], headword: String, partOfSpeech: PartOfSpeech, gender: Gender?) -> [FormTable] {
         guard !forms.isEmpty else { return [] }
         var forms = forms
         let gendered = forms.contains { $0.label.hasPrefix("maschile") || $0.label.hasPrefix("femminile") }
         let own: String? = if !gendered {
             "singolare"
         } else {
-            switch gender {
+            // The dictionary gives adjectives no gender: their headword is the masculine.
+            switch partOfSpeech == .adjective ? .masculine : gender {
             case .masculine: "maschile singolare"
             case .feminine: "femminile singolare"
             case nil: nil
