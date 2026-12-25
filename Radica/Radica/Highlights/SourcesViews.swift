@@ -105,7 +105,7 @@ struct SourceView: View {
                         .contentShape(Rectangle())
                         .onTapGesture { Task { await open(source, blockID: highlight.blockID) } }
                         .accessibilityAddTraits(.isButton)
-                        wordLine(wordData.enrichment(for: highlight))
+                        wordLine(wordData.enrichment(for: highlight), of: highlight, in: source)
                     }
                 }
             }
@@ -123,11 +123,13 @@ struct SourceView: View {
 
     /// The dictionary form and first definition under a highlight, or a quiet line when there are none.
     @ViewBuilder
-    private func wordLine(_ enrichment: Enrichment?) -> some View {
+    private func wordLine(_ enrichment: Enrichment?, of highlight: Highlight, in source: Source) -> some View {
         if let enrichment {
             switch enrichment.status {
             case .found:
-                let word = enrichment.word
+                let word = enrichment.word(id: enrichment.lemma, examples: [WordExample(
+                    sentence: enrichment.example.sentence, emphasizedText: enrichment.example.emphasizedText,
+                    notePath: source.note.path, blockID: highlight.blockID)])
                 if let definition = word.definition {
                     HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
