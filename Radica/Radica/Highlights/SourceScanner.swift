@@ -13,8 +13,8 @@ nonisolated struct Source: Identifiable, Hashable, Sendable {
     let note: VaultNote
     var highlights: [Highlight]
     var state: State
-    /// The note's `radica_id`, if it has one.
-    var radicaID: String? = nil
+    /// The note's `radica_source_id`, if it has one.
+    var sourceID: String? = nil
     /// When Radica processed the note, from `radica_processed`.
     var processedAt: Date? = nil
     /// When the note's file was last changed.
@@ -23,7 +23,7 @@ nonisolated struct Source: Identifiable, Hashable, Sendable {
     var needsProcessing = false
 
     var id: URL { note.url }
-    var isProcessed: Bool { radicaID != nil }
+    var isProcessed: Bool { sourceID != nil }
 }
 
 /// Reads the `sources` folder. It never writes; `SourceProcessor` does.
@@ -49,7 +49,7 @@ nonisolated enum SourceScanner {
                 let analysis = HighlightParser.analyze(text)
                 return Source(
                     note: note, highlights: analysis.highlights, state: .ready,
-                    radicaID: SourceProcessing.property("radica_id", in: text),
+                    sourceID: SourceProcessing.sourceID(in: text),
                     processedAt: SourceProcessing.date(from: SourceProcessing.property("radica_processed", in: text)),
                     modified: SourceProcessor.modificationDate(of: note.url),
                     needsProcessing: SourceProcessing.needsProcessing(analysis, in: text))

@@ -35,11 +35,11 @@ Highlights made on the page before clipping SHALL appear in the note's text as `
 - **THEN** the note body has no `==` markers
 
 ### Requirement: Radica's property names are left to Radica
-The clipper SHALL NOT write the properties that Radica adds to a note itself: `radica_processed` and `radica_id`.
+The clipper SHALL NOT write the properties that Radica adds to a note itself: `radica_processed` and `radica_source_id`.
 
 #### Scenario: Fresh clip
 - **WHEN** a page is clipped
-- **THEN** the note has neither `radica_processed` nor `radica_id`
+- **THEN** the note has neither `radica_processed` nor `radica_source_id`
 
 ### Requirement: The clipper setup is documented
 The README SHALL say to use the Web Clipper's default template with its note location set to `sources`, and SHALL name the properties reserved for Radica.
