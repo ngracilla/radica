@@ -53,7 +53,7 @@ erDiagram
     }
     REVIEW {
         string id
-        string sense_id
+        string sense
         datetime at
         string rating
         string exercise
@@ -79,7 +79,10 @@ flowchart TD
     I -->|Yes| J[Sentence is added to that sense]
     I -->|No| K[Queue for new senses]
     K --> L{You check it}
-    L -->|Accept, pick another or write your own| M[Radica creates the sense id]
+    L -->|Accept, pick another or write your own| P{Already a highlighted sense?}
+    P -->|No| M[Radica creates the sense id]
+    P -->|Yes| Q[Sentence is added under its existing id]
+    Q --> O
     L -->|Discard| N[Not reviewed]
     M --> O[Ready for review]
     J --> O
@@ -309,6 +312,7 @@ These can wait until review is built.
 These are still to be settled, and the first is needed before word files can be planned:
 
 - Where a word's forms, origin, synonyms and pronunciation go in the word file. The layout above shows only senses and sentences.
+- How to tell apart highlights of the same text under two headings with the same text in one source context. As described now, they have the same identity.
 - What the file of an unconfirmed or unfound word holds before it has a definition.
 - Whether related files, such as `lavare.md` and `lavarsi.md`, link to each other.
 - How a sense that is waiting in the queue appears in the word file.
