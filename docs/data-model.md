@@ -12,8 +12,10 @@ Only source notes are built today. Word files, reviews and levels are planned.
 | Highlight | A word or expression marked `==like this==` in a source note | source id, block id, text, and which occurrence in the paragraph |
 | Word file | Everything Radica knows about one word | `radica_word_id` |
 | Sense | One meaning of a word | its own id, given when you first meet the sense |
-| Encounter | A sentence where you met a sense | the highlight it came from |
+| Encounter | A sentence where you met a sense | the highlight it came from, when the highlight has an identity (see below) |
 | Review | One answer you gave about one sense | its own id |
+
+A highlight has an identity only when its note has a `radica_source_id` and its paragraph has a block id. Highlights in lists, quotes, headings and tables never get a block id. How to identify an encounter from such a highlight is an open question.
 
 A word has one file. A word file has one or more senses. A sense you have met has one or more encounters.
 
@@ -82,7 +84,7 @@ Every result is saved as one line in one file, `reviews.jsonl`. Lines are added 
 
 If two devices add lines before syncing, iCloud keeps two versions of the file. Radica combines them and uses each review id once. Anything else that writes the file, such as a future Obsidian plugin, has to do the same.
 
-Radica calculates the next review date with FSRS from the saved results. The FSRS version and settings are recorded with the history, so that every reader calculates the same dates.
+Radica calculates the next review date with FSRS from the saved results. The result depends on the order of the reviews, so every reader takes them in the order of `at`, compared as moments in time, and by review id when two are equal **(proposed)**. The FSRS version and settings are recorded with the history. With the same reviews, order, version and settings, every reader calculates the same dates.
 
 ### Grades
 
@@ -99,6 +101,7 @@ Radica calculates a level for each sense from the review results and writes it i
 
 ## Open questions
 
+- How an encounter is identified when its highlight has no identity, so that it is not added twice (Issue #57 Spec: block ids for highlights in lists, quotes and tables).
 - Which frontmatter properties start with `radica_`. Today only some do.
 - The names of the levels, and where one ends and the next begins. Proposed: new, learning, familiar, solid.
 - What a review asks you to do, such as filling a gap in your sentence or giving the meaning.
