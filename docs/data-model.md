@@ -2,31 +2,57 @@
 
 What Radica stores, where, and how the parts refer to each other. Items marked **(proposed)** have not been confirmed. Open questions are listed at the end.
 
-Only source notes are built today. Word files, reviews and levels are planned.
+Only source notes are built today. Word files, the queue for new senses, reviews and levels are planned.
+
+A **highlighted sense** is a meaning that came from your own reading. A word's **other senses** are the rest that the dictionary lists.
 
 ## Things
 
-| Thing | What it is | Identified by |
-| --- | --- | --- |
-| Source note | A page or text you read, in `sources/` | `radica_source_id` |
-| Highlight | A word or expression marked `==like this==` in a source note | source id, block id, text, and which occurrence in the paragraph |
-| Word file | Everything Radica knows about one word | `radica_word_id` |
-| Sense | One meaning of a word | its own id, given when you first meet the sense |
-| Encounter | A sentence where you met a sense | the highlight it came from, when the highlight has an identity (see below) |
-| Review | One answer you gave about one sense | its own id |
+```mermaid
+erDiagram
+    SOURCE_NOTE ||--o{ HIGHLIGHT : contains
+    WORD_FILE ||--o{ SENSE : "has highlighted"
+    SENSE ||--|{ ENCOUNTER : "was found in"
+    HIGHLIGHT ||--o| ENCOUNTER : "becomes"
+    SENSE ||--o{ REVIEW : "is answered in"
 
-A highlight has an identity only when its note has a `radica_source_id` and its paragraph has a block id. Highlights in lists, quotes, headings and tables never get a block id. How to identify an encounter from such a highlight is an open question.
+    SOURCE_NOTE {
+        string radica_source_id
+    }
+    HIGHLIGHT {
+        string text
+        string block_id_or_heading
+        int occurrence
+    }
+    WORD_FILE {
+        string radica_word_id
+        string lemma
+    }
+    SENSE {
+        string sense_id
+        string definition
+    }
+    ENCOUNTER {
+        string sentence
+        string source_link
+    }
+    REVIEW {
+        string id
+        string sense_id
+        string rating
+    }
+```
 
-A word has one file. A word file has one or more senses. A sense you have met has one or more encounters.
+A word has one file. A word file has one section for each highlighted sense. Senses do not have files of their own.
 
 ## Vault layout
 
     sources/           what you read
     words/             one file per word
     words/archive/     words you no longer review
-    reviews.jsonl      every review result (name and place proposed)
+    reviews.jsonl      review history (name and place proposed)
 
-## Source note (built)
+## Source notes (built, except where marked)
 
 | Property | Written by | Meaning |
 | --- | --- | --- |
@@ -34,72 +60,132 @@ A word has one file. A word file has one or more senses. A sense you have met ha
 | `radica_source_id` | Radica | the note's id |
 | `radica_processed` | Radica | when Radica last marked the note |
 
-Radica also adds a block id, such as `^k3x9fa`, to each plain paragraph that has a highlight. Highlights in lists, quotes and tables get no block id, so an encounter links to the whole note.
+### Identifying a highlight
 
-## Word file (planned)
+A highlight is identified by the source id, the place in the note, the highlighted text, and which occurrence of that text it is in that place.
+
+| Highlight in | Place | Status |
+| --- | --- | --- |
+| Paragraph | block id at the end of the last line | built |
+| List item | block id at the end of the item | planned |
+| Quote or table | block id on its own line after it, with a blank line on each side | planned |
+| Heading | the heading's text | planned |
+| Quote or table inside a list | the sentence | **(proposed)** |
+
+The planned rows are Issue #57 Spec: block ids for highlights in lists, quotes and tables. Radica writes these ids into your source notes, only where you have highlighted something. Links made by hand in Obsidian to a list item, a quote, a table and a highlighted heading were checked on the iPhone. Links opened from Radica have not been tried.
+
+## Word files (planned)
 
 The word file is where a word's data is stored. Radica looks up the dictionary only when it creates the file, and reads the file from then on. Later changes to the dictionary do not reach existing files.
 
 - Every highlighted word gets a file. A word the dictionary does not confirm or cannot find is tagged for you to check.
-- The file holds every sense. Senses you have met come first. The others are in a section that can be folded closed.
-- Senses can be read in full on the card. Only senses you have met are reviewed.
-- Radica writes the file and you may edit it. Radica adds to it, and may move a sense into the met section, but does not rewrite text **(proposed)**.
+- The file holds every sense. Highlighted senses come first. The other senses are in a section that starts folded.
+- Only highlighted senses are reviewed.
+- Radica writes the file and you may edit it. Radica adds to it, and may move a sense into the highlighted section, but does not rewrite text **(proposed)**.
+- Reflexive verbs have their own file: `lavare.md` and `lavarsi.md` are two words.
 - A word that is both a verb and a noun has two files, such as `potere.md` and `potere (s.).md` **(proposed)**.
 
-Frontmatter:
+### Properties
 
-| Property | Meaning |
-| --- | --- |
-| `radica_word_id` | the file's id |
-| `lemma` | the dictionary form |
-| `part_of_speech`, `gender` | grammar |
-| `radica_strength` | how well you know the word **(name proposed)** |
-| `tags` | `radica/review` when you should check the file **(name proposed)** |
+Property names are in English. The prefix `radica_` marks what Radica controls: if you edit one of these, Radica overwrites it or links stop working. You may correct the others.
 
-Word files are plain Markdown and contain no HTML.
+| Property | Controlled by | Meaning |
+| --- | --- | --- |
+| `radica_word_id` | Radica | the file's id |
+| `radica_strength` | Radica | how well you know the word |
+| `radica_part_of_speech_it` | Radica | the Italian abbreviation, such as `s.f.`, worked out from part of speech and gender |
+| `lemma` | you may correct | the dictionary form |
+| `part_of_speech`, `gender` | you may correct | grammar, in English |
+| `auxiliary` | you may correct | verbs only; a list, because some verbs take both `avere` and `essere` |
+| `tags` | shared with Obsidian | `radica/review` when the file needs your attention **(name proposed)** |
+
+In the app, the Italian abbreviation is shown, and tapping it opens a fixed page that explains the abbreviations.
+
+Sense details are not stored as properties **(proposed)**. Senses live in the body.
 
 ### Layout
 
-Checked in Obsidian on the Mac, in reading and source view, and on the iPhone. Editing a file, and a file with several met senses, have not been tried.
+Word files are plain Markdown and contain no HTML. This layout was checked in Obsidian on the Mac, in reading and source view, and on the iPhone. Editing a file has not been tried.
 
 ```markdown
 ---
 radica_word_id: ...
-lemma: decollare
+radica_strength: new
+radica_part_of_speech_it: v.
+lemma: aggiornare
 part_of_speech: verb
-radica_strength: learning
+auxiliary:
+  - avere
 ---
 ## Significati
 
 ### Senso 1
-Di un aereo: alzarsi in volo. ^s-4kd9
+Rendere qualcosa attuale, con le novità. ^s-2mf8
 
-- "L'aereo **decolla** alle nove." [[Viaggio di prova#^k3x9fa|Viaggio di prova]]
+- "Devo **aggiornare** il telefono stasera." [[Esempi di prova#^e2bbbb|Esempi di prova]]
+
+### Senso 2
+Informare qualcuno sulle novità. ^s-9xt4
+
+- "Ti **aggiorno** domani sulla riunione." [[Esempi di prova#^e3cccc|Esempi di prova]]
 
 > [!note]- Altri significati
-> - Di un progetto: cominciare ad avere successo.
+> - Rimandare una riunione a un altro giorno.
 ```
 
 - The sense id is an Obsidian block id at the end of the definition. Reading view hides it.
 - Every link has a readable label.
-- The other senses are in a callout that starts folded.
-- The property names are not settled yet.
+- For a verb that takes both auxiliaries, each sense names its own, such as `(aus. essere)` before the definition **(proposed)**.
+- Each sense's level is written before its definition **(proposed)**.
+
+### Lost sense ids
+
+A sense id can be deleted by accident while editing. Radica notices and repairs it.
+
+- When it can tell which section the id belonged to, from the sentence link or the definition, it puts the id back.
+- When it cannot be sure, it asks you. Until you answer, that sense is not reviewed **(proposed)**.
+- When you remove a whole sense, Radica stops reviewing it and keeps its history **(proposed)**.
+
+To make repair possible, Radica records each new sense in the history file, with its word id, definition and source block **(proposed)**.
 
 ### Archived words
 
 Moving a file to `words/archive/` stops its reviews. The file can still be read. If you highlight the word again, Radica moves it back to `words/` and tags it for you to check.
 
+## New senses (planned)
+
+Radica proposes which sense a sentence uses. You check it before it is reviewed.
+
+```mermaid
+flowchart TD
+    A[You highlight a word] --> B[Radica proposes a sense]
+    B --> C[Queue for new senses]
+    C --> D{You check it}
+    D -->|Accept| E[Review]
+    D -->|Pick another sense| E
+    D -->|Write your own| E
+    D -->|Discard| F[Not reviewed]
+```
+
+- The queue is separate from review.
+- An unchecked sense is never reviewed, however long it waits.
+- When no sense fits, the sentence waits without one. Radica does not write a definition itself and does not fall back to the first sense **(proposed)**.
+- The queue also holds unconfirmed words and lost ids that Radica cannot repair **(proposed)**.
+- The word file records whether each sense has been checked **(proposed)**.
+
+Apple's on-device language model is the candidate for proposing a sense (Issue #62 Spec: sense-selection). It has been tried only on a few easy, invented cases on a Mac.
+
 ## Reviews (planned)
 
-Only senses you have met are reviewed. Each sense has its own schedule. A review shows the sense with the context you met it in, and a new sense is shown next to the senses you already know.
+Only highlighted senses that you have checked are reviewed. Each sense has its own schedule. A review shows the sense with the context it came from, and a new sense is shown next to the senses you already know.
 
 Every result is saved as one line in one file, `reviews.jsonl`. Lines are added and never changed.
 
-    {"id":"...","sense":"s-4kd9","at":"2026-12-25T11:04:00+01:00","rating":"good","exercise":"cloze","device":"iphone"}
+    {"id":"...","sense":"s-2mf8","at":"2026-12-25T11:04:00+01:00","rating":"good","exercise":"cloze","device":"iphone"}
 
-If two devices add lines before syncing, iCloud keeps two versions of the file. Radica combines them and uses each review id once. Anything else that writes the file, such as a future Obsidian plugin, has to do the same.
+If two devices add lines before syncing, iCloud keeps two versions of the file. Radica combines them and uses each id once. Anything else that writes the file, such as a future Obsidian plugin, has to do the same.
 
-Radica calculates the next review date with FSRS from the saved results. The result depends on the order of the reviews, so every reader takes them in the order of `at`, compared as moments in time, and by review id when two are equal **(proposed)**. The FSRS version and settings are recorded with the history. With the same reviews, order, version and settings, every reader calculates the same dates.
+Radica calculates the next review date with FSRS from the saved results. The result depends on the order of the reviews, so every reader takes them in the order of `at`, compared as moments in time, and by id when two are equal **(proposed)**. The FSRS version and settings are recorded with the history. With the same reviews, order, version and settings, every reader calculates the same dates.
 
 ### Exercises
 
@@ -110,13 +196,23 @@ Each sense starts with **meaning in context** and later moves to **fill the gap*
 | Meaning in context | a sentence with the word marked | recall what it means there |
 | Fill the gap | the same sentence with the word left out | type the word |
 
+```mermaid
+stateDiagram-v2
+    [*] --> Meaning
+    Meaning: Meaning in context
+    state "Fill the gap" as Gap {
+        Scrambled: Scrambled letters
+        Spaces: A space for each letter
+        Blank: One blank
+        [*] --> Scrambled
+        Scrambled --> Spaces
+        Spaces --> Blank
+    }
+    Meaning --> Gap: two weeks and three reviews
+    Gap --> Meaning: Don't know
+```
+
 A sense moves to fill the gap when both are true: Radica expects you to remember it for at least two weeks, and you have reviewed it at least three times. If you answer "Don't know" to a gap, it goes back to meaning in context.
-
-Fill the gap has three steps, from easiest to hardest:
-
-1. The letters of the word are shown in a scrambled order, and you type the word.
-2. A space is shown for each letter, and you fill them in.
-3. One blank is shown, and you type the word.
 
 ### Browsing
 
@@ -136,21 +232,19 @@ Besides review, you can scroll through your words whenever you like. Nothing is 
 
 ## How well you know a word (planned)
 
-Radica calculates a level for each sense from the review results and writes it into the word file. The word's level is the lowest level among the senses you have met. If the file and `reviews.jsonl` disagree, `reviews.jsonl` is correct and Radica updates the file.
+Radica calculates a level for each sense from the review results. The word's level, `radica_strength`, is the lowest level among its highlighted senses. If the file and `reviews.jsonl` disagree, `reviews.jsonl` is correct and Radica updates the file.
 
 ## Open questions
 
-- How an encounter is identified when its highlight has no identity, so that it is not added twice (Issue #57 Spec: block ids for highlights in lists, quotes and tables).
-- Which frontmatter properties start with `radica_`. Today only some do.
+These can wait until review is built.
+
 - The names of the levels, and where one ends and the next begins. Proposed: new, learning, familiar, solid.
 - When a sense moves from one fill-the-gap step to the next.
 - Whether Radica checks what you type or you grade yourself, and how accents and phrases are treated.
 - Whether to add other exercises, such as giving the word from its definition, or practising verb and noun forms.
-- How a new encounter is matched to a sense (Issue #62 Spec: sense-selection). Until it is, an encounter has to be able to wait without a sense **(proposed)**.
+
+These are still to be settled:
+
 - How each fact's origin is recorded in the word file (Issue #60 Spec: show the source of each word-data field on the card).
+- Whether the dictionary says which auxiliary goes with which sense.
 - Whether the word file needs a format version.
-
-## Earlier plans this replaces
-
-- Issue #33 Spec: device-identity-and-sync plans one review log per device. There is one log.
-- Issue #55 Decide: where the review log is stored is answered here: in the vault.
