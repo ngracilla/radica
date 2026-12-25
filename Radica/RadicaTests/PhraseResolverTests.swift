@@ -63,6 +63,30 @@ struct PhraseResolverTests {
                 == .unconfirmed(headword: "bella giornata", formSeen: "bella giornata"))
     }
 
+    @Test func loBeforeAVerbDoesNotHideTheVerbPhrase() throws {
+        let dictionary = try FixtureDictionary.make([
+            .init(word: "prendere", kind: "verb", seenAs: [("prendo", "wiktionary")]),
+            .init(word: "prendere sul serio", kind: "phrase"),
+        ])
+        let readings = [word("lo", "il"), word("prendo", "prendere", .verb), word("sul"), word("serio", "serio", .noun)]
+        guard case .found(let result) = PhraseResolver.resolve(text: "lo prendo sul serio", readings: readings, in: dictionary) else { Issue.record("not found"); return }
+        #expect(result.headword == "prendere sul serio")
+    }
+
+    @Test func aPronounOfAnotherPersonKeepsThePhraseNotReflexive() throws {
+        let dictionary = try FixtureDictionary.make([.init(word: "dare", kind: "verb", forms: [("present-3s", "dà")])])
+        let readings = [word("mi"), word("dà", "dare", .verb), word("fastidio", nil, .noun)]
+        #expect(PhraseResolver.resolve(text: "mi dà fastidio", readings: readings, in: dictionary)
+                == .unconfirmed(headword: "dare fastidio", formSeen: "mi dà fastidio"))
+    }
+
+    @Test func anUnlistedPhraseKeepsItsAuxiliary() throws {
+        let dictionary = try FixtureDictionary.make([.init(word: "fame", kind: "noun")])
+        let readings = [word("ho", "avere", .verb), word("fame", "fame", .noun)]
+        #expect(PhraseResolver.resolve(text: "ho fame", readings: readings, in: dictionary)
+                == .unconfirmed(headword: "ho fame", formSeen: "ho fame"))
+    }
+
     @Test func unknownSingleWordIsNotFound() throws {
         #expect(PhraseResolver.resolve(text: "xyzzy", readings: [word("xyzzy")], in: try dictionary()) == .notFound)
     }

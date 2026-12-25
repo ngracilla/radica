@@ -45,7 +45,7 @@ nonisolated struct AppleLanguageTools: LanguageTools {
 
 nonisolated extension Highlight {
     /// The plain sentence and where this highlight sits in it, found from the `==` marks.
-    /// The first marked segment equal to the text is used, else the first marked segment,
+    /// Among the marked segments equal to the text, this highlight's own is used, else the first marked segment,
     /// else the first match of the text; nil when the text cannot be found.
     var plainSentenceAndRange: (sentence: String, range: Range<String.Index>)? {
         var plain = ""
@@ -58,7 +58,9 @@ nonisolated extension Highlight {
         // `start` indexes stay valid only while the string is unchanged, so rebuild them from offsets.
         let offsets = segments.map { (plain.distance(from: plain.startIndex, to: $0.lowerBound), plain.distance(from: plain.startIndex, to: $0.upperBound)) }
         let ranges = offsets.map { plain.index(plain.startIndex, offsetBy: $0.0)..<plain.index(plain.startIndex, offsetBy: $0.1) }
-        if let match = ranges.first(where: { plain[$0] == text }) ?? ranges.first { return (plain, match) }
+        let same = ranges.filter { plain[$0] == text }
+        let own = same.indices.contains(occurrenceInSentence - 1) ? same[occurrenceInSentence - 1] : same.first
+        if let match = own ?? ranges.first { return (plain, match) }
         if let found = plain.range(of: text) { return (plain, found) }
         return nil
     }

@@ -11,6 +11,8 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     var auxiliary: String? = nil
     /// In Italian.
     let definition: String
+    /// The senses after the first, in the dictionary's order.
+    let otherSenses: [String]
     let examples: [WordExample]
     let forms: [WordForm]
     let synonyms: [String]
@@ -24,6 +26,7 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         ipa: String? = nil,
         auxiliary: String? = nil,
         definition: String,
+        otherSenses: [String] = [],
         examples: [WordExample] = [],
         forms: [WordForm] = [],
         synonyms: [String] = [],
@@ -36,6 +39,7 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         self.ipa = ipa
         self.auxiliary = auxiliary
         self.definition = definition
+        self.otherSenses = otherSenses
         self.examples = examples
         self.forms = forms
         self.synonyms = synonyms

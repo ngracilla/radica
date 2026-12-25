@@ -72,7 +72,63 @@ struct HighlightResolverTests {
         #expect(HighlightResolver.resolveWord(text: "ho mangiato gatti", readings: readings, in: try dictionary()) == nil)
     }
 
+    private func pronounDictionary() throws -> WordDictionary {
+        try FixtureDictionary.make([
+            .init(word: "piacere", kind: "verb", auxiliary: "essere", forms: [("present-3s", "piace"), ("participle-past", "piaciuto")]),
+            .init(word: "andare", kind: "verb", auxiliary: "essere", forms: [("present-1s", "vado")]),
+            .init(word: "chiamare", kind: "verb", auxiliary: "avere", forms: [("present-1s", "chiamo")]),
+            .init(word: "lavare", kind: "verb", auxiliary: "avere", forms: [("present-1s", "lavo"), ("present-3p", "lavano")]),
+            .init(word: "portare", kind: "verb", auxiliary: "avere", forms: [("present-1s", "porto")]),
+            .init(word: "porto", kind: "noun", gender: "masculine"),
+            .init(word: "studente", kind: "noun", gender: "masculine"),
+            .init(word: "fame", kind: "noun", gender: "feminine"),
+            .init(word: "pentirsi", kind: "verb", forms: [("participle-past", "pentito")], seenAs: [("pentita", "wiktionary")]),
+        ])
+    }
+
+    private func resolve(_ text: String, _ readings: [WordReading]) throws -> ResolvedHighlight? {
+        HighlightResolver.resolveWord(text: text, readings: readings, in: try pronounDictionary())
+    }
+
+    @Test(arguments: [("mi", "piace", "piacere"), ("ci", "vado", "andare"), ("ti", "chiamo", "chiamare")])
+    func aPronounOfAnotherPersonIsNotReflexive(pronoun: String, verb: String, headword: String) throws {
+        let result = try resolve("\(pronoun) \(verb)", [word(pronoun), word(verb, headword, .verb)])
+        #expect(result?.headword == headword)
+        #expect(result?.isReflexive == false)
+    }
+
+    @Test(arguments: [("mi", "lavo"), ("si", "lavano")])
+    func aPronounOfTheSamePersonIsReflexive(pronoun: String, verb: String) throws {
+        let result = try resolve("\(pronoun) \(verb)", [word(pronoun), word(verb, "lavare", .verb)])
+        #expect(result?.headword == "lavarsi")
+    }
+
+    @Test func theAuxiliaryGivesThePerson() throws {
+        let result = try resolve("mi è piaciuto", [word("mi"), word("è"), word("piaciuto", "piacere", .verb)])
+        #expect(result?.headword == "piacere")
+    }
+
+    @Test func loBeforeAVerbIsAPronoun() throws {
+        let result = try resolve("lo porto", [word("lo", "il"), word("porto", "porto", .noun)])
+        #expect(result?.headword == "portare")
+    }
+
+    @Test func loBeforeItsOwnSpellingsIsAnArticle() throws {
+        let result = try resolve("lo studente", [word("lo", "il"), word("studente", "studente", .noun)])
+        #expect(result?.headword == "studente")
+    }
+
+    @Test func anAuxiliaryBeforeANounIsNotAVerb() throws {
+        #expect(try resolve("ho fame", [word("ho", "avere", .verb), word("fame", "fame", .noun)]) == nil)
+    }
+
+    @Test func aReflexiveEntryKeepsOneSuffix() throws {
+        let result = try resolve("si è pentita", [word("si"), word("è"), word("pentita", "pentire", .verb)])
+        #expect(result?.headword == "pentirsi")
+    }
+
     @Test func reflexiveInfinitiveEndings() {
+        #expect(HighlightResolver.reflexiveInfinitive(of: "pentirsi") == "pentirsi")
         #expect(HighlightResolver.reflexiveInfinitive(of: "lavare") == "lavarsi")
         #expect(HighlightResolver.reflexiveInfinitive(of: "porre") == "porsi")
         #expect(HighlightResolver.reflexiveInfinitive(of: "trarre") == "trarsi")

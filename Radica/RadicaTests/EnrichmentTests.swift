@@ -49,6 +49,15 @@ struct EnrichmentTests {
         #expect(result.example.sentence == "ho mangiato presto.")
     }
 
+    @Test func aReflexiveVerbTakesEssere() throws {
+        let dictionary = try FixtureDictionary.make([.init(word: "lavare", kind: "verb", auxiliary: "avere", seenAs: [("lavo", "morphit")])])
+        let readings = [word("mi"), word("lavo", "lavare", .verb)]
+        let result = Enricher.make(highlight("mi lavo", "==mi lavo=="),
+                                   outcome: PhraseResolver.resolve(text: "mi lavo", readings: readings, in: dictionary), in: dictionary)
+        #expect(result.lemma == "lavarsi")
+        #expect(result.auxiliary == "essere")
+    }
+
     @Test func nounFormsAreLabelledInItalian() throws {
         let result = try enrich(highlight("gatti", "==gatti=="), [word("gatti", "gatto", .noun)])
         #expect(result.forms == [WordForm(label: "femminile singolare", value: "gatta"), WordForm(label: "maschile plurale", value: "gatti")])
@@ -108,7 +117,7 @@ struct EnrichmentTests {
 struct EnrichmentWordTests {
     private func enrichment(_ text: String, _ readings: [WordReading]) throws -> Enrichment {
         let dictionary = try FixtureDictionary.make([
-            .init(word: "gatto", kind: "noun", gender: "masculine", senses: ["felino"], forms: [("m-pl", "gatti")]),
+            .init(word: "gatto", kind: "noun", gender: "masculine", senses: ["felino", "persona furba"], forms: [("m-pl", "gatti")]),
             .init(word: "mangiare", kind: "verb", auxiliary: "avere", senses: ["nutrirsi"]),
         ])
         let highlight = Highlight(text: text, sentence: "==\(text)== qui", paragraph: "", blockKind: .paragraph, blockID: nil, occurrence: 1)
@@ -121,6 +130,7 @@ struct EnrichmentWordTests {
         #expect(word.partOfSpeech == .noun)
         #expect(word.gender == .masculine)
         #expect(word.definition == "felino")
+        #expect(word.otherSenses == ["persona furba"])
         #expect(word.partOfSpeechLabel == "s.m.")
         #expect(word.examples == [WordExample(sentence: "gatti qui", emphasizedText: "gatti")])
         #expect(word.forms.map(\.value) == ["gatti"])

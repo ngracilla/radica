@@ -46,14 +46,15 @@ nonisolated enum PhraseResolver {
 
     private static func verbLed(text: String, readings: [WordReading], in dictionary: WordDictionary) -> HighlightOutcome? {
         var index = 0
-        var reflexive = false
+        var reflexivePronoun: String?, auxiliary: String?
         // Pronouns and auxiliaries before the verb: *mi rimbocco*, *ho tirato*.
         while index < readings.count - 1 {
             let word = readings[index].surface.lowercased()
             if ItalianFunctionWords.reflexivePronouns.contains(word) {
-                reflexive = true
-            } else if !ItalianFunctionWords.auxiliaries.contains(word)
-                        && !(ItalianFunctionWords.otherPronouns.contains(word) && !ItalianFunctionWords.articles.contains(word)) {
+                reflexivePronoun = word
+            } else if ItalianFunctionWords.auxiliaries.contains(word) {
+                auxiliary = auxiliary ?? word
+            } else if !ItalianFunctionWords.isOtherPronoun(word, before: readings[index + 1].surface) {
                 break
             }
             index += 1
@@ -62,14 +63,18 @@ nonisolated enum PhraseResolver {
         let skipped = index > 0
 
         var resolution: LemmaResolution?
+        var attachedPronoun = false
         if let attached = HighlightResolver.attachedReflexive(verbWord.surface, in: dictionary) {
             resolution = attached
-            reflexive = true
+            attachedPronoun = true
         } else if skipped || verbWord.kind == .verb {
             let reading = WordReading(surface: verbWord.surface, lemma: verbWord.lemma, kind: .verb)
             resolution = LemmaResolver.resolve(reading, in: dictionary)
         }
         guard let resolution, resolution.entry.kind == .verb else { return nil }
+        let reflexive = attachedPronoun || reflexivePronoun.map {
+            HighlightResolver.agrees($0, auxiliary: auxiliary, verb: verbWord.surface, entry: resolution.entry, in: dictionary)
+        } == true
 
         let rest = readings[(index + 1)...].map(\.surface).joined(separator: " ")
         let plain = resolution.entry.word + " " + rest

@@ -71,8 +71,10 @@ nonisolated enum Enricher {
             if !senses.isEmpty { sources[.definition] = .italianWiktionary }
             if !forms.isEmpty { sources[.forms] = .italianWiktionary }
             if origin != nil { sources[.origin] = .italianWiktionary }
+            // Reflexive verbs take *essere*, whatever the entry of the plain verb says.
+            let isReflexiveVerb = entry.kind == .verb && (resolved.isReflexive || resolved.headword.hasSuffix("rsi"))
             return Enrichment(status: .found, lemma: resolved.headword, kind: entry.kind, gender: entry.gender,
-                              auxiliary: entry.auxiliary, definition: senses.first, otherSenses: Array(senses.dropFirst()),
+                              auxiliary: isReflexiveVerb ? "essere" : entry.auxiliary, definition: senses.first, otherSenses: Array(senses.dropFirst()),
                               forms: forms, origin: origin, candidates: resolved.resolution.candidates,
                               formSeen: resolved.formSeen, example: example, sources: sources)
         }
@@ -145,6 +147,6 @@ nonisolated extension Enrichment {
         default: nil
         }
         return Word(id: WordDictionary.normalized(lemma), lemma: lemma, partOfSpeech: partOfSpeech, gender: gender, auxiliary: auxiliary,
-                    definition: definition, examples: [example], forms: forms, origin: origin)
+                    definition: definition, otherSenses: otherSenses, examples: [example], forms: forms, origin: origin)
     }
 }

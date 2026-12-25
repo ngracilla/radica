@@ -164,6 +164,7 @@ nonisolated enum HighlightParser {
         var found: [Highlight] = []
         var seen: [String: Int] = [:]
         var openIndex: String.Index?
+        var seenInSentence: [String.Index: [String: Int]] = [:]
         for index in readable.indices {
             let character = String(readable[index])
             if character == open {
@@ -181,9 +182,11 @@ nonisolated enum HighlightParser {
                     .replacingOccurrences(of: close, with: "==")
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 seen[text, default: 0] += 1
+                seenInSentence[first.lowerBound, default: [:]][text, default: 0] += 1
                 found.append(Highlight(
                     text: text, sentence: sentence, paragraph: paragraph, blockKind: block.kind,
-                    blockID: blockID, occurrence: seen[text] ?? 1))
+                    blockID: blockID, occurrence: seen[text] ?? 1,
+                    occurrenceInSentence: seenInSentence[first.lowerBound]?[text] ?? 1))
             }
         }
         return found
