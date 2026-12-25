@@ -56,19 +56,34 @@ Frontmatter:
 | `radica_strength` | how well you know the word **(name proposed)** |
 | `tags` | `radica/review` when you should check the file **(name proposed)** |
 
-Layout **(proposed)**. The sense id is written as an Obsidian block id, so a sense can be linked to:
+Word files are plain Markdown and contain no HTML.
 
-    ---
-    radica_word_id: ...
-    lemma: decollare
-    radica_strength: learning
-    ---
-    ## Significati
-    ### (definition) ^s-4kd9
-    - "sentence" [[source note#^k3x9fa]]
+### Layout
 
-    > [!note]- Altri significati
-    > - (definition)
+Checked in Obsidian on the Mac, in reading and source view, and on the iPhone. Editing a file, and a file with several met senses, have not been tried.
+
+```markdown
+---
+radica_word_id: ...
+lemma: decollare
+part_of_speech: verb
+radica_strength: learning
+---
+## Significati
+
+### Senso 1
+Di un aereo: alzarsi in volo. ^s-4kd9
+
+- "L'aereo **decolla** alle nove." [[Viaggio di prova#^k3x9fa|Viaggio di prova]]
+
+> [!note]- Altri significati
+> - Di un progetto: cominciare ad avere successo.
+```
+
+- The sense id is an Obsidian block id at the end of the definition. Reading view hides it.
+- Every link has a readable label.
+- The other senses are in a callout that starts folded.
+- The property names are not settled yet.
 
 ### Archived words
 
