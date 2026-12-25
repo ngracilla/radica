@@ -7,8 +7,8 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 ## 2. Cards
 
-- [ ] 2.1 (agent) Share one `SourcesModel` between the main screen and the vault sheet, show cards from the user's highlights, and add the debug launch arguments for sample words and a vault path; verify the unit tests pass and a Simulator screenshot of a fixture vault shows its words
-- [ ] 2.2 (agent) Add the messages for no vault, no `sources`, no highlights, unreadable notes, downloading, looking up and no dictionary; verify unit tests cover which state is chosen and Simulator screenshots show the no-vault and no-highlights screens
+- [x] 2.1 (agent) Share one `SourcesModel` between the main screen and the vault sheet, show cards from the user's highlights, and add the debug launch arguments for sample words and a vault path; verify the unit tests pass and a Simulator screenshot of a fixture vault shows its words
+- [x] 2.2 (agent) Add the messages for no vault, no `sources`, no highlights, unreadable notes, downloading, looking up and no dictionary; verify unit tests cover which state is chosen and Simulator screenshots show the no-vault and no-highlights screens
 
 ## 3. Word panel
 

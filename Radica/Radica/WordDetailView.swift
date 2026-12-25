@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum WordDetailTab: String, CaseIterable, Hashable {
-    case examples = "Esempi"
+    case meanings = "Significati"
     case forms = "Forme"
-    case wordsAndOrigin = "Parole e origine"
+    case origin = "Origine"
 }
 
 struct WordDetailView: View {
@@ -11,7 +11,7 @@ struct WordDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedTab: WordDetailTab
 
-    init(word: Word, initialTab: WordDetailTab = .examples) {
+    init(word: Word, initialTab: WordDetailTab = .meanings) {
         self.word = word
         _selectedTab = State(initialValue: Self.normalizedTab(initialTab, for: word))
     }
@@ -21,17 +21,17 @@ struct WordDetailView: View {
     }
 
     static func normalizedTab(_ tab: WordDetailTab, for word: Word) -> WordDetailTab {
-        availableTabs(for: word).contains(tab) ? tab : availableTabs(for: word).first ?? .examples
+        availableTabs(for: word).contains(tab) ? tab : availableTabs(for: word).first ?? .meanings
     }
 
     private static func availableTabs(for word: Word) -> [WordDetailTab] {
         WordDetailTab.allCases.filter { tab in
             switch tab {
-            case .examples:
+            case .meanings:
                 !word.examples.isEmpty
             case .forms:
                 !word.forms.isEmpty
-            case .wordsAndOrigin:
+            case .origin:
                 word.origin != nil
             }
         }
@@ -130,7 +130,7 @@ struct WordDetailView: View {
     @ViewBuilder
     private var tabContent: some View {
         switch selectedTab {
-        case .examples:
+        case .meanings:
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(word.examples.enumerated()), id: \.offset) { _, example in
                     emphasizedSentence(example)
@@ -151,7 +151,7 @@ struct WordDetailView: View {
                     }
                 }
             }
-        case .wordsAndOrigin:
+        case .origin:
             VStack(alignment: .leading, spacing: 16) {
                 if let origin = word.origin {
                     Text(origin)

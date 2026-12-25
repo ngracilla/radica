@@ -38,7 +38,7 @@ struct WordTests {
     }
 
     @Test func detailTabFallsBackWhenRequestedTabIsUnavailable() {
-        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .adverb }!) == .examples)
+        #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .adverb }!) == .meanings)
         #expect(WordDetailView.normalizedTab(.forms, for: words.first { $0.partOfSpeech == .verb }!) == .forms)
     }
 

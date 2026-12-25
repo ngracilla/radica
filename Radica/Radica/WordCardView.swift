@@ -4,10 +4,10 @@ import SwiftUI
 struct WordCardView: View {
     let word: Word
     var opensDetailOnLaunch = false
-    var initialTab: WordDetailTab = .examples
+    var initialTab: WordDetailTab = .meanings
     @State private var isDetailPresented: Bool
 
-    init(word: Word, opensDetailOnLaunch: Bool = false, initialTab: WordDetailTab = .examples) {
+    init(word: Word, opensDetailOnLaunch: Bool = false, initialTab: WordDetailTab = .meanings) {
         self.word = word
         self.opensDetailOnLaunch = opensDetailOnLaunch
         self.initialTab = initialTab
@@ -70,7 +70,7 @@ struct WordCardView: View {
             Text(word.partOfSpeechLabel)
                 .font(.callout)
                 .foregroundStyle(Color.cardSecondaryText)
-            Text("Tocca per la definizione")
+            Text(word.definition == nil ? "Tocca per i dettagli" : "Tocca per la definizione")
                 .font(.callout)
                 .foregroundStyle(Color.cardSecondaryText)
                 .fixedSize(horizontal: false, vertical: true)
