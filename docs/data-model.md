@@ -35,12 +35,14 @@ erDiagram
         int occurrence
     }
     WORD_FILE {
+        link radica_schema
         string radica_word_id
         string radica_strength
         string radica_part_of_speech_it
         string lemma
         string part_of_speech
         string gender
+        string pronunciation "proposed"
         list auxiliary
         list tags
     }
@@ -49,9 +51,10 @@ erDiagram
         string definition
         string auxiliary "verbs, proposed"
         string level "highlighted senses only, proposed"
-        boolean checked "proposed"
     }
     REVIEW {
+        string schema
+        string type
         string id
         string sense
         datetime at
@@ -61,7 +64,7 @@ erDiagram
     }
 ```
 
-A word has one file. The file holds all of the word's senses, and senses do not have files of their own. A highlight belongs to one sense, or to none while it waits for one. The word file keeps a copy of each highlight's sentence with its sense, and a link back to the source context.
+A word has one file. The file holds all of the word's senses, and senses do not have files of their own. A highlight belongs to one sense, or to none while it waits for one. A waiting sentence is in the file's "Da controllare" section. The word file keeps a copy of each highlight's sentence with its sense, and a link back to the source context.
 
 ## From clipping to review
 
@@ -97,7 +100,18 @@ A sentence that matches an already highlighted sense is added without asking you
     sources/           what you read
     words/             one file per word
     words/archive/     words you no longer review
+    schema/            the layouts of the files Radica writes (proposed)
     reviews.jsonl      review history (name and place proposed)
+
+## Schemas (planned)
+
+A schema says how a file Radica writes is laid out, so that a later version of Radica can still read an older file.
+
+- Each layout has a name with a number, such as `word-schema-1`. A change that would stop Radica reading old files gets a new number, and the old schema stays.
+- A word file names its layout in `radica_schema`, as a link: `"[[word-schema-1]]"`. Each line of `reviews.jsonl` names its own in `schema`.
+- The master copy of each schema is in the repository. Radica writes a copy into `schema/` in the vault and overwrites any edits there **(proposed)**.
+- A schema describes a layout but does not enforce it. Unit tests check that what Radica writes matches it.
+- The schema file for word files is Markdown, because most of the layout is in the body of the file.
 
 ## Source contexts (built, except where marked)
 
@@ -131,8 +145,9 @@ The planned rows are Issue #57 Spec: block ids for highlights in lists, quotes a
 
 The word file is where a word's data is stored. Radica looks up the dictionary only when it creates the file, and reads the file from then on. Later changes to the dictionary do not reach existing files.
 
-- Every highlighted word gets a file. A word the dictionary does not confirm or cannot find is tagged for you to check.
-- The file holds every sense. Highlighted senses come first. The other senses are in a section that starts folded.
+- Every highlighted word gets a file. A word the dictionary does not confirm or cannot find still gets one, with the standard layout, no dictionary content, and a tag for you to check. Its sentence waits in "Da controllare".
+- The file has one callout box for each tab in the app: Esempi, Forme, and Parole e origine.
+- The file holds every sense and every verb form. Highlighted senses come first. The other senses are in a box that starts folded. Which verb forms the app shows is your choice (Issue #93 Choose which verb forms to see).
 - Only highlighted senses are reviewed.
 - Radica writes the file and you may edit it. Radica adds to it, and may move a sense into the highlighted section, but does not rewrite text **(proposed)**.
 - Reflexive verbs have their own file: `lavare.md` and `lavarsi.md` are two words.
@@ -144,12 +159,14 @@ Property names are in English. The prefix `radica_` marks what Radica controls: 
 
 | Property | Controlled by | Meaning |
 | --- | --- | --- |
+| `radica_schema` | Radica | a link to the file that describes this file's layout |
 | `radica_word_id` | Radica | the file's id |
 | `radica_strength` | Radica | how well you know the word |
 | `radica_part_of_speech_it` | Radica | the Italian abbreviation, such as `s.f.`, worked out from part of speech and gender |
 | `lemma` | you may correct | the dictionary form |
 | `part_of_speech`, `gender` | you may correct | grammar, in English |
 | `auxiliary` | you may correct | verbs only; a list, because some verbs take both `avere` and `essere` |
+| `pronunciation` | you may correct | how the word is said, in IPA **(proposed)** |
 | `tags` | shared with Obsidian | `radica/review` when the file needs your attention **(name proposed)** |
 
 In the app, the Italian abbreviation is shown, and tapping it opens a fixed page that explains the abbreviations.
@@ -158,10 +175,11 @@ Sense details are not stored as properties **(proposed)**. Senses live in the bo
 
 ### Layout
 
-Word files are plain Markdown and contain no HTML. This layout was checked in Obsidian on the Mac, in reading and source view, and on the iPhone. Editing a file has not been tried.
+Word files are plain Markdown and contain no HTML.
 
 ```markdown
 ---
+radica_schema: "[[word-schema-1]]"
 radica_word_id: ...
 radica_strength: new
 radica_part_of_speech_it: v.
@@ -169,24 +187,51 @@ lemma: aggiornare
 part_of_speech: verb
 auxiliary:
   - avere
+pronunciation: /addʒorˈnare/
+tags:
+  - radica/review
 ---
-## Significati
+## Da controllare
 
-### Senso 1
-Rendere qualcosa attuale, con le novità. ^s-2mf8
+- "Domani **aggiorno** il gruppo." [[Esempi di prova#^e4dddd|Esempi di prova]]
+  - Senso proposto: Informare qualcuno sulle novità.
 
-- "Devo **aggiornare** il telefono stasera." [[Esempi di prova#^e2bbbb|Esempi di prova]]
+> [!abstract]+ Esempi
+> ### Senso 1
+> Rendere qualcosa attuale, con le novità. ^s-2mf8
+>
+> - "Devo **aggiornare** il telefono stasera." [[Esempi di prova#^e2bbbb|Esempi di prova]]
+>
+> ### Senso 2
+> Informare qualcuno sulle novità. ^s-9xt4
+>
+> - "Ti **aggiorno** domani sulla riunione." [[Esempi di prova#^e3cccc|Esempi di prova]]
+>
+> > [!note]- Altri significati
+> > - Rimandare una riunione a un altro giorno.
 
-### Senso 2
-Informare qualcuno sulle novità. ^s-9xt4
+> [!abstract]- Forme
+> | persona | presente | imperfetto |
+> | --- | --- | --- |
+> | io | aggiorno | aggiornavo |
+> | tu | aggiorni | aggiornavi |
+>
+> | forma | |
+> | --- | --- |
+> | part. passato | aggiornato |
 
-- "Ti **aggiorno** domani sulla riunione." [[Esempi di prova#^e3cccc|Esempi di prova]]
-
-> [!note]- Altri significati
-> - Rimandare una riunione a un altro giorno.
+> [!abstract]- Parole e origine
+> **Origine:** ...
+>
+> **Parole vicine:** aggiornamento, giorno
 ```
 
-- The sense id is an Obsidian block id at the end of the definition. Reading view hides it.
+The forms are shortened here.
+
+- "Da controllare" holds the sentences whose sense you have not accepted, each with the proposed sense when there is one. It is there only when something is waiting. When you accept, the sentence moves under the sense.
+- Esempi starts open. The other boxes start folded.
+- Obsidian cannot link to a single line inside a callout box, so it cannot link to one sense. Radica reads the sense ids itself. Whether a sense id shows as text inside a box has not been checked on the iPhone.
+- The sense id is written as an Obsidian block id at the end of the definition.
 - Every link has a readable label.
 - For a verb that takes both auxiliaries, each sense names its own, such as `(aus. essere)` before the definition **(proposed)**.
 - Each sense's level is written before its definition **(proposed)**.
@@ -235,9 +280,9 @@ flowchart TD
 
 - The queue is separate from review.
 - An unchecked sense is never reviewed, however long it waits.
+- A waiting sentence is in the "Da controllare" section of the word file.
 - When no sense fits, the sentence waits without one. Radica does not write a definition itself and does not fall back to the first sense **(proposed)**.
 - The queue also holds unconfirmed words and lost ids that Radica cannot repair **(proposed)**.
-- The word file records whether each sense has been checked **(proposed)**.
 
 Apple's on-device language model is the candidate for proposing a sense (Issue #62 Spec: sense-selection). It has been tried only on a few easy, invented cases on a Mac.
 
@@ -247,11 +292,61 @@ Only highlighted senses that you have checked are reviewed. Each sense has its o
 
 Every result is saved as one line in one file, `reviews.jsonl`. Lines are added and never changed.
 
-    {"id":"...","sense":"s-2mf8","at":"2026-12-25T11:04:00+01:00","rating":"good","exercise":"cloze","device":"iphone"}
+    {"schema":"review-schema-1","type":"review","id":"...","sense":"s-2mf8","at":"2026-12-25T11:04:00+01:00","rating":"good","exercise":"cloze","device":"iphone"}
 
 If two devices add lines before syncing, iCloud keeps two versions of the file. Radica combines them and uses each id once. Anything else that writes the file, such as a future Obsidian plugin, has to do the same.
 
 Radica calculates the next review date with FSRS from the saved results. The result depends on the order of the reviews, so every reader takes them in the order of `at`, compared as moments in time, and by id when two are equal **(proposed)**. The FSRS version and settings are recorded with the history. With the same reviews, order, version and settings, every reader calculates the same dates.
+
+### Review schema
+
+Every line of `reviews.jsonl` is one JSON object. Each line names its schema, because lines are never changed and two devices can run different versions of Radica. The `type` says what the line records.
+
+In the vault this is `schema/review-schema-1.md`, a Markdown file holding the JSON Schema and the rules below, so that Obsidian can open it.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "review-schema-1",
+  "type": "object",
+  "required": ["schema", "type", "id", "at", "device"],
+  "properties": {
+    "schema": { "const": "review-schema-1" },
+    "type": { "enum": ["review", "sense"] },
+    "id": { "type": "string", "description": "unique for each line" },
+    "at": { "type": "string", "format": "date-time", "description": "with the time zone offset" },
+    "device": { "type": "string" }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": { "const": "review" },
+        "sense": { "type": "string" },
+        "rating": { "enum": ["again", "hard", "good", "easy"] },
+        "exercise": { "enum": ["meaning", "cloze"] }
+      },
+      "required": ["sense", "rating", "exercise"]
+    },
+    {
+      "properties": {
+        "type": { "const": "sense" },
+        "sense": { "type": "string" },
+        "word": { "type": "string", "description": "radica_word_id" },
+        "definition": { "type": "string" },
+        "block": { "type": "string", "description": "the source block" }
+      },
+      "required": ["sense", "word", "definition", "block"]
+    }
+  ]
+}
+```
+
+- `review` is one answer. `rating` is the FSRS grade. `meaning` is meaning in context, and `cloze` is fill the gap.
+- `sense` records a newly accepted sense, so a lost sense id can be repaired **(proposed)**.
+- Views from browsing need a third type, with fields that are not settled.
+- A reader skips a line whose schema or type it does not know, and keeps it in the file **(proposed)**.
+- The order of reviews and using each id once are rules above that the JSON Schema cannot express.
+- The schema is written with the first work that adds a line to the file.
 
 ### Exercises
 
@@ -309,22 +404,23 @@ These can wait until review is built.
 - Whether Radica checks what you type or you grade yourself, and how accents and phrases are treated.
 - Whether to add other exercises, such as giving the word from its definition, or practising verb and noun forms.
 
-These are still to be settled, and the first is needed before word files can be planned:
+These are still to be settled before word files can be planned:
 
-- Where a word's forms, origin, synonyms and pronunciation go in the word file. The layout above shows only senses and sentences.
-- How to tell apart highlights of the same text under two headings with the same text in one source context. As described now, they have the same identity.
-- What the file of an unconfirmed or unfound word holds before it has a definition.
-- Whether related files, such as `lavare.md` and `lavarsi.md`, link to each other.
-- How a sense that is waiting in the queue appears in the word file.
-- How each fact's origin is recorded in the word file (Issue #60 Spec: show the source of each word-data field on the card).
 - Whether the dictionary says which auxiliary goes with which sense.
-- Whether the word file needs a format version.
+- What happens to the sentence in "Da controllare" when you discard it.
+
+These are left for later:
+
+- Showing where each fact came from (Issue #60 Spec: show the source of each word-data field on the card), a near-term improvement.
+- Synonyms and more examples (Issue #76 Spec: synonyms and more examples).
+- Telling apart highlights under two headings with the same text (Issue #94 Tell apart highlights under repeated headings).
+- Links between related word files, such as `lavare.md` and `lavarsi.md` (Issue #95 Link related word files).
 
 ## Where we stopped
 
 As of 2026-12-25. Next, in this order:
 
-1. Settle what else the word file holds (the first open question above).
+1. Settle the two questions about word files above.
 2. Decide the rules marked **(proposed)**.
 3. Settle the order of work within the My words milestone, which now includes the former Making sense issues. Word files need a proposed sense for each sentence, so Issue #62 Spec: sense-selection and Issue #89 Spec: queue for new senses come before or with them.
 
