@@ -45,7 +45,7 @@ erDiagram
         list tags
     }
     SENSE {
-        string sense_id "highlighted senses only"
+        string sense_id "created when you accept the sense"
         string definition
         string auxiliary "verbs, proposed"
         string level "highlighted senses only, proposed"
@@ -162,6 +162,19 @@ Informare qualcuno sulle novità. ^s-9xt4
 - For a verb that takes both auxiliaries, each sense names its own, such as `(aus. essere)` before the definition **(proposed)**.
 - Each sense's level is written before its definition **(proposed)**.
 
+### Sense ids
+
+Radica creates a sense id when you accept the sense in the queue. A sense that is still waiting has no id, and Radica recognises it by its highlight. A rejected proposal leaves nothing behind.
+
+The other rules are all **(proposed)**:
+
+- You never type an id.
+- It is `s-` followed by six random letters and digits, such as `s-4kd9qx`.
+- It is unique across the whole vault, because the review history refers to a sense by its id alone.
+- It does not change when you edit the definition or move the section.
+- It is never used again, even after its sense is removed.
+- A sense has one id. Highlighting the same sense again adds a sentence to it.
+
 ### Lost sense ids
 
 A sense id can be deleted by accident while editing. Radica notices and repairs it.
@@ -170,7 +183,7 @@ A sense id can be deleted by accident while editing. Radica notices and repairs 
 - When it cannot be sure, it asks you. Until you answer, that sense is not reviewed **(proposed)**.
 - When you remove a whole sense, Radica stops reviewing it and keeps its history **(proposed)**.
 
-To make repair possible, Radica records each new sense in the history file, with its word id, definition and source block **(proposed)**.
+To make repair possible, Radica records each newly accepted sense in the history file, with its word id, definition and source block **(proposed)**.
 
 ### Archived words
 
