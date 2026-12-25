@@ -87,7 +87,7 @@ flowchart TD
 
 Today Radica does the steps up to adding its ids, and only for paragraphs. The rest is planned.
 
-The step where a sentence is added to an already highlighted sense without a check is **(proposed)**. An archived word that you highlight again moves back to `words/` first.
+A sentence that matches an already highlighted sense is added without asking you. If the match is wrong, you can move the sentence to another sense when it appears in review **(proposed)**. An archived word that you highlight again moves back to `words/` first.
 
 ## Vault layout
 
@@ -308,7 +308,6 @@ These can wait until review is built.
 
 These are still to be settled:
 
-- Whether a sentence matched to an already highlighted sense needs your check.
 - How a sense that is waiting in the queue appears in the word file.
 - How each fact's origin is recorded in the word file (Issue #60 Spec: show the source of each word-data field on the card).
 - Whether the dictionary says which auxiliary goes with which sense.
