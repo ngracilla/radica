@@ -2,48 +2,62 @@
 
 What Radica stores, where, and how the parts refer to each other. Items marked **(proposed)** have not been confirmed. Open questions are listed at the end.
 
-Only source notes are built today. Word files, the queue for new senses, reviews and levels are planned.
+Only the handling of source contexts is built today. Word files, the queue for new senses, reviews and levels are planned.
 
 A **highlighted sense** is a meaning that came from your own reading. A word's **other senses** are the rest that the dictionary lists.
 
 ## Things
 
+A **source context** is a document you study from, such as a page saved by the Web Clipper into `sources/`.
+
 ```mermaid
 erDiagram
-    SOURCE_NOTE ||--o{ HIGHLIGHT : contains
-    WORD_FILE ||--o{ SENSE : "has highlighted"
-    SENSE ||--|{ ENCOUNTER : "was found in"
-    HIGHLIGHT ||--o| ENCOUNTER : "becomes"
+    SOURCE_CONTEXT ||--o{ HIGHLIGHT : contains
+    WORD_FILE ||--|{ SENSE : holds
+    SENSE |o--o{ HIGHLIGHT : "is used in"
     SENSE ||--o{ REVIEW : "is answered in"
 
-    SOURCE_NOTE {
+    SOURCE_CONTEXT {
         string radica_source_id
+        datetime radica_processed
+        string title
+        string source
+        date created
     }
     HIGHLIGHT {
         string text
+        string sentence
         string block_id_or_heading
         int occurrence
     }
     WORD_FILE {
         string radica_word_id
+        string radica_strength
+        string radica_part_of_speech_it
         string lemma
+        string part_of_speech
+        string gender
+        list auxiliary
+        list tags
     }
     SENSE {
-        string sense_id
+        string sense_id "highlighted senses only"
         string definition
-    }
-    ENCOUNTER {
-        string sentence
-        string source_link
+        string auxiliary "verbs, proposed"
+        string level "highlighted senses only, proposed"
+        boolean checked "proposed"
     }
     REVIEW {
         string id
         string sense_id
+        datetime at
         string rating
+        string exercise
+        string device
     }
 ```
 
-A word has one file. A word file has one section for each highlighted sense. Senses do not have files of their own.
+A word has one file. The file holds all of the word's senses, and senses do not have files of their own. A highlight belongs to one sense, or to none while it waits for one. The word file keeps a copy of each highlight's sentence with its sense, and a link back to the source context.
 
 ## Vault layout
 
@@ -52,17 +66,17 @@ A word has one file. A word file has one section for each highlighted sense. Sen
     words/archive/     words you no longer review
     reviews.jsonl      review history (name and place proposed)
 
-## Source notes (built, except where marked)
+## Source contexts (built, except where marked)
 
 | Property | Written by | Meaning |
 | --- | --- | --- |
 | `title`, `source`, `created` | Web Clipper | where the text came from |
-| `radica_source_id` | Radica | the note's id |
-| `radica_processed` | Radica | when Radica last marked the note |
+| `radica_source_id` | Radica | the source context's id |
+| `radica_processed` | Radica | when Radica last marked it |
 
 ### Identifying a highlight
 
-A highlight is identified by the source id, the place in the note, the highlighted text, and which occurrence of that text it is in that place.
+A highlight is identified by the source id, the place in the source context, the highlighted text, and which occurrence of that text it is in that place.
 
 | Highlight in | Place | Status |
 | --- | --- | --- |
@@ -72,7 +86,7 @@ A highlight is identified by the source id, the place in the note, the highlight
 | Heading | the heading's text | planned |
 | Quote or table inside a list | the sentence | **(proposed)** |
 
-The planned rows are Issue #57 Spec: block ids for highlights in lists, quotes and tables. Radica writes these ids into your source notes, only where you have highlighted something. Links made by hand in Obsidian to a list item, a quote, a table and a highlighted heading were checked on the iPhone. Links opened from Radica have not been tried.
+The planned rows are Issue #57 Spec: block ids for highlights in lists, quotes and tables. Radica writes these ids into your source contexts, only where you have highlighted something. Links made by hand in Obsidian to a list item, a quote, a table and a highlighted heading were checked on the iPhone. Links opened from Radica have not been tried.
 
 ## Word files (planned)
 
