@@ -9,8 +9,8 @@ private func ids() -> () -> String {
 
 private func process(_ text: String, renew: Bool = false) -> String {
     SourceProcessing.process(
-        text, now: Date(timeIntervalSince1970: 1_800_000_000), renewRadicaID: renew,
-        makeBlockID: ids(), makeRadicaID: { "note-id" })
+        text, now: Date(timeIntervalSince1970: 1_800_000_000), renewSourceID: renew,
+        makeBlockID: ids(), makeSourceID: { "note-id" })
 }
 
 private let clipped = """
@@ -31,7 +31,7 @@ Un altro ==passaggio== e un'altra ==cosa==.
 struct SourceProcessingTests {
     @Test func aNewlyClippedNoteGainsPropertiesAndBlockIdsOnPlainParagraphsOnly() {
         let result = process(clipped)
-        #expect(SourceProcessing.property("radica_id", in: result) == "note-id")
+        #expect(SourceProcessing.property("radica_source_id", in: result) == "note-id")
         #expect(SourceProcessing.property("radica_processed", in: result) != nil)
         #expect(result.contains("Un piatto ==da riscoprire== oggi. ^id1\n"))
         #expect(result.contains("Un altro ==passaggio== e un'altra ==cosa==. ^id2"))
@@ -50,10 +50,10 @@ struct SourceProcessingTests {
         let edited = first.replacingOccurrences(of: "Nessuna parola qui.", with: "Nessuna ==parola== qui.")
         let result = SourceProcessing.process(
             edited, now: Date(timeIntervalSince1970: 1_800_000_500), makeBlockID: { "later1" },
-            makeRadicaID: { "other" })
+            makeSourceID: { "other" })
         #expect(result.contains("Nessuna ==parola== qui. ^later1"))
         #expect(result.contains("oggi. ^id1\n"))
-        #expect(SourceProcessing.property("radica_id", in: result) == "note-id")
+        #expect(SourceProcessing.property("radica_source_id", in: result) == "note-id")
         #expect(SourceProcessing.property("radica_processed", in: result) != SourceProcessing.property("radica_processed", in: first))
     }
 
@@ -68,7 +68,7 @@ struct SourceProcessingTests {
         let result = process(note)
         #expect(result.contains("qui. ^mio-id\n"))
         #expect(!result.contains("^id1"))
-        #expect(SourceProcessing.property("radica_id", in: result) == "note-id")
+        #expect(SourceProcessing.property("radica_source_id", in: result) == "note-id")
     }
 
     @Test func aNoteWithoutHighlightsIsNotChanged() {
@@ -90,7 +90,7 @@ struct SourceProcessingTests {
         let note = "Una ==parola== qui.\n\nAltro testo ^aaaaaa\n"
         var queue = ["aaaaaa", "bbbbbb"]
         let result = SourceProcessing.process(
-            note, makeBlockID: { queue.removeFirst() }, makeRadicaID: { "n" })
+            note, makeBlockID: { queue.removeFirst() }, makeSourceID: { "n" })
         #expect(result.contains("Una ==parola== qui. ^bbbbbb"))
     }
 
@@ -110,7 +110,7 @@ struct SourceProcessingTests {
 
     @Test func aNoteWithoutFrontmatterGainsAFrontmatterBlock() {
         let result = process("Una ==parola== qui.\n")
-        #expect(result.hasPrefix("---\nradica_id: note-id\nradica_processed: "))
+        #expect(result.hasPrefix("---\nradica_source_id: note-id\nradica_processed: "))
         #expect(result.contains("qui. ^id1"))
     }
 
@@ -124,17 +124,17 @@ struct SourceProcessingTests {
     @Test func frontmatterClosedWithThreeDotsGainsItsPropertiesInThatBlock() {
         let note = "---\ntitle: x\n...\nUna ==parola== qui.\n"
         let result = process(note)
-        #expect(result.hasPrefix("---\ntitle: x\nradica_id: note-id\nradica_processed: "))
+        #expect(result.hasPrefix("---\ntitle: x\nradica_source_id: note-id\nradica_processed: "))
         #expect(result.contains("\n...\nUna ==parola== qui. ^id1\n"))
         #expect(result.components(separatedBy: "---").count == 2)
     }
 
-    @Test func renewingGivesANewRadicaId() {
+    @Test func renewingGivesANewSourceId() {
         let first = process(clipped)
         let renewed = SourceProcessing.process(
-            first, now: Date(timeIntervalSince1970: 1_800_000_900), renewRadicaID: true,
-            makeBlockID: ids(), makeRadicaID: { "fresh" })
-        #expect(SourceProcessing.property("radica_id", in: renewed) == "fresh")
+            first, now: Date(timeIntervalSince1970: 1_800_000_900), renewSourceID: true,
+            makeBlockID: ids(), makeSourceID: { "fresh" })
+        #expect(SourceProcessing.property("radica_source_id", in: renewed) == "fresh")
         #expect(renewed.contains("oggi. ^id1\n"))
     }
 
@@ -144,14 +144,39 @@ struct SourceProcessingTests {
     }
 }
 
+struct OldSourceIDNameTests {
+    private let old = "---\nradica_id: n\n---\nUna ==parola== qui. ^k1\n"
+    private var new: String { old.replacingOccurrences(of: "radica_id", with: "radica_source_id") }
+
+    private func identities(_ note: String) -> [HighlightIdentity] {
+        let id = SourceProcessing.sourceID(in: note)
+        return HighlightParser.highlights(in: note).compactMap { $0.identity(noteID: id) }
+    }
+
+    @Test func aNoteNotYetRenamedCountsAsProcessedWithItsId() {
+        #expect(SourceProcessing.sourceID(in: old) == "n")
+    }
+
+    @Test func theNewNameWinsWhenBothArePresent() {
+        let both = "---\nradica_id: old\nradica_source_id: new\n---\nUna ==parola== qui. ^k1\n"
+        #expect(SourceProcessing.sourceID(in: both) == "new")
+        #expect(process(both) == both)
+    }
+
+    @Test func identitiesAreTheSameUnderEitherName() {
+        #expect(identities(old) == identities(new))
+        #expect(identities(old).count == 1)
+    }
+}
+
 struct HighlightIdentityTests {
     private func identities(_ note: String) -> [HighlightIdentity] {
-        let id = SourceProcessing.property("radica_id", in: note)
+        let id = SourceProcessing.property("radica_source_id", in: note)
         return HighlightParser.highlights(in: note).compactMap { $0.identity(noteID: id) }
     }
 
     @Test func twoHighlightsInOneParagraphShareABlockIdButHaveDifferentIdentities() {
-        let note = "---\nradica_id: n\n---\nLa ==nebbia== e il ==vento== ^k1\n"
+        let note = "---\nradica_source_id: n\n---\nLa ==nebbia== e il ==vento== ^k1\n"
         let found = identities(note)
         #expect(found.count == 2)
         #expect(Set(found.map(\.blockID)) == ["k1"])
@@ -159,24 +184,24 @@ struct HighlightIdentityTests {
     }
 
     @Test func theSameTextTwiceInAParagraphIsToldApartByOccurrence() {
-        let note = "---\nradica_id: n\n---\nLa ==nebbia== copriva la ==nebbia==. ^k1\n"
+        let note = "---\nradica_source_id: n\n---\nLa ==nebbia== copriva la ==nebbia==. ^k1\n"
         #expect(identities(note).map(\.occurrence) == [1, 2])
     }
 
     @Test func textAddedBeforeAHighlightKeepsItsIdentity() {
-        let before = "---\nradica_id: n\n---\nLa ==nebbia== era fitta. ^k1\n"
-        let after = "---\nradica_id: n\n---\nQuella mattina la ==nebbia== era fitta. ^k1\n"
+        let before = "---\nradica_source_id: n\n---\nLa ==nebbia== era fitta. ^k1\n"
+        let after = "---\nradica_source_id: n\n---\nQuella mattina la ==nebbia== era fitta. ^k1\n"
         #expect(identities(before) == identities(after))
     }
 
     @Test func theIdentityDoesNotDependOnTheFileName() {
-        // Identity is made only of the note's radica_id, the block id, the text and the occurrence.
-        let note = "---\nradica_id: n\n---\nUna ==parola== qui. ^k1\n"
+        // Identity is made only of the note's radica_source_id, the block id, the text and the occurrence.
+        let note = "---\nradica_source_id: n\n---\nUna ==parola== qui. ^k1\n"
         #expect(identities(note) == [HighlightIdentity(noteID: "n", blockID: "k1", text: "parola", occurrence: 1)])
     }
 
     @Test func aHighlightWithoutAnIdHasNoIdentityYet() {
-        #expect(identities("---\nradica_id: n\n---\nUna ==parola== qui.\n").isEmpty)
+        #expect(identities("---\nradica_source_id: n\n---\nUna ==parola== qui.\n").isEmpty)
         #expect(identities("Una ==parola== qui. ^k1\n").isEmpty)
     }
 
@@ -197,7 +222,7 @@ struct DuplicateIdTests {
         let note = VaultNote(url: URL(filePath: "/vault/\(path)"), path: path)
         let found = highlights ? [Highlight(text: "a", sentence: "a", paragraph: "a", blockKind: .paragraph,
                                             blockID: "k", occurrence: 1)] : []
-        return Source(note: note, highlights: found, state: .ready, radicaID: id,
+        return Source(note: note, highlights: found, state: .ready, sourceID: id,
                       processedAt: processed.map { Date(timeIntervalSince1970: $0) })
     }
 

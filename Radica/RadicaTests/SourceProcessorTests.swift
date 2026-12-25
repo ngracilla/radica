@@ -34,7 +34,7 @@ struct SourceProcessorTests {
         let model = SourcesModel(icloud: FakeICloud())
         await model.refresh(vault: vault)
         let text = try String(contentsOf: url, encoding: .utf8)
-        #expect(SourceProcessing.property("radica_id", in: text) != nil)
+        #expect(SourceProcessing.property("radica_source_id", in: text) != nil)
         #expect(text.contains("qui. ^"))
         #expect(model.sources.first?.isProcessed == true)
         #expect(model.sources.first?.highlights.first?.blockID != nil)
@@ -94,12 +94,12 @@ struct SourceProcessorTests {
 
     @Test func aCopiedNoteGetsItsOwnId() async throws {
         let vault = try makeTempVault()
-        let text = "---\nradica_id: same\nradica_processed: 2026-12-21T10:00:00+01:00\n---\nUna ==parola== qui. ^k1\n"
+        let text = "---\nradica_source_id: same\nradica_processed: 2026-12-21T10:00:00+01:00\n---\nUna ==parola== qui. ^k1\n"
         try write(text, "sources/a.md", in: vault)
         try write(text, "sources/a copy.md", in: vault)
         let model = SourcesModel(icloud: FakeICloud())
         await model.refresh(vault: vault)
-        let ids = Set(model.sources.compactMap(\.radicaID))
+        let ids = Set(model.sources.compactMap(\.sourceID))
         #expect(ids.count == 2)
         #expect(ids.contains("same"))
     }

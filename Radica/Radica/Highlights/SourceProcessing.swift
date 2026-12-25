@@ -26,6 +26,15 @@ nonisolated enum SourceProcessing {
         return nil
     }
 
+    static let sourceIDKey = "radica_source_id"
+    /// The name the id had before; it is still read until the note is renamed.
+    static let oldSourceIDKey = "radica_id"
+
+    /// The note's id, under its name or else the old one.
+    static func sourceID(in text: String) -> String? {
+        property(sourceIDKey, in: text) ?? property(oldSourceIDKey, in: text)
+    }
+
     static func timestamp(_ date: Date) -> String {
         formatter().string(from: date)
     }
@@ -43,27 +52,27 @@ nonisolated enum SourceProcessing {
 
     // MARK: Whether a note needs processing
 
-    /// True when a plain paragraph has a highlight and the note has no `radica_id`,
+    /// True when a plain paragraph has a highlight and the note has no `radica_source_id`,
     /// or one of those paragraphs has no block id. Highlights in lists, quotes and tables never count.
     static func needsProcessing(_ analysis: HighlightParser.Analysis, in text: String) -> Bool {
         guard analysis.hasPlainParagraphHighlight else { return false }
-        return !analysis.paragraphsWithoutID.isEmpty || property("radica_id", in: text) == nil
+        return !analysis.paragraphsWithoutID.isEmpty || sourceID(in: text) == nil
     }
 
     // MARK: The edit
 
     /// The processed text. It is the same text when there is nothing to do.
-    /// `renewRadicaID` gives the note a new `radica_id` even if it has one, for a copied note.
+    /// `renewSourceID` gives the note a new `radica_source_id` even if it has one, for a copied note.
     static func process(
         _ text: String,
         now: Date = Date(),
-        renewRadicaID: Bool = false,
+        renewSourceID: Bool = false,
         makeBlockID: () -> String = randomBlockID,
-        makeRadicaID: () -> String = { UUID().uuidString }
+        makeSourceID: () -> String = { UUID().uuidString }
     ) -> String {
         let analysis = HighlightParser.analyze(text)
         let needed = needsProcessing(analysis, in: text)
-        guard needed || (renewRadicaID && !analysis.highlights.isEmpty) else { return text }
+        guard needed || (renewSourceID && !analysis.highlights.isEmpty) else { return text }
 
         var lines = text.components(separatedBy: "\n")
         var taken = blockIDs(in: text)
@@ -80,8 +89,9 @@ nonisolated enum SourceProcessing {
         }
 
         var result = lines.joined(separator: "\n")
-        if renewRadicaID || property("radica_id", in: result) == nil {
-            result = VaultFiles.settingProperty("radica_id", to: makeRadicaID(), in: result)
+        if renewSourceID || property(sourceIDKey, in: result) == nil {
+            let id = renewSourceID ? makeSourceID() : sourceID(in: result) ?? makeSourceID()
+            result = VaultFiles.settingProperty(sourceIDKey, to: id, in: result)
         }
         return VaultFiles.settingProperty("radica_processed", to: timestamp(now), in: result)
     }
@@ -100,12 +110,12 @@ nonisolated enum SourceProcessing {
 
     // MARK: Copied notes
 
-    /// The notes that share a `radica_id` with another note, except the one that keeps it: the note
+    /// The notes that share a `radica_source_id` with another note, except the one that keeps it: the note
     /// processed first, and the path that sorts first when that is a tie. Notes without highlights are left out.
     static func notesNeedingNewID(in sources: [Source]) -> [Source] {
         let groups = Dictionary(grouping: sources.filter {
-            $0.state == .ready && !$0.highlights.isEmpty && $0.radicaID != nil
-        }) { $0.radicaID ?? "" }
+            $0.state == .ready && !$0.highlights.isEmpty && $0.sourceID != nil
+        }) { $0.sourceID ?? "" }
         return groups.values.flatMap { group -> [Source] in
             group.sorted {
                 let first = $0.processedAt ?? .distantFuture

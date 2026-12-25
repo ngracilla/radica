@@ -19,10 +19,10 @@ nonisolated enum SourceProcessor {
         return try? fresh.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
     }
 
-    /// Processes one note. `renewRadicaID` is for a copied note that shares an id with another.
+    /// Processes one note. `renewSourceID` is for a copied note that shares an id with another.
     static func process(
         _ note: VaultNote,
-        renewRadicaID: Bool = false,
+        renewSourceID: Bool = false,
         now: Date = Date(),
         quietPeriod: TimeInterval = SourceProcessing.quietPeriod
     ) -> Outcome {
@@ -30,7 +30,7 @@ nonisolated enum SourceProcessor {
             return .tooRecent
         }
         guard let text = try? VaultFiles.read(note.url) else { return .failed }
-        let processed = SourceProcessing.process(text, now: now, renewRadicaID: renewRadicaID)
+        let processed = SourceProcessing.process(text, now: now, renewSourceID: renewSourceID)
         guard processed != text else { return .unchanged }
         do {
             return try VaultFiles.replace(processed, at: note.url, ifStill: text) ? .written : .changedMeanwhile
@@ -44,7 +44,7 @@ nonisolated enum SourceProcessor {
         let renewedURLs = Set(renewed.map(\.url))
         var wrote = false
         for note in notes + renewed.filter({ renewedURL in !notes.contains { $0.url == renewedURL.url } }) {
-            if process(note, renewRadicaID: renewedURLs.contains(note.url), now: now) == .written { wrote = true }
+            if process(note, renewSourceID: renewedURLs.contains(note.url), now: now) == .written { wrote = true }
         }
         return wrote
     }
