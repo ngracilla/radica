@@ -18,9 +18,9 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 ## 4. On the iPhone
 
-- [ ] 4.1 (you) Run the app and swipe through your cards: they are the words you highlighted, and their definitions, forms and sentences are readable
-- [ ] 4.2 (you) Tap "Apri la fonte": Obsidian opens the page; highlight another word there, wait, return to Radica and find its card
+- [x] 4.1 (you) Run the app and swipe through your cards: they are the words you highlighted, and their definitions, forms and sentences are readable
+- [x] 4.2 (you) Tap "Apri la fonte": Obsidian opens the page; highlight another word there, wait, return to Radica and find its card
 
 ## 5. Ship
 
-- [ ] 5.1 (agent) Archive the change with `openspec archive`, after the (you) tasks pass and before merging; verify `openspec validate --specs` passes
+- [x] 5.1 (agent) Archive the change with `openspec archive`, after the (you) tasks pass and before merging; verify `openspec validate --specs` passes
