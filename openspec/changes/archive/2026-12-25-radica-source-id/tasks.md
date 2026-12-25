@@ -8,9 +8,11 @@ Each task says who does it: (you) in Xcode, the Simulator or on the phone, (agen
 
 ## 2. On the iPhone
 
+Skipped on 2026-12-25 at the developer's request: a small change, covered by unit tests. Neither check was run.
+
 - [ ] 2.1 (you) Before installing the new build, note the `radica_id` value of one processed source. Run the new build, wait at least 3 minutes, return to the app, and check in Obsidian that the property is now `radica_source_id` with the same value and nothing else in the note changed
 - [ ] 2.2 (you) Clip and highlight a new page, wait at least 3 minutes, return to the app, and check that the note gains `radica_source_id` and no `radica_id`
 
 ## 3. Ship
 
-- [ ] 3.1 (agent) Archive the change with `openspec archive`, after the (you) tasks pass and before merging; verify `openspec validate --specs` passes
+- [x] 3.1 (agent) Archive the change with `openspec archive`, after the (you) tasks pass and before merging; verify `openspec validate --specs` passes
