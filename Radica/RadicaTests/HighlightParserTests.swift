@@ -150,4 +150,14 @@ struct HighlightParserTests {
     @Test func aNoteWithoutHighlightsHasNone() {
         #expect(found("Niente evidenziato qui.\n\nNeanche qui.").isEmpty)
     }
+
+    @Test func aRepeatedHighlightKeepsItsOwnPlaceInTheSentence() throws {
+        let found = HighlightParser.highlights(in: "Ciao. La ==porta== che lui ==porta== è pesante.")
+        #expect(found.map(\.occurrenceInSentence) == [1, 2])
+        let places = try found.map { highlight in
+            let place = try #require(highlight.plainSentenceAndRange)
+            return place.sentence.distance(from: place.sentence.startIndex, to: place.range.lowerBound)
+        }
+        #expect(places == [3, 17])
+    }
 }

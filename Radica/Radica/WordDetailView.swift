@@ -43,6 +43,9 @@ struct WordDetailView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     header
                     definition
+                    if !word.otherSenses.isEmpty {
+                        otherSenses
+                    }
                     if !availableTabs.isEmpty {
                         tabBar
                         tabContent
@@ -87,6 +90,19 @@ struct WordDetailView: View {
         Text(word.definition)
             .font(AppFont.serif(size: 30, relativeTo: .title))
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var otherSenses: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Altri significati")
+                .font(.callout)
+                .foregroundStyle(Color.cardSecondaryText)
+            ForEach(Array(word.otherSenses.enumerated()), id: \.offset) { index, sense in
+                Text("\(index + 2). \(sense)")
+                    .font(AppFont.serif(size: 21, relativeTo: .body))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var tabBar: some View {

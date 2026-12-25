@@ -1,8 +1,9 @@
-## Purpose
+# lexical-enrichment Specification
 
+## Purpose
 Turns a highlighted word or phrase and its sentence into word data for a card, using a dictionary bundled in the app, and says where each piece of data came from.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Word data from a highlight
 The app SHALL produce word data for each highlight: its dictionary form (lemma), part of speech, gender for a noun, the auxiliary for a verb, a definition, forms, and origin. When the lemma has several senses it SHALL use the first as the definition and keep the others available.
@@ -39,7 +40,7 @@ The app SHALL propose the lemma with Apple's language tools and confirm it again
 - **THEN** the highlight has no word data
 
 ### Requirement: Verbs with an auxiliary or pronoun
-A highlight made of a verb form with an auxiliary or pronouns SHALL be resolved to the verb. The word data SHALL record the auxiliary the verb takes, and a reflexive verb SHALL be resolved to its reflexive infinitive. The highlight's own form SHALL be kept as an example.
+A highlight made of a verb form with an auxiliary or pronouns SHALL be resolved to the verb. The word data SHALL record the auxiliary the verb takes, and a reflexive verb SHALL be resolved to its reflexive infinitive and take *essere*. A pronoun *mi, ti, si, ci* or *vi* SHALL NOT make a verb reflexive when the verb is known to be in another person. The highlight's own form SHALL be kept as an example.
 
 #### Scenario: Compound tense
 - **WHEN** the highlight is *ho mangiato*
@@ -51,7 +52,11 @@ A highlight made of a verb form with an auxiliary or pronouns SHALL be resolved 
 
 #### Scenario: Reflexive verb
 - **WHEN** the highlight is *mi lavo*
-- **THEN** the lemma is *lavarsi*
+- **THEN** the lemma is *lavarsi* and the auxiliary is *essere*
+
+#### Scenario: Pronoun that is not reflexive
+- **WHEN** the highlight is *mi piace*
+- **THEN** the lemma is *piacere*
 
 ### Requirement: Nouns with an article
 A highlight made of a noun with an article SHALL be resolved to the noun.
@@ -61,7 +66,7 @@ A highlight made of a noun with an article SHALL be resolved to the noun.
 - **THEN** the lemma is *gatto*
 
 ### Requirement: Phrases are one unit
-A highlighted phrase SHALL stay one unit. A phrase the dictionary lists SHALL be looked up as it is. A verb-led phrase SHALL be named by its infinitive, reflexive when the phrase has a reflexive pronoun, and the form met in the source SHALL be kept as an example. A phrase the dictionary does not list SHALL keep its headword, have no definition from the app, and be marked "Unconfirmed".
+A highlighted phrase SHALL stay one unit. A phrase the dictionary lists SHALL be looked up as it is. A verb-led phrase SHALL be named by its infinitive, reflexive when the phrase has a reflexive pronoun for the verb's own person, and the form met in the source SHALL be kept as an example. A phrase the dictionary does not list SHALL keep its headword, have no definition from the app, and be marked "Unconfirmed".
 
 #### Scenario: Phrase in the dictionary
 - **WHEN** the highlight is a phrase the dictionary has as an entry

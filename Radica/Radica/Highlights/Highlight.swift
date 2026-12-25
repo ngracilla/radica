@@ -23,6 +23,8 @@ nonisolated struct Highlight: Hashable, Sendable {
     let blockID: String?
     /// Which time this text is highlighted in its block: 1 for the first, 2 for the second.
     let occurrence: Int
+    /// Which time this text is highlighted in its sentence: 1 for the first, 2 for the second.
+    var occurrenceInSentence = 1
 
     /// Who this highlight is, once its note has a `radica_id` and its block has an id.
     func identity(noteID: String?) -> HighlightIdentity? {
