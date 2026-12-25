@@ -128,7 +128,7 @@ Radica calculates a level for each sense from the review results and writes it i
 - How an encounter is identified when its highlight has no identity, so that it is not added twice (Issue #57 Spec: block ids for highlights in lists, quotes and tables).
 - Which frontmatter properties start with `radica_`. Today only some do.
 - The names of the levels, and where one ends and the next begins. Proposed: new, learning, familiar, solid.
-- When a sense moves from one fill-the-gap step to the next, and where "Don't know" sends it from each step.
+- When a sense moves from one fill-the-gap step to the next.
 - Whether Radica checks what you type or you grade yourself, and how accents and phrases are treated.
 - Whether to add other exercises, such as giving the word from its definition, or practising verb and noun forms.
 - How a new encounter is matched to a sense (Issue #62 Spec: sense-selection). Until it is, an encounter has to be able to wait without a sense **(proposed)**.
