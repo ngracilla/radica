@@ -22,7 +22,11 @@ erDiagram
         datetime radica_processed
         string title
         string source
+        list author
+        date published
         date created
+        string description
+        list tags
     }
     HIGHLIGHT {
         string text
@@ -70,7 +74,13 @@ A word has one file. The file holds all of the word's senses, and senses do not 
 
 | Property | Written by | Meaning |
 | --- | --- | --- |
-| `title`, `source`, `created` | Web Clipper | where the text came from |
+| `title` | Web Clipper | the page's title |
+| `source` | Web Clipper | the page's address |
+| `author` | Web Clipper | a list of authors |
+| `published` | Web Clipper | when the page was published |
+| `created` | Web Clipper | when the page was saved |
+| `description` | Web Clipper | the page's summary; can be empty |
+| `tags` | Web Clipper | a list; the default template adds `clippings` |
 | `radica_source_id` | Radica | the source context's id |
 | `radica_processed` | Radica | when Radica last marked it |
 
