@@ -70,7 +70,13 @@ nonisolated struct WordFileLayout {
 
     /// The user may have made it a link to the word's file.
     private var root: String? {
-        let root = MarkdownText.oneLine((properties["root"]?.first ?? "").replacing(/[\[\]]/, with: ""))
+        var root = properties["root"]?.first ?? ""
+        if root.contains("[") {
+            // `[[words/corpo|corpo]]` or `[[potere (s.)]]`: the file's name without what Radica adds to it.
+            let target = root.replacing(/[\[\]]/, with: "").prefix { $0 != "|" && $0 != "#" }
+            root = SavedSentence.withoutExtension(String(target.split(separator: "/").last ?? "")).replacing(/\s\([^)]*\)(\s\d+)?$/, with: "")
+        }
+        root = MarkdownText.oneLine(root)
         return root.isEmpty ? nil : root
     }
 
@@ -104,15 +110,28 @@ nonisolated struct WordFileLayout {
     mutating func setRoot(_ root: String) {
         guard self.root != root else { return }
         let end = bodyStart - 1
-        // A property's own line, and the lines of its list.
-        func range(of key: String) -> Range<Int>? {
-            guard let start = (1..<end).first(where: { lines[$0].raw.hasPrefix(key + ":") }) else { return nil }
-            let next = (start + 1..<end).first { !(lines[$0].raw.first?.isWhitespace == true || lines[$0].raw.hasPrefix("- ")) }
-            return start..<(next ?? end)
+        // A property's own line and the lines of its list, without the empty lines and comments between them.
+        func valueLines(of key: String) -> [Int] {
+            guard let start = (1..<end).first(where: { lines[$0].raw.hasPrefix(key + ":") }) else { return [] }
+            var result = [start]
+            for index in start + 1..<end {
+                let raw = lines[index].raw, text = raw.trimmingCharacters(in: .whitespaces)
+                if text.isEmpty || text.hasPrefix("#") { continue }
+                guard raw.first?.isWhitespace == true || text.hasPrefix("- ") else { break }
+                result.append(index)
+            }
+            return result
         }
-        let place = range(of: "root") ?? range(of: "lemma").map { $0.upperBound..<$0.upperBound } ?? end..<end
-        lines.replaceSubrange(place, with: [Line(raw: "root: \(Self.yaml(root))")])
-        bodyStart += 1 - place.count
+        let line = Line(raw: "root: \(Self.yaml(root))")
+        let old = valueLines(of: "root")
+        if let first = old.first {
+            lines[first] = line
+            for index in old.dropFirst().reversed() { lines.remove(at: index) }
+            bodyStart -= old.count - 1
+        } else {
+            lines.insert(line, at: valueLines(of: "lemma").last.map { $0 + 1 } ?? end)
+            bodyStart += 1
+        }
         properties["root"] = [root]
     }
 
@@ -242,6 +261,7 @@ nonisolated struct WordFileLayout {
         var key: String?
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("#") { continue }
             if let current = key, trimmed.hasPrefix("- ") {
                 result[current, default: []].append(value(String(trimmed.dropFirst(2))))
             } else if line.first?.isWhitespace != true, let colon = line.firstIndex(of: ":") {

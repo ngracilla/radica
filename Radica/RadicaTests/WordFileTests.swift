@@ -156,7 +156,8 @@ struct WordFileTests {
         file.setRoot("corpo")
         #expect(file.text == text("root: corpo\n"))
         // A root the user corrected, also as a list or a link.
-        for written in ["root: mano\n", "root:\n  - mano\n", "root: \"[[mano]]\"\n"] {
+        for written in ["root: mano\n", "root:\n  - mano\n", "root: \"[[mano]]\"\n", "root: \"[[words/mano (s.).md|la mano]]\"\n",
+                        "root:\n  - \"[[mano#Esempi]]\"\n", "root: [[mano]]\n"] {
             var corrected = try layout(text(written))
             #expect(corrected.name.root == "mano")
             corrected.setRoot("corpo")
@@ -164,6 +165,17 @@ struct WordFileTests {
             #expect(corrected.meanings.map(\.definition) == ["Mio."])
         }
         #expect(try layout(text("root:\n")).name.root == nil)
+    }
+
+    @Test func replacingAListOfRootsKeepsTheCommentsInIt() throws {
+        func text(_ root: String) -> String { "---\nradica_word_id: abc12345\nlemma: corpicino\n\(root)tags: mia\n---\nNota.\n" }
+        var file = try layout(text("root:\n  # da: rivedere\n  - mano\n\n# mio\n- dito\n"))
+        #expect(file.name.root == "mano")
+        file.setRoot("corpo")
+        #expect(file.text == text("root: corpo\n  # da: rivedere\n\n# mio\n"))
+        #expect(try layout(file.text).name.root == "corpo")
+        file.add(phone, to: "Uno.")
+        #expect(file.text.contains("\nNota.\n") && file.meanings.count == 1)
     }
 
     @Test func aRootInANewFileReadsBack() throws {

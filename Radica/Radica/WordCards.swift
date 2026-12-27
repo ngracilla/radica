@@ -36,6 +36,8 @@ nonisolated enum WordCards {
             return first.note.path.localizedStandardCompare(second.note.path) == .orderedAscending
         }
         let filesByKey = Dictionary(grouping: files.filter { !$0.meanings.isEmpty }, by: \.name.key)
+        // A file whose sentences were all moved away still says which word its own comes from.
+        let rooted = Dictionary(files.filter { $0.meanings.isEmpty && $0.name.root != nil }.map { ($0.name.key, $0.name) }) { first, _ in first }
         let matches = WordMatching.matches(files, in: sources)
 
         var deck = Deck()
@@ -83,6 +85,10 @@ nonisolated enum WordCards {
                 word = Self.word(id: id, name: name, enrichment: data[id], dictionary: dictionary[id])
                 word.name = name
                 word.meanings = meanings(of: files, sources: sources, blocks: blocks)
+                word.examples = examples[id] ?? []
+            } else if let enrichment = data[id], let name = rooted[id] {
+                word = Self.word(id: id, name: name, enrichment: enrichment, dictionary: dictionary[id])
+                word.name = name
                 word.examples = examples[id] ?? []
             } else if let enrichment = data[id] {
                 word = enrichment.word(id: id, examples: examples[id] ?? [])
