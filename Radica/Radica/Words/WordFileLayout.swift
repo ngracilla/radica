@@ -40,8 +40,8 @@ nonisolated struct WordFileLayout {
     private var lines: [Line]
     private let usesCRLF: Bool
     /// The first line after the properties.
-    private let bodyStart: Int
-    private let properties: [String: [String]]
+    private var bodyStart: Int
+    private var properties: [String: [String]]
 
     /// Nil when the text has no `radica_word_id`.
     init?(_ text: String) {
@@ -65,7 +65,19 @@ nonisolated struct WordFileLayout {
         }
         return WordName(lemma: properties["lemma"]?.first ?? "",
                         kind: properties["part_of_speech"]?.first.flatMap(EntryKind.init(rawValue:)),
-                        gender: list("gender"), auxiliary: list("auxiliary"))
+                        gender: list("gender"), auxiliary: list("auxiliary"), root: root)
+    }
+
+    /// The user may have made it a link to the word's file.
+    private var root: String? {
+        var root = properties["root"]?.first ?? ""
+        if root.contains("[") {
+            // `[[words/corpo|corpo]]` or `[[potere (s.)]]`: the file's name without what Radica adds to it.
+            let target = root.replacing(/[\[\]]/, with: "").prefix { $0 != "|" && $0 != "#" }
+            root = SavedSentence.withoutExtension(String(target.split(separator: "/").last ?? "")).replacing(/\s\([^)]*\)(\s\d+)?$/, with: "")
+        }
+        root = MarkdownText.oneLine(root)
+        return root.isEmpty ? nil : root
     }
 
     var meanings: [SavedMeaning] {
@@ -77,6 +89,7 @@ nonisolated struct WordFileLayout {
     /// The text of a new file, with no meanings yet.
     static func newFile(_ name: WordName, id: String = randomID()) -> String {
         var lines = ["---", "radica_schema: \(schema)", "\(idKey): \(id)", "lemma: \(yaml(name.lemma))"]
+        if let root = name.root { lines.append("root: \(yaml(root))") }
         if let kind = name.kind { lines.append("part_of_speech: \(kind.rawValue)") }
         if name.kind == .noun, let gender = name.gender {
             lines.append("gender: \(gender.replacingOccurrences(of: ",", with: ", "))")
@@ -91,6 +104,35 @@ nonisolated struct WordFileLayout {
     static func randomID() -> String {
         let characters = Array("abcdefghijklmnopqrstuvwxyz0123456789")
         return String((0..<8).map { _ in characters.randomElement() ?? "a" })
+    }
+
+    /// Records the word this one comes from, in place of an earlier one.
+    mutating func setRoot(_ root: String) {
+        guard self.root != root else { return }
+        let end = bodyStart - 1
+        // A property's own line and the lines of its list, without the empty lines and comments between them.
+        func valueLines(of key: String) -> [Int] {
+            guard let start = (1..<end).first(where: { lines[$0].raw.hasPrefix(key + ":") }) else { return [] }
+            var result = [start]
+            for index in start + 1..<end {
+                let raw = lines[index].raw, text = raw.trimmingCharacters(in: .whitespaces)
+                if text.isEmpty || text.hasPrefix("#") { continue }
+                guard raw.first?.isWhitespace == true || text.hasPrefix("- ") else { break }
+                result.append(index)
+            }
+            return result
+        }
+        let line = Line(raw: "root: \(Self.yaml(root))")
+        let old = valueLines(of: "root")
+        if let first = old.first {
+            lines[first] = line
+            for index in old.dropFirst().reversed() { lines.remove(at: index) }
+            bodyStart -= old.count - 1
+        } else {
+            lines.insert(line, at: valueLines(of: "lemma").last.map { $0 + 1 } ?? end)
+            bodyStart += 1
+        }
+        properties["root"] = [root]
     }
 
     /// Adds a sentence under the meaning with this definition, which is added when the file does not have it.
@@ -219,6 +261,7 @@ nonisolated struct WordFileLayout {
         var key: String?
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("#") { continue }
             if let current = key, trimmed.hasPrefix("- ") {
                 result[current, default: []].append(value(String(trimmed.dropFirst(2))))
             } else if line.first?.isWhitespace != true, let colon = line.firstIndex(of: ":") {

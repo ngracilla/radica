@@ -318,6 +318,70 @@ struct WordFilesModelTests {
         #expect(app.cards.words.map(\.lemma) == ["gattare"])
     }
 
+    @Test func aRootGivesItsMeaningToEverySentenceOfTheWord() async throws {
+        let dictionary = try FixtureDictionary.make([
+            .init(word: "corpo", kind: "noun", gender: "masculine", senses: ["Materia.", "Struttura."]),
+        ])
+        let vault = try vault("Il ==corpicino== tremava. Un ==corpicino== magro. ^p1\n")
+        let app = await launch(vault, dictionary: dictionary)
+        let word = try #require(app.cards.words.first)
+        #expect(app.cards.words.map(\.lemma) == ["corpicino"])
+        #expect(word.examples.count == 2 && word.root == nil)
+        let name = try #require(word.name)
+        #expect(await app.files.choose("Struttura.", for: word.examples[0], of: word, as: name, root: "corpo") == .saved)
+
+        let again = await launch(vault, dictionary: dictionary)
+        #expect(WordFileStore.notes(in: vault).map(\.path) == ["words/corpicino.md"])
+        #expect(again.cards.words.map(\.lemma) == ["corpicino"])
+        #expect(again.cards.deck.decided.map(\.lemma) == ["corpicino"])
+        let saved = try #require(again.cards.words.first)
+        #expect(saved.root == "corpo")
+        #expect(saved.status == .notFound)
+        #expect(saved.needsDecision && saved.examples.count == 1)
+        #expect(saved.unchosenDefinitions == ["Materia."])
+        #expect(saved.forms.isEmpty)
+        // The other sentence is offered the root's meanings without entering it again.
+        let options = await again.files.options(for: saved.examples[0], of: try #require(saved.name))
+        #expect(options.current.definitions == ["Struttura."])
+        #expect(options.roots.map(\.definitions) == [["Materia."]])
+
+        // An unused definition of the root goes, as one of the word's own would.
+        #expect(await again.files.choose("Mio.", for: saved.meanings[0].sentences[0], of: saved, as: try #require(saved.name)) == .saved)
+        #expect(again.files.files.first?.meanings.map(\.definition) == ["Mio."])
+        #expect(again.files.files.first?.name.root == "corpo")
+    }
+
+    @Test func theRootIsKeptWhenTheOnlySentenceWithAMeaningIsMovedAway() async throws {
+        let dictionary = try FixtureDictionary.make([.init(word: "corpo", kind: "noun", gender: "masculine", senses: ["Materia.", "Struttura."])])
+        let vault = try vault("Il ==corpicino== tremava. Un ==corpicino== magro. ^p1\n")
+        let app = await launch(vault, dictionary: dictionary)
+        let word = try #require(app.cards.words.first)
+        _ = await app.files.choose("Struttura.", for: word.examples[0], of: word, as: try #require(word.name), root: "corpo")
+        await app.reload()
+        let saved = try #require(app.cards.words.first)
+        let other = WordName(lemma: "altro", kind: .noun)
+        _ = await app.files.choose("Mio.", for: saved.meanings[0].sentences[0], of: saved, as: other)
+        await app.reload()
+        #expect(app.cards.deck.decided.map(\.lemma) == ["altro"])
+        let left = try #require(app.cards.deck.toDecide.first)
+        #expect(left.lemma == "corpicino" && left.examples.count == 1)
+        #expect(left.root == "corpo" && left.status == .notFound)
+        #expect(left.unchosenDefinitions == ["Materia.", "Struttura."])
+        let options = await app.files.options(for: left.examples[0], of: try #require(left.name))
+        #expect(options.roots.map(\.definitions) == [["Materia.", "Struttura."]])
+    }
+
+    @Test func aWordCanStillBeMovedToTheTypedOne() async throws {
+        let dictionary = try FixtureDictionary.make([.init(word: "corpo", kind: "noun", gender: "masculine", senses: ["Struttura."])])
+        let app = await launch(try vault("Il ==corpicino== tremava.\n"), dictionary: dictionary)
+        let word = try #require(app.cards.words.first)
+        let typed = try #require(await app.files.options(typed: "corpo").first)
+        #expect(await app.files.choose("Struttura.", for: word.examples[0], of: word, as: typed.name) == .savedUnderAnotherWord(typed.name.key))
+        await app.reload()
+        #expect(app.cards.words.map(\.lemma) == ["corpo"])
+        #expect(app.cards.words.first?.root == nil)
+    }
+
     @Test func nothingIsSavedWhileAWordFileIsDownloading() async throws {
         let vault = try vault()
         try WordFileStore.save(WordChoice(sentence: WordFixture.sentence("Altro gatto.", "gatto"), definition: "Felino.", name: noun), in: vault)
@@ -399,6 +463,22 @@ struct MeaningOptionsTests {
         let groups = MeaningOptions.typed(" Dare ", chosen: [:], in: try dictionary())
         #expect(groups.map(\.name.key) == [noun.key, verb.key])
         #expect(groups.map(\.definitions) == [["Ciò che si deve."], ["Consegnare.", "Produrre.", "Colpire."]])
+    }
+
+    @Test func aRootOffersEveryWordWithThatSpelling() throws {
+        let example = WordExample(sentence: "Ecco xyzzy.", emphasizedText: "xyzzy")
+        func options(_ name: WordName) throws -> MeaningOptions {
+            MeaningOptions.make(for: example, of: name, chosen: [name.key: ["Mio."]], tools: FakeTools(), in: try dictionary())
+        }
+        let word = try options(WordName(lemma: "xyzzy", kind: nil, root: "dare"))
+        #expect(word.current.definitions == ["Mio."])
+        #expect(word.roots.map(\.name.key) == [noun.key, verb.key])
+        #expect(try options(WordName(lemma: "xyzzy", kind: nil, root: "lavarsi")).roots.map(\.definitions) == [["Pulire."]])
+        #expect(try options(WordName(lemma: "xyzzy", kind: nil, root: "boh")).roots.map(\.definitions) == [[]])
+        // A word the dictionary has keeps its own definitions.
+        let listed = try options(WordName(lemma: "lavare", kind: .verb, root: "dare"))
+        #expect(listed.roots.isEmpty)
+        #expect(listed.current.definitions == ["Mio.", "Pulire."])
     }
 
     @Test func aTypedReflexiveVerbUsesThePlainVerb() throws {

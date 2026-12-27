@@ -169,6 +169,15 @@ auxiliary:
 > - "Devo **aggiornare** il telefono stasera." [[sources/Esempi di prova#^e2bbbb|Esempi di prova]]
 ```
 
+A word the dictionary does not have has no `part_of_speech`. When you take its meaning from the word it comes from, the file names that word after `lemma`:
+
+```markdown
+lemma: corpicino
+root: corpo
+```
+
+You may correct `root`. Radica then offers the definitions of the new root for the word's sentences. It changes `root` only when you choose a definition of another word you entered.
+
 Radica finds a word's file by `lemma` and `part_of_speech`, so the file can be renamed. When you choose another meaning, a meaning left without sentences is removed only when its text is exactly one of the dictionary's definitions and nothing else is written under it. Radica never deletes a word file.
 
 ## Word files (planned)
@@ -194,6 +203,7 @@ Property names are in English. The prefix `radica_` marks what Radica controls: 
 | `radica_strength` | Radica | how well you know the word |
 | `radica_part_of_speech_it` | Radica | the Italian abbreviation, such as `s.f.`, worked out from part of speech and gender |
 | `lemma` | you may correct | the dictionary form |
+| `root` | you may correct | the word this one comes from, when the dictionary does not have the word itself |
 | `part_of_speech`, `gender` | you may correct | grammar, in English |
 | `auxiliary` | you may correct | verbs only; a list, because some verbs take both `avere` and `essere` |
 | `pronunciation` | you may correct | how the word is said, in IPA **(proposed)** |

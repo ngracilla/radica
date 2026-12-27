@@ -13,6 +13,8 @@ struct ChooseMeaningView: View {
     @State private var options: MeaningOptions?
     @State private var typedForm = ""
     @State private var typed: [MeaningOptions.Group] = []
+    /// Whether the sentence goes to the typed word's card. Otherwise a word the dictionary does not have only takes its meaning.
+    @State private var movesToTyped = false
     @State private var ownDefinition = ""
     /// The word the user's own definition is saved under.
     @State private var ownName: String?
@@ -26,7 +28,9 @@ struct ChooseMeaningView: View {
                     .font(AppFont.serif(size: 24, relativeTo: .body))
                     .fixedSize(horizontal: false, vertical: true)
                 if let options {
-                    group(options.current)
+                    // With a root there is always something to choose, so an empty group would only confuse.
+                    if options.roots.isEmpty || !options.current.definitions.isEmpty { group(options.current) }
+                    ForEach(options.roots) { group($0, keepsWord: true) }
                     if !options.others.isEmpty {
                         Divider()
                         caption("Un'altra parola")
@@ -56,7 +60,8 @@ struct ChooseMeaningView: View {
     }
 
     /// A word with its definitions, each a button that saves it.
-    private func group(_ group: MeaningOptions.Group) -> some View {
+    /// With `keepsWord` the definition is saved for the word that was read.
+    private func group(_ group: MeaningOptions.Group, keepsWord: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             caption(Self.title(group.name))
             if group.definitions.isEmpty {
@@ -65,7 +70,7 @@ struct ChooseMeaningView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(group.definitions, id: \.self) { definition in
-                Button { save(definition, as: group.name) } label: {
+                Button { save(definition, as: keepsWord ? name : group.name, root: keepsWord ? group.name.lemma : nil) } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Image(systemName: "circle").font(.callout).foregroundStyle(Color.cardSecondaryText).accessibilityHidden(true)
                         Text(definition)
@@ -83,9 +88,10 @@ struct ChooseMeaningView: View {
 
     private var typedSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            caption("La parola è sbagliata? Scrivi la forma del dizionario")
+            caption(isListed ? "La parola è sbagliata? Scrivi la forma del dizionario"
+                    : "Non è nel dizionario? Scrivi la parola da cui deriva, e useremo i suoi significati")
             HStack(spacing: 12) {
-                field("pentirsi", text: $typedForm)
+                field(isListed ? "pentirsi" : "corpo", text: $typedForm)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
@@ -94,12 +100,39 @@ struct ChooseMeaningView: View {
                     .buttonStyle(.bordered)
                     .disabled(MarkdownText.oneLine(typedForm).isEmpty)
             }
-            ForEach(typed) { group($0) }
+            if !isListed, let other = typed.first?.name.lemma {
+                VStack(alignment: .leading, spacing: 0) {
+                    cardChoice("Resta su «\(name.lemma)»", moves: false)
+                    cardChoice("Sposta su «\(other)»", moves: true)
+                }
+            }
+            ForEach(typed) { group($0, keepsWord: keepsWord) }
         }
     }
 
+    private var isListed: Bool { word.status == .found }
+    private var keepsWord: Bool { !isListed && !movesToTyped }
+
+    /// Which card the sentence will be on.
+    private func cardChoice(_ title: String, moves: Bool) -> some View {
+        Button {
+            movesToTyped = moves
+            ownName = moves ? typed.first?.name.key : nil
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: "checkmark").opacity(movesToTyped == moves ? 1 : 0).accessibilityHidden(true)
+                Text(title).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.callout)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(movesToTyped == moves ? .isSelected : [])
+    }
+
     private func ownSection(_ options: MeaningOptions) -> some View {
-        let names = ([options.current] + options.others + typed).map(\.name)
+        let names = ([options.current] + options.others + (keepsWord ? [] : typed)).map(\.name)
         let chosen = names.last { $0.key == ownName } ?? name
         return VStack(alignment: .leading, spacing: 12) {
             caption("Scrivi un significato")
@@ -145,15 +178,16 @@ struct ChooseMeaningView: View {
 
     private func search() async {
         typed = await files.options(typed: typedForm)
-        ownName = typed.first?.name.key
+        movesToTyped = false
+        ownName = keepsWord ? nil : typed.first?.name.key
     }
 
-    private func save(_ definition: String, as name: WordName) {
+    private func save(_ definition: String, as name: WordName, root: String? = nil) {
         guard !isSaving else { return }
         isSaving = true
         message = ""
         Task {
-            switch await files.choose(definition, for: example, of: word, as: name) {
+            switch await files.choose(definition, for: example, of: word, as: name, root: root) {
             case .saved: onSaved(false)
             case .savedUnderAnotherWord: onSaved(true)
             case .failed(let reason): message = reason

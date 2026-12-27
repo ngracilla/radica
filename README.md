@@ -18,7 +18,7 @@ Radica reads pages saved to [Obsidian](https://obsidian.md), a note-taking app, 
 - the word's forms and origin, when the dictionary has them
 - the sentence the word was highlighted in, with a way back to its source, the saved page
 
-Under each sentence, the button "Scegli il significato" (choose the meaning) lists the definitions. The reader taps the one that fits, or writes a new one. Radica saves the choice in the vault, in one file for each word. A word that was looked up wrongly can be corrected at the same time.
+Under each sentence, the button "Scegli il significato" (choose the meaning) lists the definitions. The reader taps the one that fits, or writes a new one. Radica saves the choice in the vault, in one file for each word. A word that was looked up wrongly can be corrected at the same time. For a word the dictionary does not have, such as *corpicino*, the reader can enter the word it comes from, *corpo*, and use one of its definitions.
 
 Lookups work offline. Pages, highlights and word files stay in the Obsidian vault, as plain text files.
 
@@ -68,7 +68,7 @@ flowchart TD
 
 - **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools.
 - **Apple's tools** split the text into sentences and suggest how each word is used, such as noun or verb. The app asks Apple for the Italian language data this needs; nothing from the vault is sent. Without a suggestion, the dictionary alone decides.
-- **A highlight the dictionary does not have** is still listed, and its panel says so. The reader can write its meaning, and then it has a card.
+- **A highlight the dictionary does not have** is still listed, and its panel says so. The reader can write its meaning, or take it from the word it comes from, and then it has a card.
 - **The word files are the only record of the choices.** Edits made to them in Obsidian show in the app, and a saved word keeps its card when its source is deleted. Deleting a word's file removes the saved word.
 
 ## Where it stands
@@ -81,6 +81,7 @@ Working today:
 - a list of the words that need a meaning, and a panel for each highlighted word
 - a card for each word with a chosen meaning
 - choosing or writing the meaning that fits each sentence, and correcting the word
+- using the meanings of the root word for a word the dictionary does not have
 - a file for each word with a chosen meaning, saved in the vault
 
 Current limits:
@@ -89,6 +90,7 @@ Current limits:
 - Radica does not suggest which definition fits a sentence. Until one is chosen, the sentence is under "Da decidere" in the word's panel, and the dictionary's first definition is shown.
 - While word files are still downloading from iCloud, a meaning cannot be chosen.
 - A saved word can be removed only by deleting its file in Obsidian.
+- Radica does not find the root word of a missing word by itself.
 - Many Italian expressions are not in the dictionary.
 - Some words are in the dictionary without a definition.
 

@@ -102,6 +102,12 @@ struct WordDetailView: View {
             Text(word.lemma)
                 .font(AppFont.serif(size: 52, relativeTo: .largeTitle))
                 .fixedSize(horizontal: false, vertical: true)
+            if let root = word.root {
+                Text("da \(Text(root).italic())")
+                    .font(.callout)
+                    .foregroundStyle(Color.cardSecondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 12) {
                 if let ipa = word.ipa {
                     Text(ipa)
@@ -147,7 +153,7 @@ struct WordDetailView: View {
 
     @ViewBuilder
     private var noDefinition: some View {
-        if word.definition == nil {
+        if word.definition == nil || word.status != .found {
             Text(word.status == .unconfirmed ? "Il dizionario non ha questa espressione."
                  : word.status == .notFound ? "Il dizionario non ha questa parola."
                  : "Il dizionario non ha una definizione.")
@@ -205,10 +211,11 @@ struct WordDetailView: View {
         let definitions = word.numberedDefinitions
         let first = word.meanings.isEmpty ? definitions.first : nil
         let folded = first == nil ? definitions : Array(definitions.dropFirst())
+        let title = word.status == .found ? "Dal dizionario" : ["Dal dizionario", word.root].compactMap { $0 }.joined(separator: ": ")
         return VStack(alignment: .leading, spacing: 12) {
             Divider()
             if let first {
-                caption("Dal dizionario")
+                caption(title)
                 definitionList([first], font: AppFont.serif(size: 27, relativeTo: .title))
             }
             if !folded.isEmpty {
@@ -216,7 +223,7 @@ struct WordDetailView: View {
                     showsOtherSenses.toggle()
                 } label: {
                     HStack {
-                        Text(first == nil ? "Dal dizionario (\(folded.count))" : "Altri significati (\(folded.count))")
+                        Text(first == nil ? "\(title) (\(folded.count))" : "Altri significati (\(folded.count))")
                         Spacer()
                         Image(systemName: showsOtherSenses ? "chevron.down" : "chevron.right")
                             .accessibilityHidden(true)

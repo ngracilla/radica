@@ -6,6 +6,8 @@ nonisolated struct WordChoice: Sendable {
     let definition: String
     /// The word to save it under.
     let name: WordName
+    /// The word the definition was taken from, to record in the file; nil leaves the file's own.
+    var root: String? = nil
     /// The key of the word the sentence is saved under now; nil when it has no meaning yet.
     var from: String? = nil
     /// The dictionary's definitions of that word. Only these are removed when they are left without sentences.
@@ -82,6 +84,7 @@ nonisolated enum WordFileStore {
         if let file = files.first(where: { $0.name.key == choice.name.key }) {
             saved = file.note.url
             try update(saved, access: access) { layout in
+                if let root = choice.root { layout.setRoot(root) }
                 let current = layout.meanings.first { $0.sentences.contains(where: isCurrent) }
                 guard current?.definition != MarkdownText.oneLine(choice.definition) else { return }
                 if choice.from == nil || choice.from == choice.name.key {
@@ -122,6 +125,7 @@ nonisolated enum WordFileStore {
 
     private static func create(_ choice: WordChoice, in vault: URL, access: Access) throws(WordFileError) -> URL {
         guard var layout = WordFileLayout(WordFileLayout.newFile(choice.name)) else { throw .notSaved }
+        if let root = choice.root { layout.setRoot(root) }
         layout.add(choice.sentence, to: choice.definition)
         let folder = vault.appending(path: folderName, directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

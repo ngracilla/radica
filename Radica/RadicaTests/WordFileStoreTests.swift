@@ -178,6 +178,36 @@ struct WordFileStoreTests {
         #expect(files(vault).first?.linkedPaths == ["Prova": "letti/Prova.md"])
     }
 
+    @Test func aRootIsRecordedInTheFileAsItIsNow() throws {
+        let vault = try makeTempVault()
+        let name = WordName(lemma: "corpicino", kind: nil)
+        let first = WordFixture.sentence("Il corpicino tremava.", "corpicino")
+        try WordFileStore.save(WordChoice(sentence: first, definition: "Mio.", name: name), in: vault)
+        #expect(files(vault).first?.name.root == nil)
+        var access = WordFileStore.Access()
+        // The user writes a note between reading and saving.
+        nonisolated(unsafe) var isFirst = true
+        access.replace = { text, url, old in
+            if isFirst {
+                isFirst = false
+                try (old + "\nUna nota.\n").write(to: url, atomically: true, encoding: .utf8)
+            }
+            return try VaultFiles.replace(text, at: url, ifStill: old)
+        }
+        let second = WordFixture.sentence("Un corpicino magro.", "corpicino")
+        try WordFileStore.save(WordChoice(sentence: second, definition: "Struttura.", name: name, root: "corpo"), in: vault, access: access)
+        #expect(names(vault) == ["words/corpicino.md"])
+        #expect(files(vault).first?.name.root == "corpo")
+        #expect(files(vault).first?.meanings.map(\.definition) == ["Mio.", "Struttura."])
+        #expect(try text("corpicino", vault).contains("\nUna nota.\n"))
+        // The same definition again still records another root.
+        try WordFileStore.save(WordChoice(sentence: second, definition: "Struttura.", name: name, root: "corpetto", from: name.key), in: vault)
+        #expect(files(vault).first?.name.root == "corpetto")
+        // No root in the choice leaves the file's own.
+        try WordFileStore.save(WordChoice(sentence: first, definition: "Altro.", name: name, from: name.key), in: vault)
+        #expect(files(vault).first?.name.root == "corpetto")
+    }
+
     @Test func anUnreadableFileStopsTheSave() throws {
         let vault = try makeTempVault()
         try write("x", "rotto", vault)
