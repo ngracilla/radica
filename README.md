@@ -34,12 +34,15 @@ flowchart TD
     subgraph app["Radica, on the iPhone"]
         find["<b>1.</b> Find the highlight and its sentence"]
         read["<b>2.</b> Ask for its part of speech and dictionary form"]
-        look["<b>3.</b> Choose the dictionary entry"]
+        look["<b>3.</b> Look up the dictionary entry"]
         gather["<b>4.</b> Gather definition, grammar, forms, origin"]
         list["<b>5.</b> List the word under Needs a meaning"]
         choose["<b>6.</b> The reader chooses the meaning<br>in the word's panel"]
+        enter["The reader enters another word:<br>the root word, or a correction"]
         card["<b>7.</b> Word card"]
         find --> read --> look --> gather --> list --> choose
+        choose -- "wrong word, or not<br>in the dictionary" --> enter
+        enter -- "looked up again" --> look
     end
 
     words["<b>Obsidian vault</b><br>one file for each word<br>in the words folder"]
