@@ -142,6 +142,42 @@ struct WordFileStoreTests {
         #expect(files(vault).map { $0.meanings.flatMap(\.sentences) } == [[sentence], [sentence]])
     }
 
+    @Test func savesAtTheSameTimeMakeOneFile() async throws {
+        let vault = try makeTempVault()
+        let (sentence, other, verb) = (sentence, other, verb)
+        var access = WordFileStore.Access()
+        // Slow enough for the saves to overlap if nothing stopped them.
+        access.create = { text, url in Thread.sleep(forTimeInterval: 0.05); try VaultFiles.create(text, at: url) }
+        let slow = access
+        await withTaskGroup { group in
+            for saved in [sentence, other] {
+                group.addTask { try? WordFileStore.save(WordChoice(sentence: saved, definition: "Riuscire.", name: verb), in: vault, access: slow) }
+            }
+        }
+        #expect(names(vault) == ["words/potere.md"])
+        #expect(files(vault).first?.meanings.first?.sentences.count == 2)
+    }
+
+    @Test(arguments: [EntryKind.verb, .noun])
+    func aMeaningSavedMeanwhileIsReplaced(kind: EntryKind) throws {
+        let vault = try makeTempVault()
+        try WordFileStore.save(WordChoice(sentence: sentence, definition: "Riuscire.", name: verb), in: vault)
+        // The screen still showed no meaning, and the block id has arrived since.
+        let later = WordFixture.sentence("Vorrei potere.", "potere", block: "p1")
+        try WordFileStore.save(WordChoice(sentence: later, definition: "Altro.", name: kind == .verb ? verb : noun), in: vault)
+        let saved = files(vault).flatMap(\.meanings).filter { !$0.sentences.isEmpty }
+        #expect(saved == [SavedMeaning(definition: "Altro.", sentences: [later])])
+    }
+
+    @Test func aShortenedLinkLeadsToASourceMovedElsewhere() throws {
+        let vault = try makeTempVault()
+        try WordFileStore.save(WordChoice(sentence: SavedSentence(item: "- \"Vorrei **potere**.\" [[Prova]]")!, definition: "Riuscire.", name: verb), in: vault)
+        #expect(files(vault).first?.linkedPaths == [:])
+        try FileManager.default.createDirectory(at: vault.appending(path: "letti"), withIntermediateDirectories: true)
+        try "x".write(to: vault.appending(path: "letti/Prova.md"), atomically: true, encoding: .utf8)
+        #expect(files(vault).first?.linkedPaths == ["Prova": "letti/Prova.md"])
+    }
+
     @Test func anUnreadableFileStopsTheSave() throws {
         let vault = try makeTempVault()
         try write("x", "rotto", vault)

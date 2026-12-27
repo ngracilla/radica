@@ -176,7 +176,9 @@ nonisolated struct WordFileLayout {
     private var sections: [Section] {
         let headings = lines.indices.dropFirst(bodyStart).filter { lines[$0].isMeaningHeading }
         return headings.map { heading in
-            let limit = lines.indices.dropFirst(heading + 1).first { lines[$0].isHeading || lines[$0].isBoxStart } ?? lines.count
+            let limit = lines.indices.dropFirst(heading + 1).first {
+                lines[$0].isHeading || lines[$0].isBoxStart || (lines[heading].isQuoted && endsBox(at: $0))
+            } ?? lines.count
             let inside = heading + 1..<limit
             var definition = heading + 1..<heading + 1
             if let start = inside.first(where: { !lines[$0].isBlank }), !lines[start].isItem {
@@ -196,6 +198,12 @@ nonisolated struct WordFileLayout {
             return Section(heading: heading, definitionLines: definition,
                            definition: Self.definition(definition.map { lines[$0].body }), sentences: sentences, end: end)
         }
+    }
+
+    /// Whether the box ends at this line: an empty line without `>`, unless more of the box follows it.
+    private func endsBox(at index: Int) -> Bool {
+        guard lines[index].isBlank, !lines[index].isQuoted else { return false }
+        return lines[index...].first { !$0.isBlank }?.isQuoted != true
     }
 
     private static func definition(_ lines: [String]) -> String {

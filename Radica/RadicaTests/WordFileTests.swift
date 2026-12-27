@@ -118,6 +118,24 @@ struct WordFileTests {
         #expect(SavedSentence(WordExample(sentence: "a b", emphasizedText: "a", notePath: "sources/C# [1].md")) == nil)
     }
 
+    @Test func aLinkInANoteAfterTheSourceIsNotTheSource() throws {
+        let sentence = try #require(SavedSentence(item: group.item + " vedi [[Nota]]"))
+        #expect(sentence.target == "sources/Prova")
+        #expect(sentence.hasSameText(as: group))
+        #expect(sentence.item.hasSuffix("vedi [[Nota]]"))
+    }
+
+    @Test func aListAfterTheBoxIsNotPartOfIt() throws {
+        let text = WordFixture.text(verb, [("Uno.", [phone])]) + "\n- una **mia** nota [[sources/Prova]]\n"
+        var file = try layout(text)
+        #expect(file.meanings == [SavedMeaning(definition: "Uno.", sentences: [phone])])
+        file.add(group, to: "Due.")
+        #expect(file.text == WordFixture.text(verb, [("Uno.", [phone]), ("Due.", [group])]) + "\n- una **mia** nota [[sources/Prova]]\n")
+        // An empty line that lost its mark does not end the box.
+        let split = WordFixture.text(verb, [("Uno.", [phone, group])]).replacingOccurrences(of: ">\n", with: "\n")
+        #expect(try layout(split).meanings.first?.sentences == [phone, group])
+    }
+
     // MARK: Edits
 
     private let edited = """
@@ -237,6 +255,12 @@ struct WordMatchingTests {
         let saved = WordFixture.sentence("Il gatto dorme.", "gatto", block: "p1")
         #expect(matched(saved, [WordFixture.source([first, second])]).map(\.highlight) == [first])
         #expect(matched(saved, [WordFixture.source([second])]).map(\.highlight) == [second])
+    }
+
+    @Test func aBlockThatIsStillThereWithoutItsHighlightKeepsTheChoice() {
+        var source = WordFixture.source([WordFixture.highlight("gatto", "Il ==gatto== dorme.", block: "p2")])
+        source.blockIDs = ["p1", "p2"]
+        #expect(matched(WordFixture.sentence("Il gatto dorme.", "gatto", block: "p1"), [source]).isEmpty)
     }
 
     @Test func aDeletedLineLeavesTheHighlightWithoutAMatch() {

@@ -24,6 +24,7 @@ nonisolated enum WordFileError: Error, Equatable {
 nonisolated enum WordFileStore {
     static let folderName = "words"
     private static let attempts = 3
+    private static let saving = NSLock()
 
     /// The file operations, so tests can make them fail or change a file in between.
     struct Access: Sendable {
@@ -42,43 +43,65 @@ nonisolated enum WordFileStore {
     /// Radica's files among `notes`, and the names of those that could not be read.
     static func read(_ notes: [VaultNote], in vault: URL, access: Access = Access()) -> (files: [WordFile], unreadable: [String]) {
         var files: [WordFile] = [], unreadable: [String] = []
+        // Only needed for links that Obsidian shortened to a name.
+        lazy var allPaths = VaultFiles.notes(in: vault).map(\.path)
         for note in notes {
             guard let text = try? access.read(note.url) else {
                 unreadable.append(note.url.deletingPathExtension().lastPathComponent)
                 continue
             }
             guard let layout = WordFileLayout(text) else { continue }
-            let targets = Set(layout.meanings.flatMap(\.sentences).map(\.target)).filter {
-                FileManager.default.fileExists(atPath: vault.appending(path: $0 + ".md").path)
+            var paths: [String: String] = [:]
+            for sentence in layout.meanings.flatMap(\.sentences) where paths[sentence.target] == nil {
+                if FileManager.default.fileExists(atPath: vault.appending(path: sentence.target + ".md").path) {
+                    paths[sentence.target] = sentence.target + ".md"
+                } else if !sentence.target.contains("/") {
+                    paths[sentence.target] = allPaths.first(where: sentence.links)
+                }
             }
             if let file = WordFile(note: note, text: text, modified: SourceProcessor.modificationDate(of: note.url),
-                                   existingTargets: targets) { files.append(file) }
+                                   linkedPaths: paths) { files.append(file) }
         }
         return (files, unreadable)
     }
 
     /// Saves a choice in the word's file, which is made if there is none, and then removes the sentence from where it was.
+    /// Saves run one at a time: two at once could each find no file for a word, and make two.
     static func save(_ choice: WordChoice, in vault: URL, access: Access = Access()) throws(WordFileError) {
+        saving.lock()
+        defer { saving.unlock() }
         let (files, unreadable) = read(notes(in: vault), in: vault, access: access)
         if let name = unreadable.first { throw .unreadable(name) }
+
+        // Where the sentence is now. One that had no meaning on screen may have been given one since.
+        func isCurrent(_ sentence: SavedSentence) -> Bool {
+            choice.from == nil ? sentence.isSameSentence(as: choice.sentence) : sentence.item == choice.sentence.item
+        }
 
         let saved: URL
         if let file = files.first(where: { $0.name.key == choice.name.key }) {
             saved = file.note.url
             try update(saved, access: access) { layout in
-                let current = layout.meanings.first { $0.sentences.contains { $0.item == choice.sentence.item } }
+                let current = layout.meanings.first { $0.sentences.contains(where: isCurrent) }
                 guard current?.definition != MarkdownText.oneLine(choice.definition) else { return }
-                if choice.from == choice.name.key { layout.remove(choice.sentence, dictionary: choice.fromDefinitions) }
+                if choice.from == nil || choice.from == choice.name.key {
+                    for sentence in layout.meanings.flatMap(\.sentences).filter(isCurrent) {
+                        layout.remove(sentence, dictionary: choice.fromDefinitions)
+                    }
+                }
                 layout.add(choice.sentence, to: choice.definition)
             }
         } else {
             saved = try create(choice, in: vault, access: access)
         }
 
-        for file in files where file.name.key == choice.from && file.note.url != saved
-            && file.meanings.contains(where: { $0.sentences.contains { $0.item == choice.sentence.item } }) {
+        for file in files where (choice.from == nil || file.name.key == choice.from) && file.note.url != saved {
+            let old = file.meanings.flatMap(\.sentences).filter(isCurrent)
+            guard !old.isEmpty else { continue }
             do {
-                try update(file.note.url, access: access) { $0.remove(choice.sentence, dictionary: choice.fromDefinitions) }
+                try update(file.note.url, access: access) { layout in
+                    for sentence in old { layout.remove(sentence, dictionary: choice.fromDefinitions) }
+                }
             } catch {
                 throw .notRemovedFromOldWord
             }

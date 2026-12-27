@@ -37,7 +37,8 @@ nonisolated enum WordCards {
         var order: [String] = []
         var data: [String: Enrichment] = [:]
         var examples: [String: [WordExample]] = [:]
-        var blocks: [SavedSentence: String] = [:]
+        // Where each saved sentence is now; nil inside when its place has no block id.
+        var blocks: [SavedSentence: String?] = [:]
         func add(_ id: String) { if !order.contains(id) { order.append(id) } }
 
         for source in newestFirst {
@@ -49,7 +50,7 @@ nonisolated enum WordCards {
                 if let found = matches[place], let first = found.first {
                     for match in found {
                         add(match.key)
-                        blocks[match.sentence] = highlight.blockID
+                        blocks.updateValue(highlight.blockID, forKey: match.sentence)
                     }
                     deck.places[place] = Place(wordID: first.key, definition: first.definition)
                     continue
@@ -105,15 +106,15 @@ nonisolated enum WordCards {
                     forms: enrichment?.forms ?? dictionary?.forms ?? [], origin: enrichment?.origin ?? dictionary?.origin)
     }
 
-    private static func meanings(of files: [WordFile], sources: [Source], blocks: [SavedSentence: String]) -> [WordMeaning] {
+    private static func meanings(of files: [WordFile], sources: [Source], blocks: [SavedSentence: String?]) -> [WordMeaning] {
         var result: [WordMeaning] = []
         for file in files {
             for meaning in file.meanings {
                 let sentences = meaning.sentences.map { saved in
                     // Without a source in the vault there is no way back: Obsidian would make a new, empty note.
                     let path = sources.first { saved.links(to: $0.note.path) }?.note.path
-                        ?? (file.existingTargets.contains(saved.target) ? saved.target + ".md" : nil)
-                    return WordExample(saved, notePath: path, blockID: blocks[saved] ?? saved.blockID)
+                        ?? file.linkedPaths[saved.target]
+                    return WordExample(saved, notePath: path, blockID: blocks[saved, default: saved.blockID])
                 }
                 if let index = result.firstIndex(where: { $0.definition == meaning.definition }) {
                     result[index].sentences += sentences

@@ -75,8 +75,15 @@ struct WordDeckTests {
     @Test func aSentenceWhoseSourceMovedElsewhereInTheVaultStillLeadsToIt() throws {
         let text = WordFixture.text(cat, [("Uno.", [saved])])
         let file = try #require(WordFile(note: VaultNote(url: URL(filePath: "/v/words/gatto.md"), path: "words/gatto.md"), text: text,
-                                         existingTargets: ["sources/Prova"]))
-        #expect(WordCards.deck([], enrichments: [:], files: [file]).words.first?.meanings.first?.sentences.first?.notePath == "sources/Prova.md")
+                                         linkedPaths: ["sources/Prova": "altro/Prova.md"]))
+        #expect(WordCards.deck([], enrichments: [:], files: [file]).words.first?.meanings.first?.sentences.first?.notePath == "altro/Prova.md")
+    }
+
+    @Test func aSentenceNowInAListOpensItsSourceWithoutTheOldBlock() {
+        let inList = WordFixture.highlight("gatto", "Il ==gatto== dorme.", kind: .listItem)
+        let sentence = deck([inList], [WordFixture.file(cat, [("Uno.", [saved])])]).words.first?.meanings.first?.sentences.first
+        #expect(sentence?.notePath == "sources/Prova.md")
+        #expect(sentence?.blockID == nil)
     }
 
     @Test func aFileWithoutMeaningsHasNoCard() {

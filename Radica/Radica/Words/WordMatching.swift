@@ -28,7 +28,8 @@ nonisolated enum WordMatching {
             for meaning in file.meanings {
                 for saved in meaning.sentences {
                     for (source, highlights) in zip(sources, lines) where saved.links(to: source.note.path) {
-                        let hasBlock = highlights.contains { $0.highlight.blockID == saved.blockID }
+                        let hasBlock = saved.blockID.map(source.blockIDs.contains) == true
+                            || highlights.contains { $0.highlight.blockID == saved.blockID }
                         var found = highlights.filter {
                             $0.line.hasSameText(as: saved)
                                 && (saved.blockID == nil || !hasBlock || $0.highlight.blockID == saved.blockID)

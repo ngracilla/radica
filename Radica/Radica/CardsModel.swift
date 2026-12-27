@@ -16,13 +16,20 @@ nonisolated enum CardsState: Equatable {
 
     @MainActor
     static func of(vault: VaultModel.State, sourcesState: SourcesModel.State, sources: [Source],
-                   hasWords: Bool, dictionaryMissing: Bool) -> CardsState {
+                   wordFiles: WordFilesModel.State = .ready, hasWords: Bool, dictionaryMissing: Bool) -> CardsState {
         switch vault {
         case .none: return .noVault
         case .unavailable(let reason): return .vaultUnavailable(reason)
         case .open: break
         }
         if hasWords { return .cards }
+        // Saved words have cards too, so it is not known yet that there are none.
+        switch wordFiles {
+        case .loading: return .lookingUp
+        case .downloading: return .downloading
+        case .unreadable(let name): return .unreadable(name)
+        case .ready: break
+        }
         switch sourcesState {
         case .idle: return .lookingUp
         case .noSourcesFolder: return .noSourcesFolder

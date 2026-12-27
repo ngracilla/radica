@@ -38,6 +38,17 @@ struct CardsStateTests {
         #expect(state() == .noHighlights)
     }
 
+    @Test func wordFilesThatAreNotReadExplainMissingCards() {
+        func state(_ files: WordFilesModel.State, hasWords: Bool = false) -> CardsState {
+            CardsState.of(vault: vault, sourcesState: .noSourcesFolder, sources: [], wordFiles: files, hasWords: hasWords, dictionaryMissing: false)
+        }
+        #expect(state(.loading) == .lookingUp)
+        #expect(state(.downloading) == .downloading)
+        #expect(state(.unreadable("gatto")) == .unreadable("gatto"))
+        #expect(state(.ready) == .noSourcesFolder)
+        #expect(state(.downloading, hasWords: true) == .cards)
+    }
+
     @Test func theCardsFollowTheSources() async throws {
         let dictionary = try FixtureDictionary.make([.init(word: "gatto", kind: "noun", seenAs: [("gatto", "morphit")])])
         let model = CardsModel(dictionary: dictionary)

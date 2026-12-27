@@ -36,6 +36,11 @@ nonisolated struct SavedSentence: Hashable, Sendable {
         before == other.before && marked == other.marked && after == other.after
     }
 
+    /// Whether both are the same sentence of the same source, also when only one has its block id yet.
+    func isSameSentence(as other: SavedSentence) -> Bool {
+        hasSameText(as: other) && target == other.target && (blockID == nil || other.blockID == nil || blockID == other.blockID)
+    }
+
     /// Whether the link leads to the note at `path`, such as `sources/Prova.md`.
     func links(to path: String) -> Bool {
         let note = Self.withoutExtension(path).precomposedStringWithCanonicalMapping.lowercased()
@@ -80,7 +85,8 @@ nonisolated extension SavedSentence {
     /// Reads a list item. Nil when it is not a sentence with bold text and a link.
     init?(item: String) {
         guard item.count > 2, "-*+".contains(item.first!), item.dropFirst().first?.isWhitespace == true,
-              let open = item.range(of: "[[", options: .backwards),
+              // The first link is the source: brackets in the sentence are escaped, and the user's notes come after.
+              let open = item.range(of: "[["),
               let close = item.range(of: "]]", range: open.upperBound..<item.endIndex) else { return nil }
         var link = String(item[open.upperBound..<close.lowerBound])
         if let bar = link.firstIndex(of: "|") { link = String(link[..<bar]) }
@@ -113,11 +119,11 @@ nonisolated struct WordFile: Hashable, Sendable {
     let name: WordName
     let meanings: [SavedMeaning]
     var modified: Date? = nil
-    /// The links in it that lead to a note in the vault.
-    var existingTargets: Set<String> = []
+    /// The notes in the vault that its links lead to, by the link's target.
+    var linkedPaths: [String: String] = [:]
 
     /// Nil when the file is not one of Radica's.
-    init?(note: VaultNote, text: String, modified: Date? = nil, existingTargets: Set<String> = []) {
+    init?(note: VaultNote, text: String, modified: Date? = nil, linkedPaths: [String: String] = [:]) {
         guard let layout = WordFileLayout(text) else { return nil }
         self.note = note
         let title = note.url.deletingPathExtension().lastPathComponent
@@ -126,7 +132,7 @@ nonisolated struct WordFile: Hashable, Sendable {
             ? WordName(lemma: title, kind: name.kind, gender: name.gender, auxiliary: name.auxiliary) : name
         self.meanings = layout.meanings
         self.modified = modified
-        self.existingTargets = existingTargets
+        self.linkedPaths = linkedPaths
     }
 }
 

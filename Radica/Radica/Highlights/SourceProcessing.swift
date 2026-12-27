@@ -122,7 +122,7 @@ nonisolated enum SourceProcessing {
         return String((0..<6).map { _ in characters.randomElement() ?? "a" })
     }
 
-    private static func blockIDs(in text: String) -> Set<String> {
+    static func blockIDs(in text: String) -> Set<String> {
         guard let expression = try? NSRegularExpression(pattern: #"\^([A-Za-z0-9-]+)"#) else { return [] }
         return Set(expression.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
             Range($0.range(at: 1), in: text).map { String(text[$0]) }

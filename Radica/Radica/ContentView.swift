@@ -69,7 +69,7 @@ struct ContentView: View {
         if showsSamples { return .cards }
         guard hasOpenedVault else { return .lookingUp }
         return CardsState.of(vault: vault.state, sourcesState: sources.state, sources: sources.sources,
-                             hasWords: !cards.words.isEmpty, dictionaryMissing: cards.dictionaryMissing)
+                             wordFiles: wordFiles.state, hasWords: !cards.words.isEmpty, dictionaryMissing: cards.dictionaryMissing)
     }
 
     private struct ScanRequest: Equatable {
@@ -190,7 +190,7 @@ struct ContentView: View {
         case .vaultUnavailable(let reason): reason
         case .noSourcesFolder: "No sources yet. Clip a page with the Web Clipper into a folder named sources at the top of the vault."
         case .lookingUp: "Looking up your words…"
-        case .downloading: "Your pages are still downloading from iCloud."
+        case .downloading: "Your notes are still downloading from iCloud."
         case .unreadable(let name): "Could not read the note \(name)."
         case .noDictionary: "The dictionary is not installed, so there are no words to show."
         case .noHighlights: "No words yet. Highlight a word in a page saved to sources, and it will appear here."
