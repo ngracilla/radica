@@ -45,7 +45,7 @@ About 30 masculine nouns in *-o* have a plural in *-a*, such as *uovo*, *dito* a
 
 ### Two plurals
 
-Several plurals are joined with " / ", as the auxiliaries are, because the comma already separates singular from plural. Each has its own article. For a noun with both genders and one plural in *-i* and one in *-e*, such as *consumista*, the first is the masculine and the second the feminine.
+Several plurals are joined with " / ", as the auxiliaries are, because the comma already separates singular from plural. Each has its own article, and they are in alphabetical order, as in the table today. When the dictionary splits the plurals over two entries, as for *braccio*, each entry shows its own. For a noun with both genders and one plural in *-i* and one in *-e*, such as *consumista*, the first is the masculine and the second the feminine.
 
 ### Odd values
 

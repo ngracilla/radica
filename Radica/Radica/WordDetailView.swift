@@ -347,11 +347,20 @@ struct WordDetailView: View {
         case .meanings:
             meanings
         case .forms:
-            if word.partOfSpeech == .verb {
+            switch word.partOfSpeech {
+            case .verb:
                 verbForms
-            } else {
+            case .noun:
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(NounForms.lines(word.forms, headword: word.lemma, genders: word.genders), id: \.self) { line in
+                        Text(line)
+                            .font(AppFont.serif(size: 23, relativeTo: .body))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            default:
                 VStack(alignment: .leading, spacing: 20) {
-                    ForEach(Array(FormTables.nominalForms(word.forms, headword: word.lemma, partOfSpeech: word.partOfSpeech, gender: word.gender).enumerated()), id: \.offset) { _, table in
+                    ForEach(Array(FormTables.adjectiveForms(word.forms, headword: word.lemma).enumerated()), id: \.offset) { _, table in
                         FormTableView(table: table)
                     }
                 }
