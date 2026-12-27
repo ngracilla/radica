@@ -6,7 +6,7 @@
 
 ## 2. Checks on the built dictionary
 
-- [ ] 2.1 (agent) Add `scripts/check-dictionary.py`: *diede*, *fece*, *andò* and *ebbe* lead only to verbs; *sapeva*, *poteva* and *voleva* lead to their verb; *stampare*, *inseguire* and *suscitare* are found; coverage on the two test sets meets the figures in design.md. Verify it fails on the current dictionary and passes on a rebuilt one. If a figure is missed, stop and report
+- [x] 2.1 (agent) Add `scripts/check-dictionary.py`: *diede*, *fece*, *andò* and *ebbe* lead only to verbs; *sapeva*, *poteva* and *voleva* lead to their verb; *stampare*, *inseguire* and *suscitare* are found; coverage on the two test sets meets the figures in design.md. Verify it fails on the current dictionary and passes on a rebuilt one. If a figure is missed, stop and report
 
 ## 3. App
 

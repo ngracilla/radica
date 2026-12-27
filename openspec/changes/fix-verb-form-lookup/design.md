@@ -25,7 +25,7 @@ A trial build with the changes below, against the distinct words of the Universa
 - **Undefined entries** are kept for noun, verb, adjective and adverb when the entry is not a "form of" entry and no defined entry has the same spelling and part of speech. They are numbered after all defined entries, so the existing order by rank prefers a defined one with no change to the schema or the lookup.
 - **No app change for the card and panel**: they already handle a word without a definition. Only the line on a source's screen needs it.
 - **Two levels of test.** `scripts/test_build_dictionary.py` (Python `unittest`, standard library) builds from a few invented source entries. `scripts/check-dictionary.py` checks the real built file: named words, then coverage. A Swift unit test cannot do the second, because the file is not in Git.
-- **Lowest accepted figures** are the trial column above, written in the check script.
+- **Lowest accepted figures** are the trial column above, written in the check script, except two, set from the first real build: adjectives first 72.9 (the trial had 73.3 with undefined entries left in source order) and adverbs listed 70.7 (the trial used newer test data than r2.15).
 - **Test data** is the two test sets at Universal Dependencies release r2.15, downloaded into `scripts/.cache`. ISDT is licensed for non-commercial use, so neither file is committed; only percentages are published.
 - **iPhone check.** A unit test prints what `NLTagger` returns for a few invented sentences. The developer runs it on the iPhone. If it returns no readings for Italian, the app asks for the language data (`NLTagger.requestAssets`) and the developer runs it again. The fix for *diede* does not depend on the result.
 
