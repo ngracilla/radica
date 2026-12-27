@@ -68,16 +68,17 @@ struct SenseTrialView: View {
     private func load() async {
         #if !targetEnvironment(simulator)
         // Without the language data a word is looked up without its sentence, which can give the wrong entry.
-        guard hasRequestedLanguageData else {
-            languageMessage = "Waiting for Apple's Italian language data."
-            return
+        // Apple may never answer the request, so the tools themselves are tried until they can read Italian.
+        let start = Date.now
+        while !Self.canRead(\.kind) {
+            let seconds = Int(Date.now.timeIntervalSince(start))
+            languageMessage = "This iPhone cannot read Italian yet. Checked for \(seconds) s. "
+                + (hasRequestedLanguageData ? "Apple has answered the request." : "Apple has not answered the request.")
+            try? await Task.sleep(for: .seconds(2))
+            if Task.isCancelled { return }
         }
-        guard Self.readsItalian else {
-            languageMessage = "Apple's Italian language data is missing, so the trial cannot start. Connect to the internet and open the app again."
-            return
-        }
+        languageMessage = "Italian language data: part of speech yes, dictionary form \(Self.canRead(\.lemma) ? "yes" : "no")."
         #endif
-        languageMessage = ""
         await wordData.load(sources.flatMap(\.highlights))
         guard !Task.isCancelled else { return }
         items = TrialItem.items(from: sources, enrichments: wordData.results)
@@ -97,11 +98,11 @@ struct SenseTrialView: View {
         #endif
     }
 
-    /// Whether the language tools can read an invented Italian sentence.
-    private static var readsItalian: Bool {
+    /// Whether the language tools give this part of a reading for an invented Italian sentence.
+    private static func canRead<Value>(_ part: KeyPath<WordReading, Value?>) -> Bool {
         let sentence = "Lei mi diede la colpa di tutto."
         return AppleLanguageTools().readings(in: sentence, range: sentence.startIndex..<sentence.endIndex)
-            .contains { $0.kind != nil }
+            .contains { $0[keyPath: part] != nil }
     }
 
     private var failures: [String] {
