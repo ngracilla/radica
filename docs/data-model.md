@@ -141,6 +141,19 @@ A highlight is identified by the source id, the place in the source context, the
 
 The planned rows are Issue #57 Spec: block ids for highlights in lists, quotes and tables. Radica writes these ids into your source contexts, only where you have highlighted something. Links made by hand in Obsidian to a list item, a quote, a table and a highlighted heading were checked on the iPhone. Links opened from Radica have not been tried.
 
+## First version of word files (planned)
+
+The MVP builds a smaller word file first (Issue #105 Spec: choose a word's meaning and save it to a word file). The sections after this one describe the full version, which comes later. The first version differs in these ways:
+
+- A file is created only when you choose a meaning for a sentence, not for every highlighted word. This avoids files named after a wrong lookup. A sentence without a meaning is marked in the app and is not in any file.
+- The file holds only the meanings you chose, with their sentences. Forms, origin and the dictionary's other senses stay in the app.
+- Each meaning is a plain heading, such as `## Senso 1`, with no callout boxes. There are no sense ids, levels or tags.
+- `radica_schema` is the plain text `word-schema-1`, because there is no schema file yet. The full layout gets a new number, and Radica converts the older files.
+- Links give the page's path from the top of the vault, such as `[[sources/Esempi di prova#^e2bbbb|Esempi di prova]]`.
+- There is no queue and nothing is proposed: you choose each meaning.
+
+The layout is in the change's design, `openspec/changes/save-chosen-meaning/design.md`.
+
 ## Word files (planned)
 
 The word file is where a word's data is stored. Radica looks up the dictionary only when it creates the file, and reads the file from then on. Later changes to the dictionary do not reach existing files.

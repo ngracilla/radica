@@ -1,0 +1,65 @@
+## Context
+
+`WordCards.build` turns sources and lookup results into cards each time the sources change, and nothing is saved. `Enrichment.candidates` already holds the other entries a form could lead to. `VaultFiles.replace` writes only if the text is still what was read, and `VaultFiles.create` never replaces a file. A highlight has a block id only in a plain paragraph, and only after the quiet period.
+
+## Goals / Non-Goals
+
+**Goals:** a file a person can read and edit; choices that survive edits in Obsidian; all parsing, matching and editing in pure functions tested without views.
+
+**Non-Goals:** a layout that is ready for review; conflict handling between devices beyond what iCloud does; a store or cache beside the files.
+
+## Decisions
+
+### The file
+
+```markdown
+---
+radica_schema: word-schema-1
+radica_word_id: k3x9fa2m
+lemma: aggiornare
+part_of_speech: verb
+auxiliary:
+  - avere
+---
+## Senso 1
+
+Rendere qualcosa attuale, con le novità.
+
+- "Devo **aggiornare** il telefono stasera." [[sources/Esempi di prova#^e2bbbb|Esempi di prova]]
+```
+
+- **Plain headings, not callout boxes.** The planned boxes give one box for each app tab; here there is only one section. Headings are easier to edit and to read back. Issue #35 Spec: word-note-generation can move to the boxes under a new schema number, which is why `radica_schema` is written from the start. It is plain text, because there is no schema file to link to yet.
+- **Reading rule.** A `##` heading starting with "Senso" opens a meaning. Its definition is the first paragraph under it. Its sentences are the list items that link to a source. Everything else is ignored and kept. Text that Radica writes is put on one line, and escaped where Markdown would read it differently, so that it reads back the same.
+- **A file is Radica's when it has `radica_word_id`.** Others in `words` are left alone.
+- **A word is found by `lemma` and `part_of_speech`,** not by file name, so renaming a file is safe. The name is the lemma, with characters that file names or links do not allow replaced; when it is taken, the Italian abbreviation is added, as in `potere (s.).md`, then a number.
+- **Links use the path from the vault's top,** so two pages with the same name stay apart. Obsidian updates them when a page is renamed.
+
+### Matching a highlight to its saved sentence
+
+Same page and same bold text, and then the same sentence; or else the same block id, when exactly one highlight and one line fit. The sentence comes first because the block id may be missing or arrive later. The block id covers a sentence edited on either side. Using `HighlightIdentity` alone was rejected: it does not exist for new highlights or for lists.
+
+### Building the cards
+
+`WordCards.build` also takes the word files. A matched highlight takes its card's key from the file's lemma and part of speech; the key format does not change, so the card in view stays in view. Forms and origin still come from the dictionary: from the highlight's own lookup when it is the same word, otherwise looked up by lemma and part of speech, using the plain verb for a reflexive one without its own entry.
+
+### Saving
+
+- **Edits are functions from text to text,** applied to the file as it is on disk and written with `VaultFiles.replace`. If the file changed in between, the edit is applied again to the new text, up to three times, and then reported as not saved.
+- **Moving to another word writes the new file first,** then removes the line from the old one. If the second step fails, the sentence is in both files and is shown on both cards; the app says so. Nothing is lost.
+- **After saving, the word files are read again** and the cards rebuilt from them, so the screen shows only what is on disk.
+- **Word files are read in the same scan as the sources,** with the existing download check. A flag says whether all of them have been read. A vault without `words` counts as read.
+
+### Screens
+
+- "Scegli il significato" pushes a screen inside the panel: the sentence at the top, the meanings already chosen for the word, its dictionary definitions, the other entries under "Un'altra parola", then fields for a typed dictionary form and an own definition. One tap on a definition saves and goes back.
+- A choice that moves the sentence off the card closes the panel and brings the other word's card into view.
+- The source screen opens the word from the shared card list instead of building its own, so both show the same choices.
+- Panel text is in Italian, as now.
+
+## Risks / Trade-offs
+
+- [A sentence edited in a list, or edited in both text and block, no longer matches] → it becomes undecided again; its line stays in the word file. Issue #57 Spec: block ids for highlights in lists, quotes and tables removes most of these.
+- [The user corrects `lemma` in a file, and later highlights still lead to the old form] → they are undecided on the old form's card, and the user can type the corrected form.
+- [Radica changes the layout for the full word file later] → the schema name and word id let it find and convert these files.
+- [Sentences from pages are copied into `words`] → same vault, as already planned in `docs/data-model.md`.
+- [A word whose page is deleted has no card] → its file stays in the vault and can be read in Obsidian.
