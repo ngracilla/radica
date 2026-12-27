@@ -20,7 +20,7 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 5. On the iPhone
 
-- [ ] 5.1 (you) Delete the *corpicino* sentence from `corpo.md` in Obsidian, or the file if it holds nothing else. In Radica, open *corpicino*, enter *corpo* and choose a meaning: the card is *corpicino* and its panel says "da corpo". The other *corpicino* sentence offers the meanings of *corpo* straight away
+- [x] 5.1 (you) Delete the *corpicino* sentence from `corpo.md` in Obsidian, or the file if it holds nothing else. In Radica, open *corpicino*, enter *corpo* and choose a meaning: the card is *corpicino* and its panel says "da corpo". The other *corpicino* sentence offers the meanings of *corpo* straight away
 
 ## 6. Finish
 
