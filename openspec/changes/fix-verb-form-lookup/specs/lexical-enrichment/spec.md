@@ -12,11 +12,15 @@ In the bundled dictionary, a written form that a source gives for a verb, noun, 
 - **THEN** the form does not lead to the verb through that source
 
 ### Requirement: Words without a definition are found
-The dictionary SHALL include verbs, nouns, adjectives and adverbs that its source lists without a definition. When a form could lead to entries of the same part of speech with and without a definition, the app SHALL prefer one with a definition.
+The dictionary SHALL include verbs, nouns, adjectives and adverbs that its source lists without a definition. When a form could lead to entries of the same part of speech with and without a definition, and the language tools propose neither, the app SHALL prefer one with a definition. A reflexive verb whose own entry has no definition SHALL show the plain verb's definition when it has one.
 
 #### Scenario: Verb without a definition
 - **WHEN** the highlight is a form of a verb that has no definition, such as *stampare*
 - **THEN** the lemma is that verb, with its part of speech and the forms the dictionary has
+
+#### Scenario: Reflexive verb without its own definition
+- **WHEN** the highlight is a reflexive verb whose own entry has no definition and the plain verb has one
+- **THEN** the headword is the reflexive infinitive, with the plain verb's definition
 
 #### Scenario: Defined entry preferred
 - **WHEN** two entries of the same part of speech match and only one has a definition

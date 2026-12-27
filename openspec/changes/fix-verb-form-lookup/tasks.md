@@ -10,7 +10,7 @@
 
 ## 3. App
 
-- [ ] 3.1 (agent) Show the dictionary form and a "no definition" line under a highlight whose entry has none, opening the panel; verify a unit test covers the word data of such an entry and the build and unit tests pass
+- [x] 3.1 (agent) Show the dictionary form and a "no definition" line under a highlight whose entry has none, opening the panel; verify a unit test covers the word data of such an entry and the build and unit tests pass
 - [ ] 3.2 (agent) Add a unit test that prints the language tools' readings for invented sentences, including one with *diede*; verify it runs in the Simulator
 
 ## 4. iPhone checks

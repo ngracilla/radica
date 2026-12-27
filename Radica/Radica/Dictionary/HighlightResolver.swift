@@ -154,8 +154,10 @@ nonisolated enum HighlightResolver {
             return ResolvedHighlight(headword: resolution.entry.word, resolution: resolution, formSeen: formSeen, isReflexive: false)
         }
         let headword = reflexiveInfinitive(of: resolution.entry.word)
-        // When the dictionary has the reflexive verb as an entry of its own, that entry is the better source.
-        if let own = dictionary.entries(word: headword).first(where: { $0.kind == .verb }) {
+        // When the dictionary has the reflexive verb as an entry of its own, that entry is the better source,
+        // unless it has no definition and the plain verb has one.
+        if let own = dictionary.entries(word: headword).first(where: { $0.kind == .verb }),
+           !dictionary.senses(of: own).isEmpty || dictionary.senses(of: resolution.entry).isEmpty {
             let candidates = ([resolution.entry] + resolution.candidates).filter { $0 != own }
             return ResolvedHighlight(headword: headword,
                                      resolution: LemmaResolution(entry: own, candidates: candidates, sources: [.wiktionary]),

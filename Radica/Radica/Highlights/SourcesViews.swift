@@ -128,20 +128,19 @@ struct SourceView: View {
             switch enrichment.status {
             case .found:
                 let word = enrichment.word(id: enrichment.lemma, examples: [Self.example(of: enrichment, highlight, in: source)])
-                if let definition = word.definition {
-                    HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
-                                Text(definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                        }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture { shownWord = word }
-                    .accessibilityAddTraits(.isButton)
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
+                        Text(word.definition ?? "No definition in the dictionary")
+                            .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { shownWord = word }
+                .accessibilityAddTraits(.isButton)
             case .unconfirmed:
                 Text("\(enrichment.lemma) · Unconfirmed").font(.footnote).foregroundStyle(.secondary)
             case .notFound:
