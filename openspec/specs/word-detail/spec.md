@@ -29,11 +29,11 @@ The panel SHALL show the lemma, pronunciation when known and part of speech abov
 - **THEN** there is no "Forme" tab
 
 ### Requirement: Tab content
-"Significati" SHALL show, in this order: each chosen meaning with the sentences saved under it; the sentences without a meaning, under "Da decidere", each offering "Scegli il significato"; and the dictionary's definitions that have not been chosen, under "Dal dizionario". When no meaning has been chosen, the first dictionary definition SHALL be visible and the others folded with their number; otherwise all of them SHALL be folded. Sentences SHALL show the highlighted text in italics. A sentence SHALL be shown as belonging to a meaning only when the user chose it, and SHALL then offer to change it. "Origine" SHALL show the origin. For a word without a definition, the panel SHALL say the dictionary does not have it and show the sentences.
+"Significati" SHALL show, in this order: each chosen meaning with the sentences saved under it; the sentences without a meaning, under "Da decidere", each offering "Scegli il significato"; and the dictionary's definitions that have not been chosen, under "Dal dizionario", numbered from 1 in the dictionary's order when there is more than one. When no meaning has been chosen, the first dictionary definition SHALL be visible and the others folded with their number; otherwise all of them SHALL be folded. Sentences SHALL show the highlighted text in italics. A sentence SHALL be shown as belonging to a meaning only when the user chose it, and SHALL then offer to change it. "Origine" SHALL show the origin. For a word without a definition, the panel SHALL say the dictionary does not have it and show the sentences.
 
 #### Scenario: Other senses
 - **WHEN** the panel of a word with three definitions and no chosen meaning opens
-- **THEN** its sentences are under "Da decidere", the first definition is shown under "Dal dizionario" and the other two are folded
+- **THEN** its sentences are under "Da decidere", the first definition is shown under "Dal dizionario" with the number 1, and the other two are folded and numbered 2 and 3
 
 #### Scenario: Meaning chosen
 - **WHEN** the panel of a word with a chosen meaning opens

@@ -79,6 +79,18 @@ nonisolated extension Word {
         let chosen = Set(meanings.map(\.definition))
         return ((definition.map { [$0] } ?? []) + otherSenses).filter { !chosen.contains(MarkdownText.oneLine($0)) }
     }
+
+    /// The same definitions, numbered from 1; a single one has no number.
+    var numberedDefinitions: [NumberedDefinition] {
+        let definitions = unchosenDefinitions
+        return definitions.enumerated().map { NumberedDefinition(number: definitions.count > 1 ? $0.offset + 1 : nil, text: $0.element) }
+    }
+}
+
+/// A dictionary definition as the word panel lists it.
+nonisolated struct NumberedDefinition: Hashable, Sendable {
+    let number: Int?
+    let text: String
 }
 
 /// A meaning the user chose, with their sentences.
