@@ -150,6 +150,15 @@ nonisolated enum HighlightResolver {
 
     private static func result(for resolution: LemmaResolution, formSeen: String, reflexive: Bool,
                                in dictionary: WordDictionary) -> ResolvedHighlight {
+        // A reflexive entry without a definition, chosen by the form or the tools, gives way to the plain verb's.
+        let word = resolution.entry.word
+        if resolution.entry.kind == .verb, word.hasSuffix("rsi"), dictionary.senses(of: resolution.entry).isEmpty,
+           let plain = attachedReflexive(word, in: dictionary)?.entry, !dictionary.senses(of: plain).isEmpty {
+            let candidates = ([resolution.entry] + resolution.candidates).filter { $0 != plain }
+            return ResolvedHighlight(headword: word,
+                                     resolution: LemmaResolution(entry: plain, candidates: candidates, sources: resolution.sources),
+                                     formSeen: formSeen, isReflexive: true)
+        }
         guard reflexive else {
             return ResolvedHighlight(headword: resolution.entry.word, resolution: resolution, formSeen: formSeen, isReflexive: false)
         }

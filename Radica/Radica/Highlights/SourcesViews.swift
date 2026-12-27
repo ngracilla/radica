@@ -50,10 +50,17 @@ private struct SourceRow: View {
     }
 }
 
+/// What a source's word data is built from; it is looked up again when this changes.
+private struct LookupRequest: Equatable {
+    let highlights: [Highlight]
+    let hasRequestedLanguageData: Bool
+}
+
 /// One source: its highlights with their sentences. It follows the model, so a rescan updates it.
 struct SourceView: View {
     let model: SourcesModel
     let sourceID: URL
+    @Environment(\.hasRequestedLanguageData) private var hasRequestedLanguageData
     let vaultName: String
 
     @State private var message = ""
@@ -110,7 +117,9 @@ struct SourceView: View {
                 }
             }
         }
-        .task(id: source.highlights) { await wordData.load(source.highlights) }
+        .task(id: LookupRequest(highlights: source.highlights, hasRequestedLanguageData: hasRequestedLanguageData)) {
+            await wordData.load(source.highlights)
+        }
         .sheet(item: $shownWord) { word in
             WordDetailView(word: word)
                 .presentationDetents([.large])

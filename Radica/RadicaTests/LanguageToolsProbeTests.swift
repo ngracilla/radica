@@ -5,7 +5,7 @@ import Testing
 /// for Italian, so run it on an iPhone: choose the iPhone in Xcode and click the diamond beside the test.
 /// The sentences are invented.
 struct LanguageToolsProbeTests {
-    /// The request's outcomes, or one line saying there was no answer. In the Simulator it never answers.
+    /// The request's outcomes, or one line saying there was no answer.
     private func languageData(within limit: Duration) async -> [String] {
         let (answers, continuation) = AsyncStream.makeStream(of: [String].self)
         Task { continuation.yield(await AppleLanguageTools.requestLanguageData()) }
@@ -17,9 +17,12 @@ struct LanguageToolsProbeTests {
     }
 
     @Test func printReadings() async {
+        // The Simulator never answers the request, so only a device is asked.
+        #if !targetEnvironment(simulator)
         for outcome in await languageData(within: .seconds(60)) {
             print("READINGS data \(outcome)")
         }
+        #endif
         let sentences = [
             "Lei mi diede la colpa di tutto.",
             "Il gatto porta una lettera alla porta.",

@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// What the cards are built from; they are looked up again when it changes.
-private struct LookupRequest: Equatable {
+private struct CardsLookupRequest: Equatable {
     let sources: [Source]
     let hasRequestedLanguageData: Bool
 }
@@ -93,6 +93,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsVault) { VaultSheet(model: vault, sources: sources) }
         .environment(\.vaultName, vault.vaultURL?.lastPathComponent)
+        .environment(\.hasRequestedLanguageData, hasRequestedLanguageData)
         .task { openVault() }
         .task(id: ScanRequest(vault: vault.vaultURL, count: refreshCount)) { await scan() }
         // Words are looked up again once Apple's language data has arrived.
@@ -100,7 +101,7 @@ struct ContentView: View {
             await AppleLanguageTools.requestLanguageData()
             hasRequestedLanguageData = true
         }
-        .task(id: LookupRequest(sources: sources.sources, hasRequestedLanguageData: hasRequestedLanguageData)) {
+        .task(id: CardsLookupRequest(sources: sources.sources, hasRequestedLanguageData: hasRequestedLanguageData)) {
             await cards.update(sources.sources)
         }
         .onChange(of: scenePhase) { _, phase in
@@ -200,6 +201,8 @@ struct ContentView: View {
 extension EnvironmentValues {
     /// The vault's folder name, which the address that opens a note in Obsidian needs.
     @Entry var vaultName: String?
+    /// Whether the request for Apple's language data has finished; word lookups are redone when it does.
+    @Entry var hasRequestedLanguageData = false
 }
 
 #Preview {

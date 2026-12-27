@@ -133,6 +133,22 @@ struct EnrichmentTests {
         #expect(result.definition == "pulire con acqua")
     }
 
+    @Test func aProposedReflexiveEntryWithoutADefinitionGivesWayToTheDefinedVerb() throws {
+        let dictionary = try FixtureDictionary.make([
+            .init(word: "lavare", kind: "verb", senses: ["pulire con acqua"], seenAs: [("lavo", "morphit")]),
+            .init(word: "lavarsi", kind: "verb", senses: []),
+        ])
+        for (text, readings) in [("mi lavo", [word("mi"), word("lavo", "lavarsi", .verb)]),
+                                 ("lavo", [word("lavo", "lavarsi", .verb)])] {
+            let result = Enricher.make(highlight(text, "==\(text)=="),
+                                       outcome: PhraseResolver.resolve(text: text, readings: readings, in: dictionary),
+                                       in: dictionary)
+            #expect(result.lemma == "lavarsi")
+            #expect(result.definition == "pulire con acqua")
+            #expect(result.auxiliary == "essere")
+        }
+    }
+
     @Test func aHighlightNotFoundKeepsItsTextAndSentence() throws {
         let result = try enrich(highlight("xyzzy", "Ecco ==xyzzy== qui."), [word("xyzzy")])
         #expect(result.status == .notFound)
