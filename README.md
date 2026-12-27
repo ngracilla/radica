@@ -10,7 +10,7 @@ A new word met while reading in another language is easy to look up and just as 
 
 ## What Radica does
 
-Radica reads pages saved to [Obsidian](https://obsidian.md), a note-taking app, finds the words highlighted in them, and makes a card for each one. The cards are swiped through, and tapping one opens a panel with:
+Radica reads pages saved to [Obsidian](https://obsidian.md), a note-taking app, finds the words highlighted in them, and lists the ones that need a meaning. Once the reader has chosen a word's meaning, the word has a card. The cards are swiped through. Tapping a card, or a word in a list, opens a panel with:
 
 - the dictionary form, such as *mangiare* for *ho mangiato*
 - the definition, in Italian, when the dictionary has one
@@ -21,6 +21,8 @@ Radica reads pages saved to [Obsidian](https://obsidian.md), a note-taking app, 
 Under each sentence, the button "Scegli il significato" (choose the meaning) lists the definitions. The reader taps the one that fits, or writes a new one. Radica saves the choice in the vault, in one file for each word. A word that was looked up wrongly can be corrected at the same time.
 
 Lookups work offline. Pages, highlights and word files stay in the Obsidian vault, as plain text files.
+
+The folder button opens the vault screen. It lists the words that need a meaning, the sources, and the words with a chosen meaning.
 
 ## From a highlight to a card
 
@@ -34,9 +36,10 @@ flowchart TD
         read["<b>2.</b> Ask for its part of speech and dictionary form"]
         look["<b>3.</b> Choose the dictionary entry"]
         gather["<b>4.</b> Gather definition, grammar, forms, origin"]
-        card["<b>5.</b> Word card and panel, with the sentence"]
-        choose["<b>6.</b> The reader chooses the meaning"]
-        find --> read --> look --> gather --> card --> choose
+        list["<b>5.</b> List the word under Needs a meaning"]
+        choose["<b>6.</b> The reader chooses the meaning<br>in the word's panel"]
+        card["<b>7.</b> Word card"]
+        find --> read --> look --> gather --> list --> choose
     end
 
     words["<b>Obsidian vault</b><br>one file for each word<br>in the words folder"]
@@ -65,7 +68,7 @@ flowchart TD
 
 - **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools.
 - **Apple's tools** split the text into sentences and suggest how each word is used, such as noun or verb. The app asks Apple for the Italian language data this needs; nothing from the vault is sent. Without a suggestion, the dictionary alone decides.
-- **A highlight the dictionary does not have** still gets a card, which says so. The reader can write its meaning.
+- **A highlight the dictionary does not have** is still listed, and its panel says so. The reader can write its meaning, and then it has a card.
 - **The word files are the only record of the choices.** Edits made to them in Obsidian show in the app, and a saved word keeps its card when its source is deleted. Deleting a word's file removes the saved word.
 
 ## Where it stands
@@ -75,14 +78,15 @@ Radica is at an early stage.
 Working today:
 
 - finding highlights in the saved pages
-- a card and a panel for each highlighted word
+- a list of the words that need a meaning, and a panel for each highlighted word
+- a card for each word with a chosen meaning
 - choosing or writing the meaning that fits each sentence, and correcting the word
 - a file for each word with a chosen meaning, saved in the vault
 
 Current limits:
 
 - The sentence helps to choose the entry, such as noun or verb, but Apple's tools can get it wrong.
-- Radica does not suggest which definition fits a sentence. Until one is chosen, the card is marked "Da decidere" and the dictionary's first definition is shown.
+- Radica does not suggest which definition fits a sentence. Until one is chosen, the sentence is under "Da decidere" in the word's panel, and the dictionary's first definition is shown.
 - While word files are still downloading from iCloud, a meaning cannot be chosen.
 - A saved word can be removed only by deleting its file in Obsidian.
 - Many Italian expressions are not in the dictionary.

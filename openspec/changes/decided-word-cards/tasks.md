@@ -13,7 +13,7 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 3. Documents
 
-- [ ] 3.1 (agent) Update `README.md` (what it does, the diagram, status and limits), `docs/setup.md` (copies of a changed note) and `docs/data-model.md` (which words have cards); verify none of them says that every highlight has a card or that Radica keeps a copy of a changed note
+- [x] 3.1 (agent) Update `README.md` (what it does, the diagram, status and limits), `docs/setup.md` (copies of a changed note) and `docs/data-model.md` (which words have cards); verify none of them says that every highlight has a card or that Radica keeps a copy of a changed note
 
 ## 4. On the iPhone
 

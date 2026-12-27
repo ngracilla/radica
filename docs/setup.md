@@ -11,7 +11,7 @@ Radica reads and writes an Obsidian vault as a plain folder in iCloud Drive. Obs
 3. Allow cellular data for iCloud Drive: Settings > your name > iCloud > Drive, or Settings > Cellular > iCloud Drive. Without it, changes made away from Wi-Fi stay on the phone.
 4. In the app, tap the folder button on the cards and choose the vault folder once.
 
-If Radica and Obsidian change the same note, Radica keeps both versions: Obsidian's text stays in the note and Radica's goes into a new note beside it, named like `Note (Radica copy …).md`. A write that Obsidian makes after Radica has saved is not detected.
+Radica writes only to `sources` and `words`. If a note changes in Obsidian while Radica is about to save it, Radica does not overwrite it: it reads the note again before it writes. A write that Obsidian makes after Radica has saved is not detected.
 
 ## Web Clipper setup
 
