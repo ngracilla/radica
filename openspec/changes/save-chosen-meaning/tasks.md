@@ -21,8 +21,8 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 4. On the iPhone
 
-- [ ] 4.1 (you) Choose a meaning for a few real words, including one where you write your own and one where you correct the word; quit and reopen Radica, and your choices are still there. Then delete a test source in Obsidian: its saved word still has a card
-- [ ] 4.2 (you) Open one of the new files in Obsidian: it reads well and its link opens the source. Edit the definition, return to Radica, and your text is shown
+- [x] 4.1 (you) Choose a meaning for a few real words, including one where you write your own and one where you correct the word; quit and reopen Radica, and your choices are still there. Then delete a test source in Obsidian: its saved word still has a card
+- [x] 4.2 (you) Open one of the new files in Obsidian: it reads well and its link opens the source. Edit the definition, return to Radica, and your text is shown
 
 ## 5. Finish
 
