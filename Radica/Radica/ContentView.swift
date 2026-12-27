@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+/// What the cards are built from; they are looked up again when it changes.
+private struct LookupRequest: Equatable {
+    let sources: [Source]
+    let hasRequestedLanguageData: Bool
+}
+
 /// The word cards, one per screen, swiped left and right.
 struct ContentView: View {
     @State private var position = ScrollPosition(idType: Word.ID.self)
@@ -24,6 +30,7 @@ struct ContentView: View {
     /// Raised to ask for another scan of the sources.
     @State private var refreshCount = 0
     @Environment(\.scenePhase) private var scenePhase
+    @State private var hasRequestedLanguageData = false
 
     init() {
         #if DEBUG
@@ -88,7 +95,14 @@ struct ContentView: View {
         .environment(\.vaultName, vault.vaultURL?.lastPathComponent)
         .task { openVault() }
         .task(id: ScanRequest(vault: vault.vaultURL, count: refreshCount)) { await scan() }
-        .task(id: sources.sources) { await cards.update(sources.sources) }
+        // Words are looked up again once Apple's language data has arrived.
+        .task {
+            await AppleLanguageTools.requestLanguageData()
+            hasRequestedLanguageData = true
+        }
+        .task(id: LookupRequest(sources: sources.sources, hasRequestedLanguageData: hasRequestedLanguageData)) {
+            await cards.update(sources.sources)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshCount += 1 }
         }
