@@ -16,7 +16,7 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 4. Documents
 
-- [ ] 4.1 (agent) Update `README.md` (what it does, status) and `docs/data-model.md` (the `root` property); verify both describe the behavior in the specs
+- [x] 4.1 (agent) Update `README.md` (what it does, status) and `docs/data-model.md` (the `root` property); verify both describe the behavior in the specs
 
 ## 5. On the iPhone
 
