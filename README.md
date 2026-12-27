@@ -57,7 +57,7 @@ flowchart TD
 ```
 
 - **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools.
-- **Apple's tools** split the text into sentences. They are also asked how each word is used, but on the iPhone they currently give no answer for Italian, so the dictionary alone decides.
+- **Apple's tools** split the text into sentences and suggest how each word is used, such as noun or verb. The app asks Apple for the Italian language data this needs; nothing from the vault is sent. Without a suggestion, the dictionary alone decides.
 - **A highlight the dictionary does not have** still gets a card, which says so.
 
 ## Where it stands
@@ -71,7 +71,7 @@ Working today:
 
 Current limits:
 
-- The entry is chosen without regard to the sentence, so a word with two uses can get the wrong one.
+- The sentence helps to choose the entry, such as noun or verb, but Apple's tools can get it wrong.
 - The definition shown first is the dictionary's first, which is not always the meaning in the sentence.
 - Many Italian expressions are not in the dictionary.
 - Some words are in the dictionary without a definition.
