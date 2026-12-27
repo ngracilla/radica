@@ -15,8 +15,8 @@
 
 ## 4. iPhone checks
 
-- [ ] 4.1 (you) In Xcode, run the readings test on your iPhone and give the agent the printed lines; if the agent adds a request for the language data, run it again
-- [ ] 4.2 (agent) Record the result on Issue #101; if there were no readings, add the request for the Italian language data and verify the build and unit tests pass
+- [x] 4.1 (you) In Xcode, run the readings test on your iPhone and give the agent the printed lines; if the agent adds a request for the language data, run it again
+- [x] 4.2 (agent) Record the result on Issue #101; if there were no readings, add the request for the Italian language data and verify the build and unit tests pass
 - [ ] 4.3 (you) Run the app on your iPhone after the dictionary is rebuilt: the *diede* highlight shows the verb *dare*
 
 ## 5. Finish
