@@ -102,6 +102,18 @@ struct WordDeckTests {
         #expect(deck.toDecide.map(\.lemma) == ["nuovo", "vecchio"])
     }
 
+    @Test func dictionaryDefinitionsAreNumberedWithoutTheChosenOne() {
+        var word = Word(id: "noun:radice", lemma: "radice", partOfSpeech: .noun, definition: "Uno.", otherSenses: ["Due.", "Tre."])
+        func list() -> [String] { word.numberedDefinitions.map { "\($0.number.map(String.init) ?? "-") \($0.text)" } }
+        #expect(list() == ["1 Uno.", "2 Due.", "3 Tre."])
+        word.meanings = [WordMeaning(definition: "Due.", sentences: [])]
+        #expect(list() == ["1 Uno.", "2 Tre."])
+        word.meanings.append(WordMeaning(definition: "Uno.", sentences: []))
+        #expect(list() == ["- Tre."])
+        word.meanings.append(WordMeaning(definition: "Tre.", sentences: []))
+        #expect(list().isEmpty)
+    }
+
     @Test func aWordHighlightedTwiceInASentenceIsDecidedTwice() {
         let text = "Un ==gatto== e un ==gatto==."
         let one = WordFixture.highlight("gatto", text, block: "p1")

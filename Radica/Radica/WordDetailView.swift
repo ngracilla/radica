@@ -15,7 +15,7 @@ struct WordDetailView: View {
     @Environment(WordFilesModel.self) private var files: WordFilesModel?
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var selectedTab: WordDetailTab
-    @State private var showsOtherSenses = false
+    @State private var showsOtherSenses: Bool
     @State private var showsAllForms: Bool
     @State private var message = ""
     @State private var sentenceToDecide: WordExample?
@@ -24,9 +24,11 @@ struct WordDetailView: View {
         self.word = word
         _selectedTab = State(initialValue: Self.normalizedTab(initialTab, for: word))
         #if DEBUG
-        // `-allForms YES` on launch, for screenshots.
+        // `-allForms YES` and `-otherSenses YES` on launch, for screenshots.
         _showsAllForms = State(initialValue: UserDefaults.standard.bool(forKey: "allForms"))
+        _showsOtherSenses = State(initialValue: UserDefaults.standard.bool(forKey: "otherSenses"))
         #else
+        _showsOtherSenses = State(initialValue: false)
         _showsAllForms = State(initialValue: false)
         #endif
     }
@@ -200,15 +202,14 @@ struct WordDetailView: View {
 
     /// The dictionary's definitions that are not chosen: the first one open only while nothing is chosen.
     private var dictionaryDefinitions: some View {
-        let first = word.meanings.isEmpty ? word.unchosenDefinitions.first : nil
-        let folded = first == nil ? word.unchosenDefinitions : Array(word.unchosenDefinitions.dropFirst())
+        let definitions = word.numberedDefinitions
+        let first = word.meanings.isEmpty ? definitions.first : nil
+        let folded = first == nil ? definitions : Array(definitions.dropFirst())
         return VStack(alignment: .leading, spacing: 12) {
             Divider()
             if let first {
                 caption("Dal dizionario")
-                Text(first)
-                    .font(AppFont.serif(size: 27, relativeTo: .title))
-                    .fixedSize(horizontal: false, vertical: true)
+                definitionList([first], font: AppFont.serif(size: 27, relativeTo: .title))
             }
             if !folded.isEmpty {
                 Button {
@@ -228,14 +229,28 @@ struct WordDetailView: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(showsOtherSenses ? "Aperto" : "Chiuso")
                 if showsOtherSenses {
-                    ForEach(Array(folded.enumerated()), id: \.offset) { _, sense in
-                        Text(sense)
-                            .font(AppFont.serif(size: 21, relativeTo: .body))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    definitionList(folded, font: AppFont.serif(size: 21, relativeTo: .body))
                 }
             }
         }
+    }
+
+    /// Definitions with their numbers in a column, so that every line of a long one stays beside its number.
+    private func definitionList(_ definitions: [NumberedDefinition], font: Font) -> some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 12) {
+            ForEach(Array(definitions.enumerated()), id: \.offset) { _, definition in
+                GridRow {
+                    if let number = definition.number {
+                        Text("\(number).").foregroundStyle(Color.cardSecondaryText).fixedSize()
+                    }
+                    Text(definition.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(font)
     }
 
     private func caption(_ text: String) -> some View {
