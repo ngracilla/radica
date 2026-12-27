@@ -19,6 +19,29 @@ nonisolated protocol LanguageTools: Sendable {
 
 /// Apple's on-device language tools (`NLTagger`) for Italian.
 nonisolated struct AppleLanguageTools: LanguageTools {
+    /// Asks Apple for the Italian language data, which a device may not have until an app asks. Apple
+    /// downloads it; nothing from the vault is sent. Without it the tools give no readings.
+    /// Returns what happened for each scheme, such as "lemma: available".
+    @discardableResult
+    static func requestLanguageData() async -> [String] {
+        var outcomes: [String] = []
+        for (name, scheme) in [("lemma", NLTagScheme.lemma), ("part of speech", .lexicalClass)] {
+            do {
+                let result = try await NLTagger.requestAssets(for: .italian, tagScheme: scheme)
+                let outcome = switch result {
+                case .available: "available"
+                case .notAvailable: "not available"
+                case .error: "error"
+                @unknown default: "unknown"
+                }
+                outcomes.append("\(name): \(outcome)")
+            } catch {
+                outcomes.append("\(name): \(error.localizedDescription)")
+            }
+        }
+        return outcomes
+    }
+
     func readings(in sentence: String, range: Range<String.Index>) -> [WordReading] {
         let tagger = NLTagger(tagSchemes: [.lemma, .lexicalClass])
         tagger.string = sentence

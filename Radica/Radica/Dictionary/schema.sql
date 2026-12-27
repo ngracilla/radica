@@ -6,7 +6,8 @@ CREATE TABLE meta (
     value TEXT NOT NULL
 );
 
--- One row per dictionary entry that has a definition: a word or a phrase, in the order of the source.
+-- One row per dictionary entry: a word or a phrase, in the order of the source. Entries without a definition
+-- (nouns, verbs, adjectives and adverbs only) come after all the others.
 CREATE TABLE lemma (
     id INTEGER PRIMARY KEY,
     word TEXT NOT NULL,

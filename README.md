@@ -1,38 +1,91 @@
 # Radica
 
-Radica is an iPhone app for learning Italian words from what you actually read.
+Radica is an iPhone app for learning Italian words from real reading.
 
 <img src="docs/word-detail.png" alt="The word panel for the Italian noun radice, with its definition and an example sentence" width="280">
 
 ## The problem
 
-When you read in another language, you meet words you don't know. You look one up, carry on, and a week later it is gone. Ready-made vocabulary lists don't help much: the words are someone else's, without the sentence that made you care about them.
+A new word met while reading in another language is easy to look up and just as easy to forget. Ready-made vocabulary lists do not help much: their words come without the sentence that made them worth learning.
 
 ## What Radica does
 
-You read pages you have saved to [Obsidian](https://obsidian.md), a note-taking app, and highlight the words you want to learn. Radica finds those highlights and makes a card for each word, which you swipe through. Tap a card to see:
+Radica reads pages saved to [Obsidian](https://obsidian.md), a note-taking app, finds the words highlighted in them, and makes a card for each one. The cards are swiped through, and tapping one opens a panel with:
 
-- the dictionary form, so *ho mangiato* leads you to *mangiare*
-- the definition, in Italian
-- the grammar you need, such as a noun's gender or a verb's auxiliary
-- the forms of the word and where it comes from, when the dictionary has them
-- your own sentence, with a way back to the page it came from
+- the dictionary form, such as *mangiare* for *ho mangiato*
+- the definition, in Italian, when the dictionary has one
+- grammar, such as a noun's gender or a verb's auxiliary
+- the word's forms and origin, when the dictionary has them
+- the sentence the word was highlighted in, with a way back to its page
 
-Lookups work offline. Your reading and highlights stay in your own notes, as plain text files.
+Lookups work offline. Pages and highlights stay in the Obsidian vault, as plain text files.
+
+## From a highlight to a card
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 360}}}%%
+flowchart TD
+    note["<b>Obsidian vault</b><br>a saved page in the sources folder,<br>with a ==highlighted== word"]
+
+    subgraph app["Radica, on the iPhone"]
+        find["<b>1.</b> Find the highlight and its sentence"]
+        read["<b>2.</b> Ask for its part of speech and dictionary form"]
+        look["<b>3.</b> Choose the dictionary entry"]
+        gather["<b>4.</b> Gather definition, grammar, forms, origin"]
+        card["<b>5.</b> Word card and panel, with the sentence"]
+        find --> read --> look --> gather --> card
+    end
+
+    note <-- "reads highlights,<br>adds ids" --> find
+
+    apple(["Apple's Natural Language framework"])
+    apple -.-> find
+    apple -.-> read
+
+    subgraph build["Made beforehand, on a Mac"]
+        wiktionary[("Italian Wiktionary")]
+        morphit[("Morph-it!")]
+        script["build-dictionary.py"]
+        dictionary[("dictionary.sqlite,<br>shipped inside the app")]
+        wiktionary -- "words, definitions,<br>forms, origin" --> script
+        morphit -- "more written<br>forms" --> script
+        script --> dictionary
+    end
+
+    dictionary -.-> look
+    dictionary -.-> gather
+```
+
+- **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools.
+- **Apple's tools** split the text into sentences and suggest how each word is used, such as noun or verb. The app asks Apple for the Italian language data this needs; nothing from the vault is sent. Without a suggestion, the dictionary alone decides.
+- **A highlight the dictionary does not have** still gets a card, which says so.
 
 ## Where it stands
 
-Radica is early and still being built. Today your highlighted words appear as cards, with a panel for each word. The definition shown first is the dictionary's first, which is not always the meaning in your sentence.
+Radica is at an early stage.
 
-Next:
+Working today:
 
-- a note for each word, saved in your vault
-- choosing the meaning that fits your sentence
-- review over time, so that words stay with you
+- finding highlights in the saved pages
+- a card and a panel for each highlighted word
+
+Current limits:
+
+- The sentence helps to choose the entry, such as noun or verb, but Apple's tools can get it wrong.
+- The definition shown first is the dictionary's first, which is not always the meaning in the sentence.
+- Many Italian expressions are not in the dictionary.
+- Some words are in the dictionary without a definition.
+
+Planned:
+
+- a note for each word, saved in the vault
+- choosing the meaning that fits the sentence
+- more expressions
+- review over time, so that words are remembered
 
 ## Trying it
 
-Radica is not in the App Store. To run it you build it yourself with Xcode: see [Setup and development](docs/setup.md).
+Radica is not in the App Store. Running it means building it with Xcode: see [Setup and development](docs/setup.md).
 
 ## Credits
 

@@ -36,6 +36,8 @@ POS = {
     "intj": "other", "num": "other",
 }
 MORPHIT_POS = {"VER": "verb", "NOUN": "noun", "ADJ": "adjective", "ADV": "adverb"}
+# Entries of these kinds are kept even without a definition: they are still words to find.
+KEPT_UNDEFINED = {"noun", "verb", "adjective", "adverb"}
 PERSON = {"first-person": "1", "second-person": "2", "third-person": "3"}
 
 
@@ -94,7 +96,7 @@ def gender_of(tags):
 def read_wiktionary(path):
     """Returns the lemma rows and the form-of links read from the Wiktionary extract."""
     lemmas = []
-    links = []  # (surface form, lemma word)
+    links = []  # (surface form, lemma word, part of speech)
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as stream:
         for line in stream:
@@ -106,15 +108,18 @@ def read_wiktionary(path):
             if kind is None:
                 continue
             senses, form_of = [], []
+            is_form_of = False
             for sense in entry.get("senses", []):
                 glosses = [g for g in sense.get("glosses", []) if not g.startswith("definizione mancante")]
                 if sense.get("form_of") or "form-of" in (sense.get("tags") or []):
+                    is_form_of = True
                     form_of += [item["word"] for item in sense.get("form_of", [])]
                 elif glosses:
                     senses.append(glosses[0][:400])
             if not senses:
-                links += [(word, target) for target in form_of]
-                continue
+                links += [(word, target, kind) for target in form_of]
+                if is_form_of or kind not in KEPT_UNDEFINED:
+                    continue
             forms = entry.get("forms") or []
             kept = []
             for form in forms:
@@ -132,7 +137,20 @@ def read_wiktionary(path):
                 "etymology": etymology[:1000] if etymology else None,
                 "senses": senses[:10], "forms": kept,
             })
-    return lemmas, links
+    return defined_first(lemmas), links
+
+
+def defined_first(lemmas):
+    """Puts the entries without a definition after all the others, so that they rank last. An undefined
+    entry is left out when another of the same spelling and part of speech is already there."""
+    defined = [lemma for lemma in lemmas if lemma["senses"]]
+    seen = {(lemma["key"], lemma["pos"]) for lemma in defined}
+    undefined = []
+    for lemma in lemmas:
+        if not lemma["senses"] and (lemma["key"], lemma["pos"]) not in seen:
+            seen.add((lemma["key"], lemma["pos"]))
+            undefined.append(lemma)
+    return defined + undefined
 
 
 def read_morphit(path):
@@ -179,17 +197,19 @@ def build(wiktionary, morphit, out):
 
     # Entries that only say "form of X" lead to X.
     form_of = 0
-    for form, target in links:
+    for form, target, kind in links:
         for lemma in by_key.get(normalize(target), []):
+            if lemma["pos"] != kind:
+                continue
             db.execute("INSERT OR IGNORE INTO form_index VALUES (?,?,?)", (normalize(form), lemma["id"], "wiktionary"))
             form_of += 1
 
     # Morph-it! gives more forms, only for lemmas that have an entry here.
     added = 0
     for form, lemma_key, pos in morph:
-        candidates = by_key.get(lemma_key, [])
-        matching = [c for c in candidates if c["pos"] == pos] or candidates
-        for lemma in matching:
+        for lemma in by_key.get(lemma_key, []):
+            if lemma["pos"] != pos:
+                continue
             db.execute("INSERT OR IGNORE INTO form_index VALUES (?,?,?)", (form, lemma["id"], "morphit"))
             added += 1
 

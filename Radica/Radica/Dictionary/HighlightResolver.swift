@@ -150,12 +150,23 @@ nonisolated enum HighlightResolver {
 
     private static func result(for resolution: LemmaResolution, formSeen: String, reflexive: Bool,
                                in dictionary: WordDictionary) -> ResolvedHighlight {
+        // A reflexive entry without a definition, chosen by the form or the tools, gives way to the plain verb's.
+        let word = resolution.entry.word
+        if resolution.entry.kind == .verb, word.hasSuffix("rsi"), dictionary.senses(of: resolution.entry).isEmpty,
+           let plain = attachedReflexive(word, in: dictionary)?.entry, !dictionary.senses(of: plain).isEmpty {
+            let candidates = ([resolution.entry] + resolution.candidates).filter { $0 != plain }
+            return ResolvedHighlight(headword: word,
+                                     resolution: LemmaResolution(entry: plain, candidates: candidates, sources: resolution.sources),
+                                     formSeen: formSeen, isReflexive: true)
+        }
         guard reflexive else {
             return ResolvedHighlight(headword: resolution.entry.word, resolution: resolution, formSeen: formSeen, isReflexive: false)
         }
         let headword = reflexiveInfinitive(of: resolution.entry.word)
-        // When the dictionary has the reflexive verb as an entry of its own, that entry is the better source.
-        if let own = dictionary.entries(word: headword).first(where: { $0.kind == .verb }) {
+        // When the dictionary has the reflexive verb as an entry of its own, that entry is the better source,
+        // unless it has no definition and the plain verb has one.
+        if let own = dictionary.entries(word: headword).first(where: { $0.kind == .verb }),
+           !dictionary.senses(of: own).isEmpty || dictionary.senses(of: resolution.entry).isEmpty {
             let candidates = ([resolution.entry] + resolution.candidates).filter { $0 != own }
             return ResolvedHighlight(headword: headword,
                                      resolution: LemmaResolution(entry: own, candidates: candidates, sources: [.wiktionary]),
