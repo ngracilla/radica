@@ -14,4 +14,4 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 ## 3. Finish
 
 - [x] 3.1 (agent) Check whether `README.md` describes the forms in a way that has changed, and update it if so; verify the pull request body says what changed or that nothing did
-- [ ] 3.2 (agent) Archive the change with `openspec archive` after QA passes and before merging; verify `openspec validate --all` passes
+- [x] 3.2 (agent) Archive the change with `openspec archive` after QA passes and before merging; verify `openspec validate --all` passes
