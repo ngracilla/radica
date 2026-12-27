@@ -12,6 +12,11 @@ Unit tests:
 
     xcodebuild test -project Radica/Radica.xcodeproj -scheme Radica -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RadicaTests
 
+Dictionary script tests, and the check of a built dictionary:
+
+    python3 -m unittest discover -s scripts
+    python3 scripts/check-dictionary.py
+
 Running on the iPhone is done from Xcode.
 
 ## Layout
