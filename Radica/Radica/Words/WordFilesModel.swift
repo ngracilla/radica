@@ -64,8 +64,18 @@ final class WordFilesModel {
         wordToShow = nil
     }
 
-    /// Why a meaning cannot be chosen now; nil when it can.
-    var reasonNotReady: String? {
+    /// Why a meaning cannot be chosen now; nil when it can. Files that were missing are looked for again.
+    func checkReady() async -> String? {
+        guard let vault else { return "Nessun vault aperto." }
+        // A file that has not arrived could be this word's, and a second one would be made.
+        if state != .ready || WordFileStore.notes(in: vault).contains(where: { !icloud.isDownloaded($0.url) }) {
+            latestScan += 1
+            await read(vault, number: latestScan)
+        }
+        return reasonNotReady
+    }
+
+    private var reasonNotReady: String? {
         switch state {
         case .ready: nil
         case .loading: "Sto ancora leggendo i file delle parole."
@@ -94,10 +104,8 @@ final class WordFilesModel {
 
     /// Saves `definition` as the meaning of one of `word`'s sentences, under the word `name`.
     func choose(_ definition: String, for example: WordExample, of word: Word, as name: WordName) async -> Outcome {
+        if let reason = await checkReady() { return .failed(reason) }
         guard let vault else { return .failed("Nessun vault aperto.") }
-        // A file that has not arrived could be this word's, and a second one would be made.
-        if WordFileStore.notes(in: vault).contains(where: { !icloud.isDownloaded($0.url) }) { state = .downloading }
-        if let reasonNotReady { return .failed(reasonNotReady) }
         guard !MarkdownText.oneLine(definition).isEmpty else { return .failed("Scrivi un significato.") }
         guard let sentence = example.saved ?? SavedSentence(example) else {
             return .failed("Non salvato: il nome della fonte contiene caratteri che un link non può avere.")

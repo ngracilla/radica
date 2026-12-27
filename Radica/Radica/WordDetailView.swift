@@ -177,8 +177,10 @@ struct WordDetailView: View {
     }
 
     private func choose(_ example: WordExample) {
-        message = files?.reasonNotReady ?? ""
-        if message.isEmpty { sentenceToDecide = example }
+        Task {
+            message = await files?.checkReady() ?? ""
+            if message.isEmpty { sentenceToDecide = example }
+        }
     }
 
     /// The dictionary's definitions that are not chosen: the first one open only while nothing is chosen.

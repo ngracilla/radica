@@ -112,8 +112,9 @@ struct WordDeckTests {
     }
 }
 
-private struct FakeICloud: ICloudFiles {
-    var notDownloaded: Set<String> = []
+private final class FakeICloud: ICloudFiles {
+    var notDownloaded: Set<String>
+    init(notDownloaded: Set<String> = []) { self.notDownloaded = notDownloaded }
     func isDownloaded(_ url: URL) -> Bool { !notDownloaded.contains(url.lastPathComponent) }
     func requestDownload(of url: URL) throws {}
     func conflictVersions(of url: URL) -> [ConflictVersion] { [] }
@@ -224,13 +225,18 @@ struct WordFilesModelTests {
     @Test func nothingIsSavedWhileAWordFileIsDownloading() async throws {
         let vault = try vault()
         try WordFileStore.save(WordChoice(sentence: WordFixture.sentence("Altro gatto.", "gatto"), definition: "Felino.", name: noun), in: vault)
-        let app = await launch(vault, dictionary: try dictionary(), icloud: FakeICloud(notDownloaded: ["gatto.md"]))
+        let icloud = FakeICloud(notDownloaded: ["gatto.md"])
+        let app = await launch(vault, dictionary: try dictionary(), icloud: icloud)
         #expect(app.files.state == .downloading)
         let word = try #require(app.cards.words.first)
         #expect(!word.needsDecision)
         let outcome = await app.files.choose("Felino.", for: word.examples[0], of: word, as: noun)
         #expect(outcome == .failed("I file delle parole si stanno ancora scaricando da iCloud."))
         #expect(WordFileStore.notes(in: vault).count == 1)
+        // Once the file has arrived, the next try works and uses it.
+        icloud.notDownloaded = []
+        #expect(await app.files.choose("Felino.", for: word.examples[0], of: word, as: noun) == .saved)
+        #expect(app.files.files.map { $0.meanings.flatMap(\.sentences).count } == [2])
     }
 
     @Test func aFailedSaveSaysSoAndLeavesTheSentenceUndecided() async throws {

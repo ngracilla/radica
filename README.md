@@ -18,7 +18,9 @@ Radica reads pages saved to [Obsidian](https://obsidian.md), a note-taking app, 
 - the word's forms and origin, when the dictionary has them
 - the sentence the word was highlighted in, with a way back to its page
 
-Lookups work offline. Pages and highlights stay in the Obsidian vault, as plain text files.
+For each sentence, the reader taps the definition that fits, or writes a new one. Radica saves the choice in the vault, in one file for each word. A word that was looked up wrongly can be corrected at the same time.
+
+Lookups work offline. Pages, highlights and word files stay in the Obsidian vault, as plain text files.
 
 ## From a highlight to a card
 
@@ -33,8 +35,13 @@ flowchart TD
         look["<b>3.</b> Choose the dictionary entry"]
         gather["<b>4.</b> Gather definition, grammar, forms, origin"]
         card["<b>5.</b> Word card and panel, with the sentence"]
-        find --> read --> look --> gather --> card
+        choose["<b>6.</b> The reader chooses the meaning"]
+        find --> read --> look --> gather --> card --> choose
     end
+
+    words["<b>Obsidian vault</b><br>one file for each word<br>in the words folder"]
+    choose -- "saves the meaning,<br>sentence and link" --> words
+    words -- "read back<br>on each scan" --> card
 
     note <-- "reads highlights,<br>adds ids" --> find
 
@@ -58,7 +65,8 @@ flowchart TD
 
 - **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools.
 - **Apple's tools** split the text into sentences and suggest how each word is used, such as noun or verb. The app asks Apple for the Italian language data this needs; nothing from the vault is sent. Without a suggestion, the dictionary alone decides.
-- **A highlight the dictionary does not have** still gets a card, which says so.
+- **A highlight the dictionary does not have** still gets a card, which says so. The reader can write its meaning.
+- **The word files are the only record of the choices.** Edits made to them in Obsidian show in the app, and a saved word keeps its card when its page is deleted. Deleting a word's file removes the saved word.
 
 ## Where it stands
 
@@ -68,18 +76,21 @@ Working today:
 
 - finding highlights in the saved pages
 - a card and a panel for each highlighted word
+- choosing or writing the meaning that fits each sentence, and correcting the word
+- a file for each word with a chosen meaning, saved in the vault
 
 Current limits:
 
 - The sentence helps to choose the entry, such as noun or verb, but Apple's tools can get it wrong.
-- The definition shown first is the dictionary's first, which is not always the meaning in the sentence.
+- Radica does not suggest which definition fits a sentence. Until one is chosen, the card is marked "Da decidere" and the dictionary's first definition is shown.
+- A saved word can be removed only by deleting its file in Obsidian.
 - Many Italian expressions are not in the dictionary.
 - Some words are in the dictionary without a definition.
 
 Planned:
 
-- a note for each word, saved in the vault
-- choosing the meaning that fits the sentence
+- fuller word files, with forms and origin
+- suggesting the meaning that fits the sentence
 - more expressions
 - review over time, so that words are remembered
 

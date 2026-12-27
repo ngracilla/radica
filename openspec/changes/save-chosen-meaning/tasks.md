@@ -17,7 +17,7 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 - [x] 3.1 (agent) Show chosen meanings, sentences to decide and the dictionary's definitions in "Significati", with "Apri la fonte" only when the source exists; verify a unit test covers a deleted source, and check Simulator screenshots of a word with nothing chosen, one with a choice and one the dictionary does not have, including at the largest text size
 - [x] 3.2 (agent) Add the screen for choosing, with other entries, a typed dictionary form and an own definition, and the messages for a failed save and files still downloading; verify unit tests cover which definitions are offered, and check Simulator screenshots
 - [x] 3.3 (agent) Use the same words and choices on the source screen; verify a unit test covers a highlight with a chosen meaning, and the build and unit tests pass
-- [ ] 3.4 (agent) Update `README.md` (status, what it does, use) and check `docs/data-model.md` against what was built; verify neither says that nothing is saved
+- [x] 3.4 (agent) Update `README.md` (status, what it does, use) and check `docs/data-model.md` against what was built; verify neither says that nothing is saved
 
 ## 4. On the iPhone
 
