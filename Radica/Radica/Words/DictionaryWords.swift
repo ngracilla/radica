@@ -39,6 +39,11 @@ nonisolated enum DictionaryWords {
                  auxiliary: entry.kind == .verb && entry.word.hasSuffix("rsi") ? "essere" : entry.auxiliary)
     }
 
+    static func uniqueNames(_ names: [WordName]) -> [WordName] {
+        var seen: Set<String> = []
+        return names.filter { seen.insert($0.key).inserted }
+    }
+
     static func unique(_ texts: [String]) -> [String] {
         var seen: Set<String> = []
         return texts.map(MarkdownText.oneLine).filter { !$0.isEmpty && seen.insert($0).inserted }

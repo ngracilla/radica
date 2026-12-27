@@ -74,6 +74,24 @@ final class WordFilesModel {
         }
     }
 
+    /// The meanings to offer for a sentence of the word `name`.
+    func options(for example: WordExample, of name: WordName) async -> MeaningOptions {
+        let (chosen, dictionary) = (chosenDefinitions, dictionary)
+        return await Task.detached {
+            MeaningOptions.make(for: example, of: name, chosen: chosen, tools: AppleLanguageTools(), in: dictionary)
+        }.value
+    }
+
+    /// The words, with their meanings, for a dictionary form the user typed.
+    func options(typed text: String) async -> [MeaningOptions.Group] {
+        let (chosen, dictionary) = (chosenDefinitions, dictionary)
+        return await Task.detached { MeaningOptions.typed(text, chosen: chosen, in: dictionary) }.value
+    }
+
+    private var chosenDefinitions: [String: [String]] {
+        Dictionary(files.map { ($0.name.key, $0.meanings.map(\.definition)) }, uniquingKeysWith: +)
+    }
+
     /// Saves `definition` as the meaning of one of `word`'s sentences, under the word `name`.
     func choose(_ definition: String, for example: WordExample, of word: Word, as name: WordName) async -> Outcome {
         guard let vault else { return .failed("Nessun vault aperto.") }

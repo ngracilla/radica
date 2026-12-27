@@ -61,6 +61,7 @@ nonisolated enum WordCards {
                 // Only a sentence from the same note and block is a repeat, so every source stays reachable.
                 if examples[id]?.contains(where: {
                     $0.sentence == example.sentence && $0.emphasizedText == example.emphasizedText
+                        && $0.emphasizedOffset == example.emphasizedOffset
                         && $0.notePath == example.notePath && $0.blockID == example.blockID
                 }) != true { examples[id, default: []].append(example) }
             }
@@ -74,6 +75,7 @@ nonisolated enum WordCards {
             var word: Word
             if let files = filesByKey[id], let name = files.first?.name {
                 word = Self.word(id: id, name: name, enrichment: data[id], dictionary: dictionary[id])
+                word.name = name
                 word.meanings = meanings(of: files, sources: sources, blocks: blocks)
                 word.examples = examples[id] ?? []
             } else if let enrichment = data[id] {

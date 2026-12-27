@@ -36,6 +36,16 @@ struct WordDeckTests {
         #expect(all.map(\.id) == deck([highlight], []).words.map(\.id))
     }
 
+    @Test func aWordHighlightedTwiceInASentenceIsDecidedTwice() {
+        let text = "Un ==gatto== e un ==gatto==."
+        let one = WordFixture.highlight("gatto", text, block: "p1")
+        var two = one
+        two.occurrenceInSentence = 2
+        #expect(deck([one, two], []).words.first?.examples.count == 2)
+        let file = WordFixture.file(cat, [("Uno.", [WordFixture.sentence("Un gatto e un gatto.", "gatto", block: "p1")])])
+        #expect(deck([one, two], [file]).words.first?.examples.map(\.emphasizedOffset) == [14])
+    }
+
     @Test func nothingIsMarkedUntilTheFilesAreRead() {
         #expect(deck([highlight], [], marksUndecided: false).words.map(\.needsDecision) == [false])
     }
@@ -239,5 +249,65 @@ struct WordFilesModelTests {
         let word = try #require(app.cards.words.first)
         #expect(await app.files.choose("  \n", for: word.examples[0], of: word, as: noun) == .failed("Scrivi un significato."))
         #expect(WordFileStore.notes(in: vault).isEmpty)
+    }
+}
+
+private struct FakeTools: LanguageTools {
+    func readings(in sentence: String, range: Range<String.Index>) -> [WordReading] {
+        sentence[range].split(separator: " ").map { WordReading(surface: String($0), lemma: nil, kind: nil) }
+    }
+}
+
+struct MeaningOptionsTests {
+    private func dictionary() throws -> WordDictionary {
+        try FixtureDictionary.make([
+            .init(word: "dare", kind: "noun", gender: "masculine", senses: ["Ciò che si deve."], seenAs: [("diede", "wiktionary")]),
+            .init(word: "dare", kind: "verb", auxiliary: "avere", senses: ["Consegnare.", "Produrre."], seenAs: [("diede", "morphit")]),
+            .init(word: "dare", kind: "verb", auxiliary: "avere", senses: ["Colpire.", "Consegnare."], seenAs: [("diede", "morphit")]),
+            .init(word: "vuoto", kind: "verb", senses: [], seenAs: [("diede", "morphit")]),
+            .init(word: "lavare", kind: "verb", senses: ["Pulire."]),
+        ])
+    }
+    private let example = WordExample(sentence: "Mi diede ragione.", emphasizedText: "diede")
+    private let noun = WordName(lemma: "dare", kind: .noun)
+    private let verb = WordName(lemma: "dare", kind: .verb)
+
+    @Test func theWordsOwnMeaningsComeFirstThenOtherWords() throws {
+        let options = MeaningOptions.make(for: example, of: noun, chosen: [noun.key: ["La mia."], verb.key: ["Un mio verbo."]],
+                                          tools: FakeTools(), in: try dictionary())
+        #expect(options.current.definitions == ["La mia.", "Ciò che si deve."])
+        #expect(options.others.map(\.name.key) == [verb.key])
+        #expect(options.others.first?.name.auxiliary == "avere")
+        #expect(options.others.first?.definitions == ["Un mio verbo.", "Consegnare.", "Produrre.", "Colpire."])
+    }
+
+    @Test func aWordTheDictionaryDoesNotHaveOffersNoDefinition() throws {
+        let unknown = WordExample(sentence: "Ecco xyzzy.", emphasizedText: "xyzzy")
+        let options = MeaningOptions.make(for: unknown, of: WordName(lemma: "xyzzy", kind: nil), chosen: [:], tools: FakeTools(), in: try dictionary())
+        #expect(options.current.definitions.isEmpty)
+        #expect(options.others.isEmpty)
+    }
+
+    @Test func aSentenceOnACorrectedCardStillOffersTheLookedUpWord() throws {
+        let options = MeaningOptions.make(for: example, of: WordName(lemma: "altro", kind: .noun), chosen: [:], tools: FakeTools(), in: try dictionary())
+        #expect(Set(options.others.map(\.name.key)) == [noun.key, verb.key])
+    }
+
+    @Test func aTypedFormOffersEveryWordWithThatSpelling() throws {
+        let groups = MeaningOptions.typed(" Dare ", chosen: [:], in: try dictionary())
+        #expect(groups.map(\.name.key) == [noun.key, verb.key])
+        #expect(groups.map(\.definitions) == [["Ciò che si deve."], ["Consegnare.", "Produrre.", "Colpire."]])
+    }
+
+    @Test func aTypedReflexiveVerbUsesThePlainVerb() throws {
+        let groups = MeaningOptions.typed("lavarsi", chosen: [:], in: try dictionary())
+        #expect(groups.map(\.name) == [WordName(lemma: "lavarsi", kind: .verb, auxiliary: "essere")])
+        #expect(groups.first?.definitions == ["Pulire."])
+    }
+
+    @Test func aTypedFormTheDictionaryDoesNotHaveCanBeWrittenFor() throws {
+        #expect(MeaningOptions.typed("boh", chosen: [:], in: try dictionary()) == [.init(name: WordName(lemma: "boh", kind: nil), definitions: [])])
+        #expect(MeaningOptions.typed("dare la colpa", chosen: [:], in: nil).map(\.name.kind) == [.phrase])
+        #expect(MeaningOptions.typed("  ", chosen: [:], in: try dictionary()).isEmpty)
     }
 }

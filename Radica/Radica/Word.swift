@@ -15,6 +15,8 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     let definition: String?
     /// The senses after the first, in the dictionary's order.
     let otherSenses: [String]
+    /// The word as its file names it, or would; nil for a sample.
+    var name: WordName? = nil
     /// The meanings the user chose, from the word's file.
     var meanings: [WordMeaning] = []
     /// The user's sentences without a chosen meaning.

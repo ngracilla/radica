@@ -130,13 +130,17 @@ nonisolated enum ItalianFormLabels {
 }
 
 nonisolated extension Enrichment {
+    var name: WordName { WordName(lemma: lemma, kind: kind, gender: gender, auxiliary: auxiliary) }
+
     /// The word as the card and panel show it, with its own sentence.
     var word: Word {
         word(id: WordDictionary.normalized(lemma), examples: [example])
     }
 
     func word(id: String, examples: [WordExample]) -> Word {
-        return Word(id: id, status: status, lemma: lemma, partOfSpeech: PartOfSpeech(kind), gender: Gender(gender), auxiliary: auxiliary,
+        var word = Word(id: id, status: status, lemma: lemma, partOfSpeech: PartOfSpeech(kind), gender: Gender(gender), auxiliary: auxiliary,
                     definition: definition, otherSenses: otherSenses, examples: examples, forms: forms, origin: origin)
+        word.name = name
+        return word
     }
 }
