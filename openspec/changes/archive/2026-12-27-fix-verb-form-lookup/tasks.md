@@ -22,4 +22,4 @@
 ## 5. Finish
 
 - [x] 5.1 (agent) Update `README.md`, `docs/setup.md` (the check and its test data) and `AGENTS.md` (the script test command). In `README.md`, add a clear Mermaid diagram of the resources used and the path from a highlighted word in the vault to its word card. Verify the commands as written run, each step of the diagram matches the code, and the diagram renders on GitHub
-- [ ] 5.2 (agent) Archive the change with `openspec archive` and verify `openspec validate --all` passes
+- [x] 5.2 (agent) Archive the change with `openspec archive` and verify `openspec validate --all` passes
