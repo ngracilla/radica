@@ -9,12 +9,6 @@ nonisolated struct VaultNote: Identifiable, Hashable, Sendable {
     var id: URL { url }
 }
 
-nonisolated enum VaultSaveResult: Equatable, Sendable {
-    case saved
-    /// The note had changed since it was loaded, so the app's text went to this new note beside it.
-    case keptBoth(copy: URL)
-}
-
 /// Reads and writes notes with file coordination, so the app cooperates with iCloud and Obsidian.
 nonisolated enum VaultFiles {
     /// Every `.md` file in the vault, including subfolders, without hidden files and folders.
@@ -65,29 +59,8 @@ nonisolated enum VaultFiles {
         try result.get()
     }
 
-    /// Saves `text` only if the note still holds `loaded`, read again at the moment of saving.
-    /// Otherwise the note stays as it is and `text` is saved as a new note beside it.
-    static func save(_ text: String, to url: URL, loaded: String) throws -> VaultSaveResult {
-        var coordinationError: NSError?
-        var result: Result<VaultSaveResult, Error>?
-        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
-            result = Result {
-                if try String(contentsOf: url, encoding: .utf8) == loaded {
-                    try text.write(to: url, atomically: true, encoding: .utf8)
-                    return .saved
-                }
-                let copy = copyURL(beside: url, label: "Radica copy")
-                try Data(text.utf8).write(to: copy, options: .withoutOverwriting)
-                return .keptBoth(copy: copy)
-            }
-        }
-        if let coordinationError { throw coordinationError }
-        guard let result else { throw CocoaError(.fileWriteUnknown) }
-        return try result.get()
-    }
-
     /// Replaces the note's text only if it still holds `loaded`, read again at the moment of saving.
-    /// Unlike `save`, it never makes a copy: when the note has changed it returns false and writes nothing.
+    /// When the note has changed it returns false and writes nothing.
     static func replace(_ text: String, at url: URL, ifStill loaded: String) throws -> Bool {
         var coordinationError: NSError?
         var result: Result<Bool, Error>?
@@ -101,14 +74,6 @@ nonisolated enum VaultFiles {
         if let coordinationError { throw coordinationError }
         guard let result else { throw CocoaError(.fileWriteUnknown) }
         return try result.get()
-    }
-
-    /// A name for a new note beside `url`, such as `Note (Radica copy 20261220-120000-123).md`.
-    static func copyURL(beside url: URL, label: String) -> URL {
-        let name = url.deletingPathExtension().lastPathComponent
-        // The random part keeps names apart when several copies are made in the same millisecond.
-        let unique = UUID().uuidString.prefix(4).lowercased()
-        return url.deletingLastPathComponent().appending(path: "\(name) (\(label) \(stamp())-\(unique)).md")
     }
 
     /// Sets one frontmatter property and leaves the rest alone. A note without frontmatter gains a block.
@@ -131,12 +96,5 @@ nonisolated enum VaultFiles {
             lines.insert(line, at: end)
         }
         return lines.joined(separator: "\n")
-    }
-
-    static func stamp() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
-        return formatter.string(from: Date())
     }
 }

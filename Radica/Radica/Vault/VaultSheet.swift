@@ -1,22 +1,24 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Choose or forget the vault, and see its notes.
+/// Choose or forget the vault, and see its words and sources.
 struct VaultSheet: View {
     let model: VaultModel
     let sources: SourcesModel
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(CardsModel.self) private var cards
     @State private var isPicking = false
+    @State private var shownWord: ShownWord?
 
     var body: some View {
         NavigationStack {
             List {
                 statusSection
                 if case .open(let url) = model.state {
+                    WordsToDecideSection { shownWord = ShownWord(id: $0) }
                     SourcesSection(model: sources, vaultName: url.lastPathComponent)
-                    notesSection
+                    DecidedWordsSection { shownWord = ShownWord(id: $0) }
                 }
             }
             .navigationTitle("Vault")
@@ -24,19 +26,12 @@ struct VaultSheet: View {
             .toolbar {
                 Button("Done") { dismiss() }
             }
+            .wordPanel($shownWord, in: cards)
         }
         .fileImporter(isPresented: $isPicking, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result {
                 model.choose(url)
-                Task { await model.refresh() }
             }
-        }
-        .task(id: model.vaultURL) {
-            await model.refresh()
-        }
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            Task { await model.refresh() }
         }
     }
 
@@ -56,15 +51,6 @@ struct VaultSheet: View {
             }
             if !model.message.isEmpty {
                 Text(model.message).font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var notesSection: some View {
-        Section("Notes (\(model.notes.count))") {
-            Button("New note") { Task { await model.createNote() } }
-            ForEach(model.notes) { note in
-                NavigationLink(note.path) { VaultNoteView(url: note.url) }
             }
         }
     }

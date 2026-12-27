@@ -63,13 +63,14 @@ struct ContentView: View {
         words.first { $0.id == requested || $0.lemma == requested }?.id ?? words.first?.id
     }
 
-    private var words: [Word] { showsSamples ? Word.samples : cards.words }
+    private var words: [Word] { showsSamples ? Word.samples : cards.deck.decided }
 
     private var state: CardsState {
         if showsSamples { return .cards }
         guard hasOpenedVault else { return .lookingUp }
         return CardsState.of(vault: vault.state, sourcesState: sources.state, sources: sources.sources,
-                             wordFiles: wordFiles.state, hasWords: !cards.words.isEmpty, dictionaryMissing: cards.dictionaryMissing)
+                             wordFiles: wordFiles.state, hasCards: !cards.deck.decided.isEmpty,
+                             toDecide: cards.deck.toDecide.count, dictionaryMissing: cards.dictionaryMissing)
     }
 
     private struct ScanRequest: Equatable {
@@ -116,7 +117,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshCount += 1 }
         }
-        // A note edited from the vault sheet is picked up when the sheet closes.
+        // Changes made in the vault since the last scan are picked up when the vault screen opens and closes.
         .onChange(of: showsVault) { refreshCount += 1 }
         .preferredColorScheme(.dark)
     }
@@ -139,6 +140,7 @@ struct ContentView: View {
         .scrollPosition($position)
         // An initial position is ignored before the cards have a size.
         .task {
+            if showChosenWord() { return }
             if let id = Self.startID(requested: requestedID, in: words) { position.scrollTo(id: id) }
         }
         // Keep the card in view when others are added or removed around it.
@@ -172,6 +174,9 @@ struct ContentView: View {
                 case .noVault, .vaultUnavailable:
                     Button("Choose vault folder") { showsVault = true }
                         .buttonStyle(.bordered)
+                case .wordsToDecide:
+                    Button("Show the words") { showsVault = true }
+                        .buttonStyle(.bordered)
                 default:
                     EmptyView()
                 }
@@ -193,7 +198,9 @@ struct ContentView: View {
         case .downloading: "Your notes are still downloading from iCloud."
         case .unreadable(let name): "Could not read the note \(name)."
         case .noDictionary: "The dictionary is not installed, so there are no words to show."
-        case .noHighlights: "No words yet. Highlight a word in a page saved to sources, and it will appear here."
+        case .noHighlights: "No words yet. Highlight a word in a page saved to sources, and you can choose its meaning."
+        case .wordsToDecide(let count):
+            "\(count == 1 ? "1 word needs" : "\(count) words need") a meaning. A word has a card here once you have chosen its meaning."
         }
     }
 

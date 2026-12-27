@@ -151,7 +151,7 @@ The MVP has a smaller word file (Issue #105 Spec: choose a word's meaning and sa
 - `radica_schema` is the plain text `word-schema-1`, because there is no schema file yet. The full version adds to these files.
 - Links give the source's path from the top of the vault, such as `[[sources/Esempi di prova#^e2bbbb|Esempi di prova]]`.
 - There is no queue and nothing is proposed: you choose each meaning.
-- Every word file with a meaning has a card, even when its source is gone. Highlights without a chosen meaning have cards too.
+- Every word file with a meaning has a card, even when its source is gone. A word without a chosen meaning has no card: it waits in the list "Needs a meaning" on the vault screen.
 
 ```markdown
 ---

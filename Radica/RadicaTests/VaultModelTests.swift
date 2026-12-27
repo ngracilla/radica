@@ -17,14 +17,11 @@ struct VaultModelTests {
         #expect(model.state == .none)
     }
 
-    @Test func choosingAVaultOpensItAndListsItsNotes() async throws {
+    @Test func choosingAVaultOpensIt() throws {
         let vault = try makeTempVault()
-        try VaultFiles.create("x", at: vault.appending(path: "a.md"))
         let model = VaultModel(bookmarks: MemoryBookmarkStore())
         model.choose(vault)
         #expect(model.state == .open(vault))
-        await model.refresh()
-        #expect(model.notes.map(\.path) == ["a.md"])
     }
 
     @Test func reopensTheSavedVaultWithoutAsking() throws {
@@ -46,7 +43,6 @@ struct VaultModelTests {
         model.choose(try makeTempVault())
         model.forget()
         #expect(model.state == .none)
-        #expect(model.notes.isEmpty)
         let relaunched = VaultModel(bookmarks: store)
         relaunched.reopen()
         #expect(relaunched.state == .none)
@@ -64,44 +60,5 @@ struct VaultModelTests {
             return
         }
         #expect(!reason.isEmpty)
-    }
-
-    @Test func ignoresAListingThatFinishesAfterTheVaultWasForgotten() async throws {
-        let vault = try makeTempVault()
-        try VaultFiles.create("x", at: vault.appending(path: "a.md"))
-        let model = VaultModel(bookmarks: MemoryBookmarkStore())
-        model.choose(vault)
-        let listing = Task { await model.refresh() }
-        await Task.yield()
-        model.forget()
-        await listing.value
-        #expect(model.notes.isEmpty)
-        #expect(model.state == .none)
-    }
-
-    @Test func ignoresAListingOfTheVaultThatWasReplaced() async throws {
-        let first = try makeTempVault()
-        try VaultFiles.create("x", at: first.appending(path: "first.md"))
-        let second = try makeTempVault()
-        try VaultFiles.create("x", at: second.appending(path: "second.md"))
-        let model = VaultModel(bookmarks: MemoryBookmarkStore())
-        model.choose(first)
-        let listing = Task { await model.refresh() }
-        await Task.yield()
-        model.choose(second)
-        await listing.value
-        #expect(model.notes.isEmpty || model.notes.map(\.path) == ["second.md"])
-        await model.refresh()
-        #expect(model.notes.map(\.path) == ["second.md"])
-    }
-
-    @Test func createsANoteWithoutReplacingOthers() async throws {
-        let vault = try makeTempVault()
-        try VaultFiles.create("keep", at: vault.appending(path: "a.md"))
-        let model = VaultModel(bookmarks: MemoryBookmarkStore())
-        model.choose(vault)
-        await model.createNote()
-        #expect(model.notes.count == 2)
-        #expect(try VaultFiles.read(vault.appending(path: "a.md")) == "keep")
     }
 }

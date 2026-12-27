@@ -12,13 +12,18 @@ nonisolated enum WordCards {
     struct Deck: Hashable, Sendable {
         var words: [Word] = []
         var places: [HighlightPlace: Place] = [:]
+
+        /// The words with a chosen meaning: those that have a card. One with another sentence to decide is in both lists.
+        var decided: [Word] { words.filter { !$0.meanings.isEmpty } }
+        /// The words with a sentence that needs a meaning, from the most recently changed sources first.
+        var toDecide: [Word] { words.filter(\.needsDecision) }
     }
 
     static func build(_ sources: [Source], enrichments: [Highlight: Enrichment]) -> [Word] {
         deck(sources, enrichments: enrichments).words
     }
 
-    /// One word for each file with a meaning and each dictionary word highlighted, from the most recently changed
+    /// Every word, with a card or not: one for each file with a meaning and each dictionary word highlighted, from the most recently changed
     /// sources first; words that are no longer highlighted come last, the most recently changed file first.
     /// A highlight with a chosen meaning is on the card of the word it was saved under.
     /// One without a meaning or a result in `enrichments` is left out.
