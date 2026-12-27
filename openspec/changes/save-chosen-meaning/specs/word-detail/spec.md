@@ -35,5 +35,5 @@ Each of the user's sentences SHALL offer to open its source in Obsidian, at the 
 - **THEN** the panel says so
 
 #### Scenario: Source deleted
-- **WHEN** the page of a saved sentence has been deleted
+- **WHEN** the source of a saved sentence has been deleted
 - **THEN** the sentence is shown under its meaning without "Apri la fonte"

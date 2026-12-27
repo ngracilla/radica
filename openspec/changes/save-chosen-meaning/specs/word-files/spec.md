@@ -39,11 +39,11 @@ While choosing, the user SHALL be able to choose a definition from another dicti
 - **THEN** the meaning is saved in a file for the typed form
 
 ### Requirement: One file for each word
-Saving a meaning SHALL create or update one Markdown file for the word in the vault's `words` folder, creating the folder when needed. A word is a dictionary form with its part of speech. The file SHALL hold `radica_word_id`, the dictionary form, the part of speech when known, the gender of a noun and the auxiliary of a verb when known, and each chosen meaning with its sentences. Each sentence SHALL have the highlighted text in bold and a labelled link to its page, at its paragraph when the paragraph has a block id. No file SHALL be created for a word without a chosen meaning.
+Saving a meaning SHALL create or update one Markdown file for the word in the vault's `words` folder, creating the folder when needed. A word is a dictionary form with its part of speech. The file SHALL hold `radica_word_id`, the dictionary form, the part of speech when known, the gender of a noun and the auxiliary of a verb when known, and each chosen meaning with its sentences. Each sentence SHALL have the highlighted text in bold and a labelled link to its source, at its paragraph when the paragraph has a block id. No file SHALL be created for a word without a chosen meaning.
 
 #### Scenario: First meaning
 - **WHEN** the user chooses the first meaning for a word
-- **THEN** a file named after the dictionary form is created in `words`, and Obsidian shows it with a working link to the page
+- **THEN** a file named after the dictionary form is created in `words`, and Obsidian shows it with a working link to the source
 
 #### Scenario: Second sentence, same meaning
 - **WHEN** the user chooses a meaning the file already holds for another sentence
@@ -80,13 +80,9 @@ The app SHALL read chosen meanings from the word files when it scans the vault, 
 - **WHEN** a meaning was chosen for a sentence whose paragraph had no block id, and the paragraph gains one later
 - **THEN** the sentence keeps its meaning
 
-#### Scenario: Same sentence in two paragraphs
-- **WHEN** a page has the same highlighted sentence in two paragraphs with block ids, and the user chooses a meaning for one
-- **THEN** the other still has no meaning
-
 #### Scenario: Highlight in a list
 - **WHEN** a meaning is chosen for a highlight in a list item
-- **THEN** the choice is kept, and the link opens the page
+- **THEN** the choice is kept, and the link opens the source
 
 ### Requirement: Change a choice
 The user SHALL be able to choose a different meaning, or a different word, for a sentence that has one. The sentence SHALL move to the new meaning. A meaning left without sentences SHALL be removed only when its text is exactly one of the dictionary's definitions of the word and nothing else is written under it. Radica SHALL NOT delete a word file.

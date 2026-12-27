@@ -38,8 +38,8 @@ The app SHALL show a card for each word whose file in `words` holds a chosen mea
 - **WHEN** the user saves the only sentence of a card under another word, and the first word has no meaning left in a file
 - **THEN** the first card is gone and the other word's card is in view
 
-#### Scenario: Page deleted
-- **WHEN** a word has a chosen meaning and its page is deleted from `sources`
+#### Scenario: Source deleted
+- **WHEN** a word has a chosen meaning and its source is deleted from `sources`
 - **THEN** the word still has its card, with the meaning and sentence from its file
 
 #### Scenario: No sources
