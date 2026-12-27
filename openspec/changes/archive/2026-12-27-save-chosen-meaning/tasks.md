@@ -26,4 +26,4 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 5. Finish
 
-- [ ] 5.1 (agent) Archive the change with `openspec archive` after the (you) tasks pass and before merging; verify `openspec validate --all` passes
+- [x] 5.1 (agent) Archive the change with `openspec archive` after the (you) tasks pass and before merging; verify `openspec validate --all` passes
