@@ -352,7 +352,7 @@ struct WordDetailView: View {
                 verbForms
             case .noun:
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(NounForms.lines(word.forms, headword: word.lemma, genders: word.genders), id: \.self) { line in
+                    ForEach(Array(NounForms.lines(word.forms, headword: word.lemma, genders: word.genders).enumerated()), id: \.offset) { _, line in
                         Text(line)
                             .font(AppFont.serif(size: 23, relativeTo: .body))
                             .fixedSize(horizontal: false, vertical: true)

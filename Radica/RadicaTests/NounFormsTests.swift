@@ -57,6 +57,9 @@ struct NounFormsTests {
               lines: ["il consumista, i consumisti", "la consumista, le consumiste"]),
         .init(headword: "qualcuno", genders: [.masculine, .feminine], forms: [("f-sg", "qualcuna"), ("m-pl", "...."), ("f-pl", "...")],
               lines: ["il qualcuno", "la qualcuna"]),
+        .init(headword: "signore", genders: [], forms: [("f-sg", "signora"), ("pl", "signori")], lines: ["signore, signori", "la signora"]),
+        .init(headword: "gatto", genders: [.masculine, .feminine], forms: [("m-sg", "gatto"), ("f-sg", "gatta"), ("m-pl", "gatti")],
+              lines: ["il gatto, i gatti", "la gatta"]),
         .init(headword: "latte", genders: [.masculine], forms: [], lines: []),
     ]
 

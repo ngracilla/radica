@@ -2,7 +2,7 @@ import Foundation
 
 /// Lays out a noun's forms as the lines of the "Forme" tab, such as *la radice, le radici*.
 nonisolated enum NounForms {
-    /// One line for each gender, the masculine first; one line without articles when no gender is known.
+    /// One line for each gender, the masculine first; a noun without a known gender is on a line without articles.
     static func lines(_ forms: [WordForm], headword: String, genders: [Gender]) -> [String] {
         guard !forms.isEmpty else { return [] }
         func values(_ label: String) -> [String] {
@@ -18,12 +18,11 @@ nonisolated enum NounForms {
         /// Plurals the dictionary gives without a gender.
         let shared = values("plurale")
 
-        // Without a gender for the noun, the labels of its forms can still give one.
+        // Without a gender for the noun, forms of both genders show that it has both.
+        // Forms of one gender do not say which is the noun's, so the noun itself has no article.
         let listed = [Gender.masculine, .feminine].filter { !singular[$0]!.isEmpty || !plural[$0]!.isEmpty }
-        let own = genders.isEmpty ? listed : genders
-        if own.isEmpty {
-            return [line([headword], shared)]
-        }
+        let own = genders.isEmpty && listed.count == 2 ? listed : genders
+        let withoutArticles = own.isEmpty ? [line([headword], shared)] : []
 
         for gender in own where plural[gender]!.isEmpty {
             plural[gender] = own.count == 2 ? share(of: shared, for: gender) : shared
@@ -33,13 +32,13 @@ nonisolated enum NounForms {
         let missing = own.filter { singular[$0]!.isEmpty }
         if !missing.isEmpty {
             for gender in missing { singular[gender] = [headword] }
-        } else if !genders.isEmpty || listed.count == 2 {
-            for gender in own where plural[gender]!.isEmpty && !singular[gender]!.contains(headword) {
+        } else if !singular.values.contains(where: { $0.contains(headword) }) {
+            for gender in own where plural[gender]!.isEmpty {
                 plural[gender] = [headword]
             }
         }
 
-        return [Gender.masculine, .feminine].compactMap { gender in
+        return withoutArticles + [Gender.masculine, .feminine].compactMap { gender in
             let text = line(
                 singular[gender]!.map { ItalianFunctionWords.withArticle($0, gender: gender, isPlural: false) },
                 plural[gender]!.map {
