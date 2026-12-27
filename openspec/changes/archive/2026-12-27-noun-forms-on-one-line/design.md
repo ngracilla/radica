@@ -24,9 +24,9 @@ A new function returns a noun's lines as strings, and the view shows each as a w
 
 ### Where the headword goes
 
-The headword is the singular of each of the noun's genders where the dictionary lists none. If a singular is listed for all of them and differs from the headword, the headword is itself a plural, such as *imprenditori*, and fills the missing plural.
+The headword is the singular of each of the noun's genders where the dictionary lists none. If a singular is listed for all of them and none is the headword, the headword is itself a plural, such as *imprenditori*, and fills the missing plural.
 
-When the noun has no gender but its forms do, such as *somaro* with *somara*, *somari* and *somare*, the headword fills the singular that is missing. This uses the labels of the forms, not the ending of the word.
+When the noun has no gender but its forms have both, such as *somaro* with *somara*, *somari* and *somare*, the headword fills the singular that is missing. This uses the labels of the forms, not the ending of the word. Forms of one gender only do not say which gender the noun has, so the noun and its unlabelled plural go on a line without articles, before the line of those forms.
 
 A plural without a gender belongs to the noun's own genders, and is used only where there is no plural with that gender.
 
@@ -45,7 +45,7 @@ About 30 masculine nouns in *-o* have a plural in *-a*, such as *uovo*, *dito* a
 
 ### Two plurals
 
-Several plurals are joined with " / ", as the auxiliaries are, because the comma already separates singular from plural. Each has its own article. For a noun with both genders and one plural in *-i* and one in *-e*, such as *consumista*, the first is the masculine and the second the feminine.
+Several plurals are joined with " / ", as the auxiliaries are, because the comma already separates singular from plural. Each has its own article, and they are in alphabetical order, as in the table today. When the dictionary splits the plurals over two entries, as for *braccio*, each entry shows its own. For a noun with both genders and one plural in *-i* and one in *-e*, such as *consumista*, the first is the masculine and the second the feminine.
 
 ### Odd values
 

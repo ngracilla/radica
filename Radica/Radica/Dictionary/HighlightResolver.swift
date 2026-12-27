@@ -56,15 +56,34 @@ nonisolated enum ItalianFunctionWords {
         return !takesLo(next) && !(word == "gli" && next == "dei")
     }
 
+    /// The definite article with `form`: *il bosco*, *l'amico*, *gli studenti*.
+    static func withArticle(_ form: String, gender: Gender, isPlural: Bool) -> String {
+        let (first, second) = initials(form)
+        // *Lo iato*, *la iena*: an *i* before a vowel takes no *l'*.
+        let elides = (vowels.contains(first) || first == "h") && !(first == "i" && vowels.contains(second))
+        switch (gender, isPlural) {
+        case (.masculine, false): return elides ? "l'\(form)" : takesLo(form) ? "lo \(form)" : "il \(form)"
+        case (.masculine, true):
+            let isDei = form.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil) == "dei"
+            return takesLo(form) || isDei ? "gli \(form)" : "i \(form)"
+        case (.feminine, false): return elides ? "l'\(form)" : "la \(form)"
+        case (.feminine, true): return "le \(form)"
+        }
+    }
+
+    private static let vowels = "aeiou"
+
+    private static func initials(_ word: String) -> (Character, Character) {
+        let letters = Array(word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).prefix(2))
+        return (letters.first ?? " ", letters.count > 1 ? letters[1] : " ")
+    }
+
+    /// Whether the word takes *lo* or *l'* rather than *il*, and *gli* rather than *i*.
     private static func takesLo(_ word: String) -> Bool {
-        let letters = Array(word.folding(options: .diacriticInsensitive, locale: nil))
-        guard let first = letters.first else { return false }
-        let second = letters.count > 1 ? letters[1] : " "
-        let vowels = "aeiou"
+        let (first, second) = initials(word)
         return vowels.contains(first) || "hzxy".contains(first)
             || (first == "s" && !vowels.contains(second))
-            || (first == "g" && second == "n")
-            || (first == "p" && (second == "s" || second == "n"))
+            || ["gn", "ps", "pn", "pt", "ct", "ft", "mn"].contains("\(first)\(second)")
     }
 }
 

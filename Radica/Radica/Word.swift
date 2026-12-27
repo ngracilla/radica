@@ -7,7 +7,8 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     var status: EnrichmentStatus = .found
     let lemma: String
     let partOfSpeech: PartOfSpeech
-    var gender: Gender? = nil
+    /// Every gender the dictionary gives a noun; empty when not known.
+    var genders: [Gender] = []
     var ipa: String? = nil
     /// `avere`, `essere` or `avere,essere` for a verb; nil when not known.
     var auxiliary: String? = nil
@@ -31,7 +32,7 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         status: EnrichmentStatus = .found,
         lemma: String,
         partOfSpeech: PartOfSpeech,
-        gender: Gender? = nil,
+        genders: [Gender] = [],
         ipa: String? = nil,
         auxiliary: String? = nil,
         definition: String?,
@@ -44,7 +45,7 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         self.status = status
         self.lemma = lemma
         self.partOfSpeech = partOfSpeech
-        self.gender = gender
+        self.genders = genders
         self.ipa = ipa
         self.auxiliary = auxiliary
         self.definition = definition
@@ -53,6 +54,9 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
         self.forms = forms
         self.origin = origin
     }
+
+    /// The noun's gender; nil when not known, and for a noun with both.
+    var gender: Gender? { genders.count == 1 ? genders[0] : nil }
 
     /// The Italian dictionary abbreviation, with the gender for nouns.
     var partOfSpeechLabel: String {
@@ -155,12 +159,9 @@ nonisolated extension PartOfSpeech {
 }
 
 nonisolated extension Gender {
-    /// Nil also for a noun with both genders.
-    init?(_ name: String?) {
-        switch name {
-        case "masculine": self = .masculine
-        case "feminine": self = .feminine
-        default: return nil
-        }
+    /// The genders in a dictionary value such as `masculine,feminine`, the masculine first.
+    static func list(_ names: String?) -> [Gender] {
+        let names = (names ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        return [("masculine", Gender.masculine), ("feminine", .feminine)].filter { names.contains($0.0) }.map(\.1)
     }
 }

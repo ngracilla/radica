@@ -172,7 +172,7 @@ struct ChooseMeaningView: View {
 
     /// The word with its abbreviation, such as `dare · v.`
     static func title(_ name: WordName) -> String {
-        let word = Word(id: "", lemma: name.lemma, partOfSpeech: PartOfSpeech(name.kind), gender: Gender(name.gender), definition: nil)
+        let word = Word(id: "", lemma: name.lemma, partOfSpeech: PartOfSpeech(name.kind), genders: Gender.list(name.gender), definition: nil)
         return word.partOfSpeechLabel.isEmpty ? name.lemma : "\(name.lemma) · \(word.partOfSpeechLabel)"
     }
 

@@ -138,7 +138,7 @@ nonisolated extension Enrichment {
     }
 
     func word(id: String, examples: [WordExample]) -> Word {
-        var word = Word(id: id, status: status, lemma: lemma, partOfSpeech: PartOfSpeech(kind), gender: Gender(gender), auxiliary: auxiliary,
+        var word = Word(id: id, status: status, lemma: lemma, partOfSpeech: PartOfSpeech(kind), genders: Gender.list(gender), auxiliary: auxiliary,
                     definition: definition, otherSenses: otherSenses, examples: examples, forms: forms, origin: origin)
         word.name = name
         return word

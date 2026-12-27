@@ -112,7 +112,7 @@ nonisolated enum WordCards {
             ?? enrichment.map { ($0.definition.map { [$0] } ?? []) + $0.otherSenses } ?? []
         let isListed = dictionary?.hasEntry ?? (enrichment?.status == .found)
         return Word(id: id, status: isListed ? .found : name.kind == .phrase ? .unconfirmed : .notFound,
-                    lemma: name.lemma, partOfSpeech: PartOfSpeech(name.kind), gender: Gender(name.gender),
+                    lemma: name.lemma, partOfSpeech: PartOfSpeech(name.kind), genders: Gender.list(name.gender),
                     auxiliary: name.auxiliary, definition: definitions.first, otherSenses: Array(definitions.dropFirst()),
                     forms: enrichment?.forms ?? dictionary?.forms ?? [], origin: enrichment?.origin ?? dictionary?.origin)
     }

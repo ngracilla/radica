@@ -40,8 +40,8 @@ When the dictionary gives only one of the two forms for a gender, that form SHAL
 - **THEN** the panel shows "swahili, swahili"
 
 #### Scenario: Two plurals
-- **WHEN** the dictionary gives *bracci* and *braccia* as plurals of *braccio*
-- **THEN** the panel shows "il braccio, i bracci / le braccia"
+- **WHEN** the dictionary gives *ossa* and *ossi* as plurals of *osso*
+- **THEN** the panel shows "l'osso, le ossa / gli ossi"
 
 ### Requirement: Articles of noun forms
 Each noun form whose gender is known SHALL be shown with the definite article that fits its gender, its number and its spelling. When the dictionary gives no gender for a form or its noun, the form SHALL be shown without an article, and the app SHALL NOT guess the gender from the ending. The plural in *-a* of a masculine noun in *-o* SHALL have the article *le*.

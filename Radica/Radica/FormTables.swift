@@ -25,23 +25,14 @@ nonisolated enum FormTables {
         return [tenses(["presente", "imperfetto"], forms), single(others, forms)].compactMap { $0 }
     }
 
-    /// Gender in rows and number in columns; a column or row without any form is left out.
-    /// The dictionary does not list the headword among its forms, so it fills its own singular.
-    static func nominalForms(_ forms: [WordForm], headword: String, partOfSpeech: PartOfSpeech, gender: Gender?) -> [FormTable] {
+    /// An adjective's forms: gender in rows and number in columns; a column or row without any form is left out.
+    /// The dictionary does not list the headword among its forms: it is the masculine singular.
+    static func adjectiveForms(_ forms: [WordForm], headword: String) -> [FormTable] {
         guard !forms.isEmpty else { return [] }
         var forms = forms
         let gendered = forms.contains { $0.label.hasPrefix("maschile") || $0.label.hasPrefix("femminile") }
-        let own: String? = if !gendered {
-            "singolare"
-        } else {
-            // The dictionary gives adjectives no gender: their headword is the masculine.
-            switch partOfSpeech == .adjective ? .masculine : gender {
-            case .masculine: "maschile singolare"
-            case .feminine: "femminile singolare"
-            case nil: nil
-            }
-        }
-        if let own, !forms.contains(where: { $0.label == own }) {
+        let own = gendered ? "maschile singolare" : "singolare"
+        if !forms.contains(where: { $0.label == own }) {
             forms.append(WordForm(label: own, value: headword))
         }
         let columns = [("singolare", ["singolare"]), ("plurale", ["plurale"])]

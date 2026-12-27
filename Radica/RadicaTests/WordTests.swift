@@ -50,7 +50,18 @@ struct WordTests {
         (.adverb, nil, "avv."),
     ])
     func partOfSpeechLabel(partOfSpeech: PartOfSpeech, gender: Gender?, label: String) {
-        let word = Word(id: "x", lemma: "x", partOfSpeech: partOfSpeech, gender: gender, definition: "x")
+        let word = Word(id: "x", lemma: "x", partOfSpeech: partOfSpeech, genders: gender.map { [$0] } ?? [], definition: "x")
+        #expect(word.partOfSpeechLabel == label)
+    }
+
+    @Test(arguments: [
+        ("feminine" as String?, [Gender.feminine], "s.f."),
+        ("masculine,feminine", [.masculine, .feminine], "s."),
+        (nil, [], "s."),
+    ])
+    func aNounKeepsEveryGender(value: String?, genders: [Gender], label: String) {
+        let word = Word(id: "x", lemma: "x", partOfSpeech: .noun, genders: Gender.list(value), definition: "x")
+        #expect(word.genders == genders)
         #expect(word.partOfSpeechLabel == label)
     }
 
