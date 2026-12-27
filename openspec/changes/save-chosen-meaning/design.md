@@ -21,15 +21,15 @@ part_of_speech: verb
 auxiliary:
   - avere
 ---
-## Senso 1
-
-Rendere qualcosa attuale, con le novità.
-
-- "Devo **aggiornare** il telefono stasera." [[sources/Esempi di prova#^e2bbbb|Esempi di prova]]
+> [!abstract]+ Esempi
+> ### Senso 1
+> Rendere qualcosa attuale, con le novità.
+>
+> - "Devo **aggiornare** il telefono stasera." [[sources/Esempi di prova#^e2bbbb|Esempi di prova]]
 ```
 
-- **Plain headings, not callout boxes.** The planned boxes give one box for each app tab; here there is only one section. Headings are easier to edit and to read back. Issue #35 Spec: word-note-generation can move to the boxes under a new schema number, which is why `radica_schema` is written from the start. It is plain text, because there is no schema file to link to yet.
-- **Reading rule.** A `##` heading starting with "Senso" opens a meaning. Its definition is the first paragraph under it. Its sentences are the list items that link to a source. Everything else is ignored and kept. Text that Radica writes is put on one line, and escaped where Markdown would read it differently, so that it reads back the same.
+- **The Esempi box of the full layout, from the start.** Meanings are in the callout box that `docs/data-model.md` plans, so Issue #35 Spec: word-note-generation can add the other boxes and the sense ids to existing files instead of moving their text. `radica_schema` is plain text, because there is no schema file to link to yet.
+- **Reading rule.** A `###` heading starting with "Senso" opens a meaning, up to the next heading or the end of the box. Its definition is the first paragraph under it. Its sentences are the list items that link to a source. Everything else is ignored and kept. An edit by hand can lose the `>` at the start of a line, so meanings are read with or without it, and a line Radica adds starts the same way as the lines around it. Text that Radica writes is put on one line, and escaped where Markdown would read it differently, so that it reads back the same.
 - **A file is Radica's when it has `radica_word_id`.** Others in `words` are left alone.
 - **A word is found by `lemma` and `part_of_speech`,** not by file name, so renaming a file is safe. The name is the lemma, with characters that file names or links do not allow replaced; when it is taken, the Italian abbreviation is added, as in `potere (s.).md`, then a number.
 - **Links use the path from the vault's top,** so two pages with the same name stay apart. Obsidian updates them when a page is renamed.

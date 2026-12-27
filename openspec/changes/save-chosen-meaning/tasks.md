@@ -2,8 +2,8 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 1. Word files
 
-- [ ] 1.1 (agent) Read and write the word file layout; verify unit tests cover reading back every part-of-speech, gender and auxiliary, text with Markdown characters, notes and properties added by the user, Windows line endings, and a file without `radica_word_id` being ignored
-- [ ] 1.2 (agent) Add the edits: add a sentence to a new or existing meaning, move it, and remove an emptied dictionary definition; verify unit tests show all other text unchanged, and an own definition kept
+- [ ] 1.1 (agent) Read and write the word file layout; verify unit tests cover reading back every part-of-speech, gender and auxiliary, text with Markdown characters, notes and properties added by the user, Windows line endings, lines that lost their `>`, and a file without `radica_word_id` being ignored
+- [ ] 1.2 (agent) Add the edits: add a sentence to a new or existing meaning, move it, and remove an emptied dictionary definition; verify unit tests show new lines staying inside the box, all other text unchanged, and an own definition kept
 - [ ] 1.3 (agent) Match highlights to saved sentences; verify unit tests cover a block id added later, an edited sentence, a list item, the same sentence in two pages, the same word twice in a paragraph, and a deleted line
 - [ ] 1.4 (agent) Save to the vault: find or name the file, create `words`, apply again when the file changed, and move between words; verify unit tests in a temporary vault cover a taken name, a change between reading and saving, a failed write, and the new file being written before the old one is changed
 

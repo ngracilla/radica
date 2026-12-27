@@ -147,8 +147,8 @@ The MVP builds a smaller word file first (Issue #105 Spec: choose a word's meani
 
 - A file is created only when you choose a meaning for a sentence, not for every highlighted word. This avoids files named after a wrong lookup. A sentence without a meaning is marked in the app and is not in any file.
 - The file holds only the meanings you chose, with their sentences. Forms, origin and the dictionary's other senses stay in the app.
-- Each meaning is a plain heading, such as `## Senso 1`, with no callout boxes. There are no sense ids, levels or tags.
-- `radica_schema` is the plain text `word-schema-1`, because there is no schema file yet. The full layout gets a new number, and Radica converts the older files.
+- It has only the Esempi callout box, with no sense ids, levels or tags.
+- `radica_schema` is the plain text `word-schema-1`, because there is no schema file yet. The full version adds to these files.
 - Links give the page's path from the top of the vault, such as `[[sources/Esempi di prova#^e2bbbb|Esempi di prova]]`.
 - There is no queue and nothing is proposed: you choose each meaning.
 
