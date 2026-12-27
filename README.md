@@ -29,44 +29,58 @@ The folder button opens the vault screen. It lists the words that need a meaning
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 360}}}%%
 flowchart TD
-    note["<b>Obsidian vault</b><br>a saved page in the sources folder,<br>with a ==highlighted== word"]
+    start(["The reader highlights a word<br>in a page saved to Obsidian"])
+    find["Find the highlight and its sentence"]
+    read["Work out its part of speech<br>and dictionary form"]
+    look["Look it up in the dictionary"]
+    saved{"Does the sentence<br>already have a<br>chosen meaning?"}
+    list["List the word under<br>Needs a meaning"]
+    open[/"Open the word's panel and tap<br>Scegli il significato"/]
+    fits{"Does one of the<br>definitions fit?"}
+    tap[/"Tap the definition"/]
+    enter[/"Enter another word:<br>the root word, or a correction"/]
+    again["Look it up in the dictionary<br>and offer its definitions"]
+    write[/"Write a definition"/]
+    save["Save the meaning, the sentence<br>and its link in the word's file"]
+    card(["The word has a card"])
 
-    subgraph app["Radica, on the iPhone"]
-        find["<b>1.</b> Find the highlight and its sentence"]
-        read["<b>2.</b> Ask for its part of speech and dictionary form"]
-        look["<b>3.</b> Choose the dictionary entry"]
-        gather["<b>4.</b> Gather definition, grammar, forms, origin"]
-        list["<b>5.</b> List the word under Needs a meaning"]
-        choose["<b>6.</b> The reader chooses the meaning<br>in the word's panel"]
-        card["<b>7.</b> Word card"]
-        find --> read --> look --> gather --> list --> choose
-    end
+    pages[("Obsidian vault:<br>saved pages")]
+    apple[("Apple's Natural<br>Language framework")]
+    wiktionary[("Italian Wiktionary:<br>words, definitions,<br>forms, origin")]
+    morphit[("Morph-it!:<br>more written forms")]
+    dictionary[("Dictionary<br>inside the app")]
+    files[("Obsidian vault:<br>one file for each word")]
 
-    words["<b>Obsidian vault</b><br>one file for each word<br>in the words folder"]
-    choose -- "saves the meaning,<br>sentence and link" --> words
-    words -- "read back<br>on each scan" --> card
+    start --> find --> read --> look --> saved
+    saved -- "Yes" --> card
+    saved -- "No" --> list --> open --> fits
+    fits -- "Yes" --> tap --> save
+    fits -- "No, the reader<br>writes one" --> write --> save
+    fits -- "No, the word is wrong or<br>not in the dictionary" --> enter --> again --> fits
+    save --> card
 
-    note <-- "reads highlights,<br>adds ids" --> find
-
-    apple(["Apple's Natural Language framework"])
+    pages -.-> find
     apple -.-> find
     apple -.-> read
-
-    subgraph build["Made beforehand, on a Mac"]
-        wiktionary[("Italian Wiktionary")]
-        morphit[("Morph-it!")]
-        script["build-dictionary.py"]
-        dictionary[("dictionary.sqlite,<br>shipped inside the app")]
-        wiktionary -- "words, definitions,<br>forms, origin" --> script
-        morphit -- "more written<br>forms" --> script
-        script --> dictionary
-    end
-
+    wiktionary -.-> dictionary
+    morphit -.-> dictionary
     dictionary -.-> look
-    dictionary -.-> gather
+    files -.-> saved
+    save -.-> files
+
+    classDef reader fill:#fde7c8,stroke:#b8741a,color:#1f1f1f
+    classDef app fill:#dcebe3,stroke:#3f7a5e,color:#1f1f1f
+    classDef decision fill:#ffffff,stroke:#555555,color:#1f1f1f
+    classDef resource fill:#dde8f6,stroke:#3d6a9e,color:#1f1f1f
+    class pages,apple,wiktionary,morphit,dictionary,files resource
+    class start,open,tap,enter,write reader
+    class find,read,look,list,again,save,card app
+    class saved,fits decision
 ```
 
-- **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools.
+Orange steps are the reader's, and green steps are Radica's. Diamonds are decisions. Blue cylinders are the resources Radica uses, with dotted lines to the steps that use them.
+
+- **Lookups happen on the iPhone,** using only the dictionary inside the app and Apple's on-device tools. The dictionary is made beforehand from Italian Wiktionary and Morph-it!
 - **Apple's tools** split the text into sentences and suggest how each word is used, such as noun or verb. The app asks Apple for the Italian language data this needs; nothing from the vault is sent. Without a suggestion, the dictionary alone decides.
 - **A highlight the dictionary does not have** is still listed, and its panel says so. The reader can write its meaning, or take it from the word it comes from, and then it has a card.
 - **The word files are the only record of the choices.** Edits made to them in Obsidian show in the app, and a saved word keeps its card when its source is deleted. Deleting a word's file removes the saved word.
