@@ -12,3 +12,4 @@ build/
 scripts/.cache/
 Radica/Radica/Dictionary/dictionary.sqlite
 Radica/Radica/Dictionary/dictionary.sqlite-journal
+__pycache__/

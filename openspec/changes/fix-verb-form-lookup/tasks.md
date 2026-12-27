@@ -1,7 +1,7 @@
 ## 1. Build script
 
-- [ ] 1.1 (agent) Add `scripts/test_build_dictionary.py`, building from invented entries in which a noun and a verb share a spelling, with "form of" and Morph-it! forms; verify with `python3 -m unittest discover -s scripts` that the part-of-speech tests fail against the current script
-- [ ] 1.2 (agent) Link "form of" and Morph-it! forms only to entries of the same part of speech; verify the tests of 1.1 pass
+- [x] 1.1 (agent) Add `scripts/test_build_dictionary.py`, building from invented entries in which a noun and a verb share a spelling, with "form of" and Morph-it! forms; verify with `python3 -m unittest discover -s scripts` that the part-of-speech tests fail against the current script
+- [x] 1.2 (agent) Link "form of" and Morph-it! forms only to entries of the same part of speech; verify the tests of 1.1 pass
 - [ ] 1.3 (agent) Keep undefined nouns, verbs, adjectives and adverbs, numbered after the defined entries; verify script tests cover a verb without a definition, a defined entry preferred, and an undefined "form of" entry not added
 
 ## 2. Checks on the built dictionary

@@ -94,7 +94,7 @@ def gender_of(tags):
 def read_wiktionary(path):
     """Returns the lemma rows and the form-of links read from the Wiktionary extract."""
     lemmas = []
-    links = []  # (surface form, lemma word)
+    links = []  # (surface form, lemma word, part of speech)
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as stream:
         for line in stream:
@@ -113,7 +113,7 @@ def read_wiktionary(path):
                 elif glosses:
                     senses.append(glosses[0][:400])
             if not senses:
-                links += [(word, target) for target in form_of]
+                links += [(word, target, kind) for target in form_of]
                 continue
             forms = entry.get("forms") or []
             kept = []
@@ -179,17 +179,19 @@ def build(wiktionary, morphit, out):
 
     # Entries that only say "form of X" lead to X.
     form_of = 0
-    for form, target in links:
+    for form, target, kind in links:
         for lemma in by_key.get(normalize(target), []):
+            if lemma["pos"] != kind:
+                continue
             db.execute("INSERT OR IGNORE INTO form_index VALUES (?,?,?)", (normalize(form), lemma["id"], "wiktionary"))
             form_of += 1
 
     # Morph-it! gives more forms, only for lemmas that have an entry here.
     added = 0
     for form, lemma_key, pos in morph:
-        candidates = by_key.get(lemma_key, [])
-        matching = [c for c in candidates if c["pos"] == pos] or candidates
-        for lemma in matching:
+        for lemma in by_key.get(lemma_key, []):
+            if lemma["pos"] != pos:
+                continue
             db.execute("INSERT OR IGNORE INTO form_index VALUES (?,?,?)", (form, lemma["id"], "morphit"))
             added += 1
 
