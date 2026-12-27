@@ -80,19 +80,23 @@ The app SHALL read chosen meanings from the word files when it scans the vault, 
 - **WHEN** a meaning was chosen for a sentence whose paragraph had no block id, and the paragraph gains one later
 - **THEN** the sentence keeps its meaning
 
+#### Scenario: Same sentence in two paragraphs
+- **WHEN** a page has the same highlighted sentence in two paragraphs with block ids, and the user chooses a meaning for one
+- **THEN** the other still has no meaning
+
 #### Scenario: Highlight in a list
 - **WHEN** a meaning is chosen for a highlight in a list item
 - **THEN** the choice is kept, and the link opens the page
 
 ### Requirement: Change a choice
-The user SHALL be able to choose a different meaning, or a different word, for a sentence that has one. The sentence SHALL move to the new meaning. A meaning left without sentences SHALL be removed only when it is a dictionary definition with nothing else written under it. Radica SHALL NOT delete a word file.
+The user SHALL be able to choose a different meaning, or a different word, for a sentence that has one. The sentence SHALL move to the new meaning. A meaning left without sentences SHALL be removed only when its text is exactly one of the dictionary's definitions of the word and nothing else is written under it. Radica SHALL NOT delete a word file.
 
 #### Scenario: Different meaning
 - **WHEN** the user changes a sentence from one definition to another
 - **THEN** the file holds the sentence only under the new one
 
 #### Scenario: Own definition left empty
-- **WHEN** the last sentence is moved away from a definition the user wrote
+- **WHEN** the last sentence is moved away from a definition the user wrote, or a dictionary definition the user rewrote in Obsidian
 - **THEN** that definition stays in the file
 
 #### Scenario: Different word
@@ -100,7 +104,7 @@ The user SHALL be able to choose a different meaning, or a different word, for a
 - **THEN** the sentence is saved in the other word's file before it is removed from the first one
 
 ### Requirement: The user's edits are kept
-When Radica updates a word file, it SHALL change only the lines the choice affects. It SHALL NOT overwrite a file that changed after it was read: it SHALL read the file again and apply the choice to the new text. When a choice cannot be saved, the app SHALL say so and SHALL NOT show it as saved.
+When Radica updates a word file, it SHALL change only the lines the choice affects. It SHALL NOT overwrite a file that changed after it was read: it SHALL read the file again and apply the choice to the new text. When a choice cannot be saved, the app SHALL say so and SHALL show what the word files hold.
 
 #### Scenario: Notes in the file
 - **WHEN** the user has added notes, properties or tags to a word file and then chooses another meaning in the app
@@ -110,9 +114,17 @@ When Radica updates a word file, it SHALL change only the lines the choice affec
 - **WHEN** a word file changes between being read and being saved
 - **THEN** the file holds both the other change and the choice
 
-#### Scenario: Saving fails
-- **WHEN** the file cannot be written
+#### Scenario: Saving a first choice fails
+- **WHEN** a sentence has no meaning and the file cannot be written
 - **THEN** the app says the choice was not saved, and the sentence still has no meaning
+
+#### Scenario: Changing a choice fails
+- **WHEN** a sentence has a meaning and the file cannot be written for a new one
+- **THEN** the app says the change was not saved, and the sentence is still shown under its earlier meaning
+
+#### Scenario: Move to another word half done
+- **WHEN** the sentence was saved in the other word's file but could not be removed from the first one
+- **THEN** the app says so, and the sentence is shown on both words' cards
 
 ### Requirement: Word files not on the device
 When a file in `words` is in iCloud but not on the device, the app SHALL request it. Until every word file has been read, the app SHALL NOT mark cards as undecided and SHALL NOT save a choice, and SHALL say why when the user tries to choose.

@@ -36,7 +36,12 @@ auxiliary:
 
 ### Matching a highlight to its saved sentence
 
-Same page and same bold text, and then the same sentence; or else the same block id, when exactly one highlight and one line fit. The sentence comes first because the block id may be missing or arrive later. The block id covers a sentence edited on either side. Using `HighlightIdentity` alone was rejected: it does not exist for new highlights or for lists.
+A saved line and a highlight can match only when the page and the bold text are the same. Each line matches one highlight at most, and each highlight one line at most.
+
+1. **The line has a block id that is still on the page:** only highlights in that block can match. The same sentence with the bold text in the same position comes first. If the sentence was edited, the match counts when one line and one highlight are left in the block.
+2. **The line has no block id, or its id is gone from the page:** the same sentence with the bold text in the same position. If the page has that sentence more than once, the lines take the highlights in page order. The sentences are identical, so the count of undecided ones is right even if the place is not.
+
+So the same sentence in two paragraphs with block ids needs two choices. Using `HighlightIdentity` alone was rejected: it does not exist for new highlights or for lists.
 
 ### Building the cards
 
@@ -48,7 +53,8 @@ A saved sentence offers its source only when the linked page exists in the vault
 
 - **Edits are functions from text to text,** applied to the file as it is on disk and written with `VaultFiles.replace`. If the file changed in between, the edit is applied again to the new text, up to three times, and then reported as not saved.
 - **Moving to another word writes the new file first,** then removes the line from the old one. If the second step fails, the sentence is in both files and is shown on both cards; the app says so. Nothing is lost.
-- **After saving, the word files are read again** and the cards rebuilt from them, so the screen shows only what is on disk.
+- **An emptied definition is removed only when its text is exactly one of the dictionary's definitions of that word** and nothing else is written under it. Any rewritten text differs, so it is kept. No record of where a definition came from is needed: the text removed is always one the dictionary still offers.
+- **After saving, or failing to save, the word files are read again** and the cards rebuilt from them, so the screen shows only what is on disk.
 - **Word files are read in the same scan as the sources,** with the existing download check. A flag says whether all of them have been read. A vault without `words` counts as read.
 
 ### Screens
