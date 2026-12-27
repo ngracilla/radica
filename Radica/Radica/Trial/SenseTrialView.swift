@@ -7,14 +7,20 @@ import UIKit
 struct SenseTrialView: View {
     let sources: [Source]
 
+    /// A new key for the second trial: the first one's answers, under "trialAnswers", are not read.
+    private static let answersKey = "trialAnswersSecondRun"
+
+    @Environment(\.hasRequestedLanguageData) private var hasRequestedLanguageData
     @State private var wordData = WordDataModel()
     @State private var items: [TrialItem] = []
     @State private var english: [String: [String]] = [:]
     @State private var results: [String: TrialResult] = [:]
-    @State private var answers = UserDefaults.standard.dictionary(forKey: "trialAnswers") as? [String: Int] ?? [:]
+    @State private var answers = UserDefaults.standard.dictionary(forKey: Self.answersKey) as? [String: Int] ?? [:]
     @State private var translation: TranslationSession.Configuration?
     @State private var translationMessage = ""
-    @State private var readyToAsk = false
+    @State private var languageMessage = ""
+    /// Raised when the sentences are ready for the model.
+    @State private var askCount = 0
     @State private var copied = false
 
     var body: some View {
@@ -26,6 +32,9 @@ struct SenseTrialView: View {
                 Text("Sentences: \(items.count). Model has answered: \(results.count).")
                 if let failure = failures.first {
                     Text("The model failed \(failures.count) times: \(failure)")
+                }
+                if !languageMessage.isEmpty {
+                    Text(languageMessage)
                 }
                 if !translationMessage.isEmpty {
                     Text(translationMessage)
@@ -42,27 +51,57 @@ struct SenseTrialView: View {
         }
         .multilineTextAlignment(.leading)
         .navigationTitle("Sense trial")
-        .task(id: sources) {
-            let highlights = sources.flatMap(\.highlights)
-            await wordData.load(highlights)
-            items = TrialItem.items(from: sources, enrichments: wordData.results)
-            guard !items.isEmpty else { return }
-            takeFlagsAsAnswers()
-            #if targetEnvironment(simulator)
-            // The Simulator cannot translate.
-            translationMessage = "No English in the Simulator."
-            readyToAsk = true
-            #else
-            translation = TranslationSession.Configuration(source: Locale.Language(identifier: "it"),
-                                                           target: Locale.Language(identifier: "en"))
-            #endif
-        }
+        .task(id: LoadRequest(sources: sources, hasRequestedLanguageData: hasRequestedLanguageData)) { await load() }
         .translationTask(translation) { session in
             await translate(with: session)
         }
-        .task(id: readyToAsk) {
-            if readyToAsk { await askModel() }
+        .task(id: askCount) {
+            if askCount > 0 { await askModel() }
         }
+    }
+
+    private struct LoadRequest: Equatable {
+        let sources: [Source]
+        let hasRequestedLanguageData: Bool
+    }
+
+    private func load() async {
+        #if !targetEnvironment(simulator)
+        // Without the language data a word is looked up without its sentence, which can give the wrong entry.
+        guard hasRequestedLanguageData else {
+            languageMessage = "Waiting for Apple's Italian language data."
+            return
+        }
+        guard Self.readsItalian else {
+            languageMessage = "Apple's Italian language data is missing, so the trial cannot start. Connect to the internet and open the app again."
+            return
+        }
+        #endif
+        languageMessage = ""
+        await wordData.load(sources.flatMap(\.highlights))
+        guard !Task.isCancelled else { return }
+        items = TrialItem.items(from: sources, enrichments: wordData.results)
+        guard !items.isEmpty else { return }
+        #if targetEnvironment(simulator)
+        // The Simulator cannot translate.
+        translationMessage = "No English in the Simulator."
+        askCount += 1
+        #else
+        if translation == nil {
+            translation = TranslationSession.Configuration(source: Locale.Language(identifier: "it"),
+                                                           target: Locale.Language(identifier: "en"))
+        } else {
+            // Runs the translation again, for highlights that are new since the last time.
+            translation?.invalidate()
+        }
+        #endif
+    }
+
+    /// Whether the language tools can read an invented Italian sentence.
+    private static var readsItalian: Bool {
+        let sentence = "Lei mi diede la colpa di tutto."
+        return AppleLanguageTools().readings(in: sentence, range: sentence.startIndex..<sentence.endIndex)
+            .contains { $0.kind != nil }
     }
 
     private var failures: [String] {
@@ -71,16 +110,6 @@ struct SenseTrialView: View {
 
     private var report: String {
         TrialTally(items: items, answers: answers, results: results).report()
-    }
-
-    /// The first version of this screen had a flag for odd translations, which was read as "this one fits".
-    private func takeFlagsAsAnswers() {
-        let flags = Set(UserDefaults.standard.stringArray(forKey: "trialOdd") ?? [])
-        for item in items where answers[item.id] == nil {
-            let flagged = item.senses.indices.filter { flags.contains("\(item.id)|\($0)") }
-            if flagged.count == 1 { answers[item.id] = flagged[0] + 1 }
-        }
-        UserDefaults.standard.set(answers, forKey: "trialAnswers")
     }
 
     @ViewBuilder private func row(_ item: TrialItem) -> some View {
@@ -133,10 +162,11 @@ struct SenseTrialView: View {
     private func answer(_ item: TrialItem, _ sense: Int) {
         answers[item.id] = sense
         copied = false
-        UserDefaults.standard.set(answers, forKey: "trialAnswers")
+        UserDefaults.standard.set(answers, forKey: Self.answersKey)
     }
 
     private func translate(with session: TranslationSession) async {
+        translationMessage = ""
         do {
             for item in items where english[item.id] == nil {
                 var lines: [String] = []
@@ -149,7 +179,7 @@ struct SenseTrialView: View {
             translationMessage = "No English: \(error.localizedDescription)"
         }
         // The model waits for the translations, so both of its runs happen together.
-        readyToAsk = true
+        askCount += 1
     }
 
     private func askModel() async {

@@ -4,7 +4,8 @@ import FoundationModels
 
 /// A temporary trial: can Apple's on-device model choose the sense a sentence uses? Issue #62.
 nonisolated struct TrialItem: Identifiable, Hashable, Sendable {
-    /// The same for the same highlight across launches, so answers are kept.
+    /// The same across launches while the highlight and its definitions are the same, so answers are kept.
+    /// An answer is a definition's number, so other definitions make another item, without an answer.
     let id: String
     let word: String
     let lemma: String
@@ -19,10 +20,11 @@ nonisolated struct TrialItem: Identifiable, Hashable, Sendable {
             for highlight in source.highlights {
                 guard let data = enrichments[highlight], data.status == .found, let first = data.definition,
                       !data.otherSenses.isEmpty else { continue }
-                let id = "\(source.note.path)|\(highlight.text)|\(highlight.plainSentence)"
+                let senses = [first] + data.otherSenses
+                let id = ([source.note.path, highlight.text, highlight.plainSentence, data.lemma] + senses).joined(separator: "|")
                 guard seen.insert(id).inserted else { continue }
                 result.append(TrialItem(id: id, word: highlight.text, lemma: data.lemma,
-                                        sentence: highlight.plainSentence, senses: [first] + data.otherSenses))
+                                        sentence: highlight.plainSentence, senses: senses))
             }
         }
         return result
