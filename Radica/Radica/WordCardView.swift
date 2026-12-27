@@ -67,10 +67,15 @@ struct WordCardView: View {
 
     private var hint: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if word.needsDecision {
+                Text("Da decidere")
+                    .font(.callout)
+                    .foregroundStyle(Color.cardText)
+            }
             Text(word.partOfSpeechLabel)
                 .font(.callout)
                 .foregroundStyle(Color.cardSecondaryText)
-            Text(word.definition == nil ? "Tocca per i dettagli" : "Tocca per la definizione")
+            Text(word.definition == nil && word.meanings.isEmpty ? "Tocca per i dettagli" : "Tocca per la definizione")
                 .font(.callout)
                 .foregroundStyle(Color.cardSecondaryText)
                 .fixedSize(horizontal: false, vertical: true)

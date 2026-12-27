@@ -136,20 +136,7 @@ nonisolated extension Enrichment {
     }
 
     func word(id: String, examples: [WordExample]) -> Word {
-        let partOfSpeech: PartOfSpeech = switch kind {
-        case .noun: .noun
-        case .verb: .verb
-        case .adjective: .adjective
-        case .adverb: .adverb
-        case .phrase: .phrase
-        case .other, nil: .other
-        }
-        let gender: Gender? = switch self.gender {
-        case "masculine": .masculine
-        case "feminine": .feminine
-        default: nil
-        }
-        return Word(id: id, status: status, lemma: lemma, partOfSpeech: partOfSpeech, gender: gender, auxiliary: auxiliary,
+        return Word(id: id, status: status, lemma: lemma, partOfSpeech: PartOfSpeech(kind), gender: Gender(gender), auxiliary: auxiliary,
                     definition: definition, otherSenses: otherSenses, examples: examples, forms: forms, origin: origin)
     }
 }

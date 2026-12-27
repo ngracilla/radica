@@ -10,6 +10,9 @@ import SwiftUI
 /// What the cards are built from; they are looked up again when it changes.
 private struct CardsLookupRequest: Equatable {
     let sources: [Source]
+    let sourcesState: SourcesModel.State
+    let files: [WordFile]
+    let filesState: WordFilesModel.State
     let hasRequestedLanguageData: Bool
 }
 
@@ -24,6 +27,7 @@ struct ContentView: View {
     @State private var vault = VaultModel()
     @State private var sources = SourcesModel()
     @State private var cards = CardsModel()
+    @State private var wordFiles = WordFilesModel()
     @State private var showsVault: Bool
     @State private var hasOpenedVault = false
     @State private var scannedVault: URL?
@@ -93,7 +97,8 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsVault) { VaultSheet(model: vault, sources: sources) }
         .environment(\.vaultName, vault.vaultURL?.lastPathComponent)
-        .environment(\.hasRequestedLanguageData, hasRequestedLanguageData)
+        .environment(cards)
+        .environment(wordFiles)
         .task { openVault() }
         .task(id: ScanRequest(vault: vault.vaultURL, count: refreshCount)) { await scan() }
         // Words are looked up again once Apple's language data has arrived.
@@ -101,8 +106,12 @@ struct ContentView: View {
             await AppleLanguageTools.requestLanguageData()
             hasRequestedLanguageData = true
         }
-        .task(id: CardsLookupRequest(sources: sources.sources, hasRequestedLanguageData: hasRequestedLanguageData)) {
-            await cards.update(sources.sources)
+        .task(id: CardsLookupRequest(sources: sources.sources, sourcesState: sources.state, files: wordFiles.files,
+                                     filesState: wordFiles.state, hasRequestedLanguageData: hasRequestedLanguageData)) {
+            // Cards from only one of the two would soon change places.
+            guard sources.state != .idle, wordFiles.state != .loading else { return }
+            await cards.update(sources.sources, files: wordFiles.files, marksUndecided: wordFiles.state == .ready,
+                               hasLanguageData: hasRequestedLanguageData)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshCount += 1 }
@@ -134,9 +143,20 @@ struct ContentView: View {
         }
         // Keep the card in view when others are added or removed around it.
         .onChange(of: words.map(\.id)) {
+            if showChosenWord() { return }
             if let id = position.viewID(type: Word.ID.self) { position.scrollTo(id: id) }
         }
+        .onChange(of: wordFiles.wordToShow) { showChosenWord() }
         .scrollIndicators(.hidden)
+    }
+
+    /// Brings the card of a word that a sentence was moved to into view, once it is there.
+    @discardableResult
+    private func showChosenWord() -> Bool {
+        guard let id = wordFiles.wordToShow, words.contains(where: { $0.id == id }) else { return false }
+        position.scrollTo(id: id)
+        wordFiles.wordToShow = nil
+        return true
     }
 
     private var emptyScreen: some View {
@@ -192,17 +212,19 @@ struct ContentView: View {
         if url != scannedVault {
             scannedVault = url
             sources.forget()
+            wordFiles.forget()
             cards.clear()
         }
-        if let url { await sources.refresh(vault: url) }
+        guard let url else { return }
+        async let words: Void = wordFiles.refresh(vault: url)
+        await sources.refresh(vault: url)
+        await words
     }
 }
 
 extension EnvironmentValues {
     /// The vault's folder name, which the address that opens a note in Obsidian needs.
     @Entry var vaultName: String?
-    /// Whether the request for Apple's language data has finished; word lookups are redone when it does.
-    @Entry var hasRequestedLanguageData = false
 }
 
 #Preview {

@@ -40,7 +40,7 @@ struct CardsStateTests {
 
     @Test func theCardsFollowTheSources() async throws {
         let dictionary = try FixtureDictionary.make([.init(word: "gatto", kind: "noun", seenAs: [("gatto", "morphit")])])
-        let model = CardsModel(data: WordDataModel(dictionary: dictionary))
+        let model = CardsModel(dictionary: dictionary)
         await model.update([source([highlight])])
         #expect(model.words.count == 1)
         await model.update([source()])

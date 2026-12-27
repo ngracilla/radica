@@ -15,7 +15,12 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     let definition: String?
     /// The senses after the first, in the dictionary's order.
     let otherSenses: [String]
-    let examples: [WordExample]
+    /// The meanings the user chose, from the word's file.
+    var meanings: [WordMeaning] = []
+    /// The user's sentences without a chosen meaning.
+    var examples: [WordExample]
+    /// Whether to say that a sentence still needs a meaning.
+    var needsDecision = false
     let forms: [WordForm]
     let origin: String?
 
@@ -66,6 +71,20 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
     }
 }
 
+nonisolated extension Word {
+    /// The dictionary's definitions that the user has not chosen.
+    var unchosenDefinitions: [String] {
+        let chosen = Set(meanings.map(\.definition))
+        return ((definition.map { [$0] } ?? []) + otherSenses).filter { !chosen.contains(MarkdownText.oneLine($0)) }
+    }
+}
+
+/// A meaning the user chose, with their sentences.
+nonisolated struct WordMeaning: Hashable, Sendable {
+    let definition: String
+    var sentences: [WordExample]
+}
+
 nonisolated struct WordExample: Hashable, Sendable {
     let sentence: String
     let emphasizedText: String
@@ -103,4 +122,28 @@ nonisolated enum PartOfSpeech: Sendable {
 
 nonisolated enum Gender: Sendable {
     case masculine, feminine
+}
+
+nonisolated extension PartOfSpeech {
+    init(_ kind: EntryKind?) {
+        self = switch kind {
+        case .noun: .noun
+        case .verb: .verb
+        case .adjective: .adjective
+        case .adverb: .adverb
+        case .phrase: .phrase
+        case .other, nil: .other
+        }
+    }
+}
+
+nonisolated extension Gender {
+    /// Nil also for a noun with both genders.
+    init?(_ name: String?) {
+        switch name {
+        case "masculine": self = .masculine
+        case "feminine": self = .feminine
+        default: return nil
+        }
+    }
 }
