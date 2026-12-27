@@ -50,22 +50,20 @@ private struct SourceRow: View {
     }
 }
 
-/// What a source's word data is built from; it is looked up again when this changes.
-private struct LookupRequest: Equatable {
-    let highlights: [Highlight]
-    let hasRequestedLanguageData: Bool
+/// The word whose panel is open.
+private struct ShownWord: Identifiable {
+    let id: Word.ID
 }
 
 /// One source: its highlights with their sentences. It follows the model, so a rescan updates it.
 struct SourceView: View {
     let model: SourcesModel
     let sourceID: URL
-    @Environment(\.hasRequestedLanguageData) private var hasRequestedLanguageData
     let vaultName: String
+    @Environment(CardsModel.self) private var cards
 
     @State private var message = ""
-    @State private var wordData = WordDataModel()
-    @State private var shownWord: Word?
+    @State private var shownWord: ShownWord?
 
     private var source: Source? { model.sources.first { $0.id == sourceID } }
 
@@ -97,7 +95,7 @@ struct SourceView: View {
                 if source.highlights.isEmpty, source.state == .ready {
                     Text("No highlights in this note.").font(.footnote)
                 }
-                if case .dictionaryNotInstalled = wordData.state {
+                if cards.dictionaryMissing {
                     Text("The dictionary is not installed, so there is no word data.").font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(Array(source.highlights.enumerated()), id: \.offset) { _, highlight in
@@ -112,63 +110,78 @@ struct SourceView: View {
                         .contentShape(Rectangle())
                         .onTapGesture { Task { await open(source, blockID: highlight.blockID) } }
                         .accessibilityAddTraits(.isButton)
-                        wordLine(wordData.enrichment(for: highlight), of: highlight, in: source)
+                        wordLine(of: highlight, in: source)
                     }
                 }
             }
         }
-        .task(id: LookupRequest(highlights: source.highlights, hasRequestedLanguageData: hasRequestedLanguageData)) {
-            await wordData.load(source.highlights)
-        }
-        .sheet(item: $shownWord) { word in
-            WordDetailView(word: word)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(Color.cardBackground)
+        .sheet(item: $shownWord) { shown in
+            // The same word as on its card, so a choice made here or there shows in both.
+            if let word = cards.words.first(where: { $0.id == shown.id }) {
+                WordDetailView(word: word)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Color.cardBackground)
+            }
         }
         .navigationTitle(source.note.url.deletingPathExtension().lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// The dictionary form and first definition under a highlight, or a quiet line when there are none.
-    @ViewBuilder
-    private func wordLine(_ enrichment: Enrichment?, of highlight: Highlight, in source: Source) -> some View {
-        if let enrichment {
-            switch enrichment.status {
-            case .found:
-                let word = enrichment.word(id: enrichment.lemma, examples: [Self.example(of: enrichment, highlight, in: source)])
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
-                        Text(word.definition ?? "No definition in the dictionary")
-                            .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture { shownWord = word }
-                .accessibilityAddTraits(.isButton)
-            case .unconfirmed:
-                Text("\(enrichment.lemma) · Unconfirmed").font(.footnote).foregroundStyle(.secondary)
-            case .notFound:
-                Text("Couldn't find this one").font(.footnote).foregroundStyle(.secondary)
-            }
+    /// What a source's screen says about a highlight's word.
+    struct WordLine: Equatable {
+        let title: String
+        let detail: String?
+        /// The card whose panel it opens.
+        let wordID: Word.ID?
+    }
+
+    /// The word and meaning chosen for a highlight, or else the dictionary form and first definition.
+    static func line(_ enrichment: Enrichment?, place: WordCards.Place?, words: [Word]) -> WordLine? {
+        if let place, let definition = place.definition, let word = words.first(where: { $0.id == place.wordID }) {
+            return WordLine(title: formText(word.lemma, auxiliary: word.auxiliary), detail: definition, wordID: place.wordID)
+        }
+        guard let enrichment else { return nil }
+        switch enrichment.status {
+        case .found:
+            return WordLine(title: dictionaryFormText(enrichment), detail: enrichment.definition ?? "No definition in the dictionary",
+                            wordID: place?.wordID)
+        case .unconfirmed: return WordLine(title: "\(enrichment.lemma) · Unconfirmed", detail: nil, wordID: place?.wordID)
+        case .notFound: return WordLine(title: "Couldn't find this one", detail: nil, wordID: place?.wordID)
         }
     }
 
-    /// The highlight's sentence, with the way back to its source.
-    private static func example(of enrichment: Enrichment, _ highlight: Highlight, in source: Source) -> WordExample {
-        var example = enrichment.example
-        example.notePath = source.note.path
-        example.blockID = highlight.blockID
-        return example
+    @ViewBuilder
+    private func wordLine(of highlight: Highlight, in source: Source) -> some View {
+        if let line = Self.line(cards.enrichment(for: highlight), place: cards.place(of: highlight, in: source), words: cards.words) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let detail = line.detail {
+                        Text(line.title).font(.subheadline.bold())
+                        Text(detail).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    } else {
+                        Text(line.title).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                if line.wordID != nil {
+                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { shownWord = line.wordID.map(ShownWord.init) }
+            .accessibilityAddTraits(line.wordID == nil ? [] : .isButton)
+        }
     }
 
     static func dictionaryFormText(_ enrichment: Enrichment) -> String {
-        guard let auxiliary = enrichment.auxiliary, enrichment.kind == .verb else { return enrichment.lemma }
-        return "\(enrichment.lemma) · \(auxiliary.replacingOccurrences(of: ",", with: " / "))"
+        formText(enrichment.lemma, auxiliary: enrichment.kind == .verb ? enrichment.auxiliary : nil)
+    }
+
+    private static func formText(_ lemma: String, auxiliary: String?) -> String {
+        guard let auxiliary else { return lemma }
+        return "\(lemma) · \(auxiliary.replacingOccurrences(of: ",", with: " / "))"
     }
 
     private func open(_ source: Source, blockID: String? = nil) async {

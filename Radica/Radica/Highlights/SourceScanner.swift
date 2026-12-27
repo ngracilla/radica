@@ -21,6 +21,8 @@ nonisolated struct Source: Identifiable, Hashable, Sendable {
     var modified: Date? = nil
     /// True when processing would write to the note.
     var needsProcessing = false
+    /// Every block id in the note, also of paragraphs without a highlight.
+    var blockIDs: Set<String> = []
 
     var id: URL { note.url }
     var isProcessed: Bool { sourceID != nil }
@@ -52,7 +54,8 @@ nonisolated enum SourceScanner {
                     sourceID: SourceProcessing.sourceID(in: text),
                     processedAt: SourceProcessing.date(from: SourceProcessing.property("radica_processed", in: text)),
                     modified: SourceProcessor.modificationDate(of: note.url),
-                    needsProcessing: SourceProcessing.needsProcessing(analysis, in: text))
+                    needsProcessing: SourceProcessing.needsProcessing(analysis, in: text),
+                    blockIDs: SourceProcessing.blockIDs(in: text))
             } catch {
                 return Source(note: note, highlights: [], state: .unreadable(error.localizedDescription))
             }

@@ -52,10 +52,7 @@ nonisolated enum Enricher {
     }
 
     static func make(_ highlight: Highlight, outcome: HighlightOutcome, in dictionary: WordDictionary) -> Enrichment {
-        var example = WordExample(sentence: highlight.plainSentence, emphasizedText: highlight.text)
-        if let marked = highlight.plainSentenceAndRange, marked.range.lowerBound != marked.sentence.range(of: highlight.text)?.lowerBound {
-            example.emphasizedOffset = marked.sentence.distance(from: marked.sentence.startIndex, to: marked.range.lowerBound)
-        }
+        let example = WordExample(highlight)
         switch outcome {
         case .notFound:
             return Enrichment(status: .notFound, lemma: highlight.text, kind: nil, gender: nil, auxiliary: nil, definition: nil,
@@ -133,26 +130,17 @@ nonisolated enum ItalianFormLabels {
 }
 
 nonisolated extension Enrichment {
+    var name: WordName { WordName(lemma: lemma, kind: kind, gender: gender, auxiliary: auxiliary) }
+
     /// The word as the card and panel show it, with its own sentence.
     var word: Word {
         word(id: WordDictionary.normalized(lemma), examples: [example])
     }
 
     func word(id: String, examples: [WordExample]) -> Word {
-        let partOfSpeech: PartOfSpeech = switch kind {
-        case .noun: .noun
-        case .verb: .verb
-        case .adjective: .adjective
-        case .adverb: .adverb
-        case .phrase: .phrase
-        case .other, nil: .other
-        }
-        let gender: Gender? = switch self.gender {
-        case "masculine": .masculine
-        case "feminine": .feminine
-        default: nil
-        }
-        return Word(id: id, status: status, lemma: lemma, partOfSpeech: partOfSpeech, gender: gender, auxiliary: auxiliary,
+        var word = Word(id: id, status: status, lemma: lemma, partOfSpeech: PartOfSpeech(kind), gender: Gender(gender), auxiliary: auxiliary,
                     definition: definition, otherSenses: otherSenses, examples: examples, forms: forms, origin: origin)
+        word.name = name
+        return word
     }
 }

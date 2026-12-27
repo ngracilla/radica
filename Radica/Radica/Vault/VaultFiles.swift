@@ -25,12 +25,21 @@ nonisolated enum VaultFiles {
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles, .skipsPackageDescendants]
         ) else { return [] }
-        let depth = root.pathComponents.count
         return files
             .compactMap { $0 as? URL }
             .filter { $0.pathExtension.lowercased() == "md" }
-            .map { VaultNote(url: $0, path: $0.pathComponents.dropFirst(depth).joined(separator: "/")) }
+            .map { VaultNote(url: $0, path: relativePath(of: $0, in: root)) }
             .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+    }
+
+    /// The path of a file inside a folder. iOS gives the same folder with and without `/private` in front,
+    /// as in `/private/var/mobile` and `/var/mobile`, so that part is left out of both before comparing.
+    static func relativePath(of file: URL, in folder: URL) -> String {
+        func components(_ url: URL) -> ArraySlice<String> {
+            let all = url.pathComponents
+            return all.dropFirst(all.dropFirst().first == "private" ? 2 : 1)
+        }
+        return components(file).dropFirst(components(folder).count).joined(separator: "/")
     }
 
     static func read(_ url: URL) throws -> String {

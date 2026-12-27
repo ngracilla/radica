@@ -86,4 +86,10 @@ struct VaultFilesTests {
     func setsAProperty(text: String, expected: String) {
         #expect(VaultFiles.settingProperty("k", to: "2", in: text) == expected)
     }
+
+    @Test(arguments: ["/var/mobile/Vault", "/private/var/mobile/Vault"], ["/var/mobile/Vault", "/private/var/mobile/Vault"])
+    func aPathInTheVaultDoesNotDependOnPrivate(folder: String, root: String) {
+        let file = URL(filePath: folder + "/sources/Prova.md")
+        #expect(VaultFiles.relativePath(of: file, in: URL(filePath: root, directoryHint: .isDirectory)) == "sources/Prova.md")
+    }
 }

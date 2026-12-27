@@ -2,7 +2,7 @@
 
 What Radica stores, where, and how the parts refer to each other. Items marked **(proposed)** have not been confirmed. Open questions are listed at the end.
 
-Only the handling of source contexts is built today. Word files, the queue for new senses, reviews and levels are planned.
+The handling of source contexts and a first version of word files are built today. The full word files, the queue for new senses, reviews and levels are planned.
 
 A **highlighted sense** is a meaning that came from your own reading. A word's **other senses** are the rest that the dictionary lists.
 
@@ -91,7 +91,7 @@ flowchart TD
     J --> O
 ```
 
-Today Radica does the steps up to adding its ids, and only for paragraphs. The rest is planned.
+Today Radica does the steps up to adding its ids, and only for paragraphs. You then choose each meaning yourself, as the first version of word files describes. The rest is planned.
 
 A sentence that matches an already highlighted sense is added without asking you. If the match is wrong, you can move the sentence to another sense when it appears in review **(proposed)**. An archived word that you highlight again moves back to `words/` first.
 
@@ -141,9 +141,9 @@ A highlight is identified by the source id, the place in the source context, the
 
 The planned rows are Issue #57 Spec: block ids for highlights in lists, quotes and tables. Radica writes these ids into your source contexts, only where you have highlighted something. Links made by hand in Obsidian to a list item, a quote, a table and a highlighted heading were checked on the iPhone. Links opened from Radica have not been tried.
 
-## First version of word files (planned)
+## First version of word files (built)
 
-The MVP builds a smaller word file first (Issue #105 Spec: choose a word's meaning and save it to a word file). The sections after this one describe the full version, which comes later. The first version differs in these ways:
+The MVP has a smaller word file (Issue #105 Spec: choose a word's meaning and save it to a word file). The sections after this one describe the full version, which comes later. The first version differs in these ways:
 
 - A file is created only when you choose a meaning for a sentence, not for every highlighted word. This avoids files named after a wrong lookup. A sentence without a meaning is marked in the app and is not in any file.
 - The file holds only the meanings you chose, with their sentences. Forms, origin and the dictionary's other senses stay in the app.
@@ -153,7 +153,23 @@ The MVP builds a smaller word file first (Issue #105 Spec: choose a word's meani
 - There is no queue and nothing is proposed: you choose each meaning.
 - Every word file with a meaning has a card, even when its source is gone. Highlights without a chosen meaning have cards too.
 
-The layout is in the change's design, `openspec/changes/save-chosen-meaning/design.md`.
+```markdown
+---
+radica_schema: word-schema-1
+radica_word_id: k3x9fa2m
+lemma: aggiornare
+part_of_speech: verb
+auxiliary:
+  - avere
+---
+> [!abstract]+ Esempi
+> ### Senso 1
+> Rendere qualcosa attuale, con le novità.
+>
+> - "Devo **aggiornare** il telefono stasera." [[sources/Esempi di prova#^e2bbbb|Esempi di prova]]
+```
+
+Radica finds a word's file by `lemma` and `part_of_speech`, so the file can be renamed. When you choose another meaning, a meaning left without sentences is removed only when its text is exactly one of the dictionary's definitions and nothing else is written under it. Radica never deletes a word file.
 
 ## Word files (planned)
 
