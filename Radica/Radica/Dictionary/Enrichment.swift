@@ -52,10 +52,7 @@ nonisolated enum Enricher {
     }
 
     static func make(_ highlight: Highlight, outcome: HighlightOutcome, in dictionary: WordDictionary) -> Enrichment {
-        var example = WordExample(sentence: highlight.plainSentence, emphasizedText: highlight.text)
-        if let marked = highlight.plainSentenceAndRange, marked.range.lowerBound != marked.sentence.range(of: highlight.text)?.lowerBound {
-            example.emphasizedOffset = marked.sentence.distance(from: marked.sentence.startIndex, to: marked.range.lowerBound)
-        }
+        let example = WordExample(highlight)
         switch outcome {
         case .notFound:
             return Enrichment(status: .notFound, lemma: highlight.text, kind: nil, gender: nil, auxiliary: nil, definition: nil,

@@ -74,6 +74,8 @@ nonisolated struct WordExample: Hashable, Sendable {
     /// Where the sentence was highlighted; nil for a sample.
     var notePath: String? = nil
     var blockID: String? = nil
+    /// The line of the word file it was read from; nil while no meaning is chosen.
+    var saved: SavedSentence? = nil
 
     /// The part of the sentence to emphasize.
     var emphasizedRange: Range<String.Index>? {
