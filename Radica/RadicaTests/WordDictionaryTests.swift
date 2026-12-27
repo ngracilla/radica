@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import Testing
 @testable import Radica
 
@@ -53,6 +54,20 @@ struct WordDictionaryTests {
     @Test func aMissingFileCannotBeOpened() {
         #expect(throws: (any Error).self) {
             _ = try WordDictionary(url: URL(filePath: "/nonexistent/dictionary.sqlite"))
+        }
+    }
+
+    /// A failed open once closed its connection twice, which crashed whichever test was using SQLite at that moment.
+    @Test func failedOpensDoNotDisturbOtherDatabases() {
+        DispatchQueue.concurrentPerform(iterations: 2_000) { index in
+            if index.isMultiple(of: 2) {
+                _ = try? WordDictionary(url: URL(filePath: "/nonexistent/dictionary.sqlite"))
+            } else {
+                var database: OpaquePointer?
+                #expect(sqlite3_open(":memory:", &database) == SQLITE_OK)
+                #expect(sqlite3_exec(database, "CREATE TABLE t (a); INSERT INTO t VALUES (1);", nil, nil, nil) == SQLITE_OK)
+                #expect(sqlite3_close(database) == SQLITE_OK)
+            }
         }
     }
 }
