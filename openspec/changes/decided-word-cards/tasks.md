@@ -17,7 +17,7 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 4. On the iPhone
 
-- [ ] 4.1 (you) Open the vault screen, tap a word under "Needs a meaning" and choose its meaning: the panel shows it, the word moves to "Words", and it has a card when you close the vault screen
+- [x] 4.1 (you) Open the vault screen, tap a word under "Needs a meaning" and choose its meaning: the panel shows it, the word moves to "Words", and it has a card when you close the vault screen
 
 ## 5. Finish
 
