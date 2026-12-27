@@ -126,7 +126,7 @@ struct WordDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(Array(meaning.sentences.enumerated()), id: \.offset) { _, example in
-                    sentence(example, action: "Cambia significato")
+                    sentence(example)
                 }
             }
             if !word.examples.isEmpty {
@@ -134,7 +134,7 @@ struct WordDetailView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     caption(word.needsDecision ? "Da decidere" : "Le tue frasi")
                     ForEach(Array(word.examples.enumerated()), id: \.offset) { _, example in
-                        sentence(example, action: "Scegli il significato")
+                        sentence(example)
                     }
                 }
             }
@@ -155,16 +155,31 @@ struct WordDetailView: View {
         }
     }
 
-    private func sentence(_ example: WordExample, action: String) -> some View {
+    private func sentence(_ example: WordExample) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ExampleText.text(example, size: 22, textSize: textSize)
                 .font(AppFont.serif(size: 22, relativeTo: .body))
                 .fixedSize(horizontal: false, vertical: true)
             if word.name != nil, files != nil {
-                Button("\(action) ›") { choose(example) }
-                    .font(.callout)
+                if example.saved == nil {
+                    // The main thing to do here, so it stands out from the links.
+                    Button { choose(example) } label: {
+                        Text("Scegli il significato")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(Color.cardBackground)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 8)
+                            .frame(minHeight: 44)
+                            .background(Color.cardText, in: Capsule())
+                    }
                     .buttonStyle(.plain)
-                    .frame(minHeight: 44)
+                    .padding(.top, 12)
+                } else {
+                    Button("Cambia significato ›") { choose(example) }
+                        .font(.callout)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+                }
             }
             if let path = example.notePath {
                 Button("Apri la fonte ›") { open(path, blockID: example.blockID) }
