@@ -43,8 +43,8 @@ nonisolated final class WordDictionary: @unchecked Sendable {
 
     init(url: URL) throws {
         // Serialized mode, so one connection can be used from background tasks.
+        // When opening fails, `deinit` still runs and closes the connection. Closing it here too would free it twice.
         guard sqlite3_open_v2(url.path, &database, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
-            sqlite3_close(database)
             throw CocoaError(.fileReadCorruptFile)
         }
     }

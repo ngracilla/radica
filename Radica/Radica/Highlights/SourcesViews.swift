@@ -50,10 +50,17 @@ private struct SourceRow: View {
     }
 }
 
+/// What a source's word data is built from; it is looked up again when this changes.
+private struct LookupRequest: Equatable {
+    let highlights: [Highlight]
+    let hasRequestedLanguageData: Bool
+}
+
 /// One source: its highlights with their sentences. It follows the model, so a rescan updates it.
 struct SourceView: View {
     let model: SourcesModel
     let sourceID: URL
+    @Environment(\.hasRequestedLanguageData) private var hasRequestedLanguageData
     let vaultName: String
 
     @State private var message = ""
@@ -110,7 +117,9 @@ struct SourceView: View {
                 }
             }
         }
-        .task(id: source.highlights) { await wordData.load(source.highlights) }
+        .task(id: LookupRequest(highlights: source.highlights, hasRequestedLanguageData: hasRequestedLanguageData)) {
+            await wordData.load(source.highlights)
+        }
         .sheet(item: $shownWord) { word in
             WordDetailView(word: word)
                 .presentationDetents([.large])
@@ -128,20 +137,19 @@ struct SourceView: View {
             switch enrichment.status {
             case .found:
                 let word = enrichment.word(id: enrichment.lemma, examples: [Self.example(of: enrichment, highlight, in: source)])
-                if let definition = word.definition {
-                    HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
-                                Text(definition).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                        }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture { shownWord = word }
-                    .accessibilityAddTraits(.isButton)
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Self.dictionaryFormText(enrichment)).font(.subheadline.bold())
+                        Text(word.definition ?? "No definition in the dictionary")
+                            .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { shownWord = word }
+                .accessibilityAddTraits(.isButton)
             case .unconfirmed:
                 Text("\(enrichment.lemma) · Unconfirmed").font(.footnote).foregroundStyle(.secondary)
             case .notFound:

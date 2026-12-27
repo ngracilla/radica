@@ -106,6 +106,49 @@ struct EnrichmentTests {
         #expect(!result.hasDefinition)
     }
 
+    @Test func anEntryWithoutADefinitionKeepsItsOtherData() throws {
+        let dictionary = try FixtureDictionary.make([
+            .init(word: "stimpare", kind: "verb", senses: [], forms: [("present-1s", "stimpo")]),
+        ])
+        let result = Enricher.make(highlight("stimpo", "==stimpo=="),
+                                   outcome: PhraseResolver.resolve(text: "stimpo", readings: [word("stimpo")], in: dictionary),
+                                   in: dictionary)
+        #expect(result.status == .found)
+        #expect(result.lemma == "stimpare")
+        #expect(result.definition == nil)
+        #expect(!result.forms.isEmpty)
+        #expect(result.sources[.definition] == nil)
+        #expect(result.word.partOfSpeech == .verb)
+    }
+
+    @Test func aReflexiveEntryWithoutADefinitionGivesWayToTheDefinedVerb() throws {
+        let dictionary = try FixtureDictionary.make([
+            .init(word: "lavare", kind: "verb", senses: ["pulire con acqua"]),
+            .init(word: "lavarsi", kind: "verb", senses: []),
+        ])
+        let result = Enricher.make(highlight("lavarsi", "==lavarsi=="),
+                                   outcome: PhraseResolver.resolve(text: "lavarsi", readings: [word("lavarsi")], in: dictionary),
+                                   in: dictionary)
+        #expect(result.lemma == "lavarsi")
+        #expect(result.definition == "pulire con acqua")
+    }
+
+    @Test func aProposedReflexiveEntryWithoutADefinitionGivesWayToTheDefinedVerb() throws {
+        let dictionary = try FixtureDictionary.make([
+            .init(word: "lavare", kind: "verb", senses: ["pulire con acqua"], seenAs: [("lavo", "morphit")]),
+            .init(word: "lavarsi", kind: "verb", senses: []),
+        ])
+        for (text, readings) in [("mi lavo", [word("mi"), word("lavo", "lavarsi", .verb)]),
+                                 ("lavo", [word("lavo", "lavarsi", .verb)])] {
+            let result = Enricher.make(highlight(text, "==\(text)=="),
+                                       outcome: PhraseResolver.resolve(text: text, readings: readings, in: dictionary),
+                                       in: dictionary)
+            #expect(result.lemma == "lavarsi")
+            #expect(result.definition == "pulire con acqua")
+            #expect(result.auxiliary == "essere")
+        }
+    }
+
     @Test func aHighlightNotFoundKeepsItsTextAndSentence() throws {
         let result = try enrich(highlight("xyzzy", "Ecco ==xyzzy== qui."), [word("xyzzy")])
         #expect(result.status == .notFound)

@@ -39,7 +39,28 @@ To build the file, run from the repository root (needs Python 3 and about 100 MB
 
     python3 scripts/build-dictionary.py
 
-It writes `Radica/Radica/Dictionary/dictionary.sqlite`, which Xcode includes in the app. Without the file the app still builds and runs, lists your highlights, and says the dictionary is not installed.
+It writes `Radica/Radica/Dictionary/dictionary.sqlite`, which Xcode includes in the app. Without the file the app still builds and runs, lists your highlights, and says the dictionary is not installed. Build it again after the script changes.
+
+A word that Wiktionary lists without a definition is kept, and the app says it has no definition.
+
+### Checking the dictionary
+
+The script has tests of its own, built from a few invented entries:
+
+    python3 -m unittest discover -s scripts
+
+After building the dictionary, check it:
+
+    python3 scripts/check-dictionary.py
+
+This checks a few named words, then measures how often the right entry is listed, and listed first, for the words of two annotated Italian texts. It fails if a figure falls below the lowest accepted one, which is written in the script. The first run downloads the texts into `scripts/.cache`:
+
+| Text | Licence |
+| --- | --- |
+| [UD Italian ISDT](https://github.com/UniversalDependencies/UD_Italian-ISDT) | CC BY-NC-SA 3.0, non-commercial |
+| [UD Italian PUD](https://github.com/UniversalDependencies/UD_Italian-PUD) | CC BY-SA 3.0 |
+
+They are used only for measuring. Neither is part of the app or stored in Git.
 
 ## Requirements
 
