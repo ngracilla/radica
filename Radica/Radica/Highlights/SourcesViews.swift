@@ -50,11 +50,6 @@ private struct SourceRow: View {
     }
 }
 
-/// The word whose panel is open.
-private struct ShownWord: Identifiable {
-    let id: Word.ID
-}
-
 /// One source: its highlights with their sentences. It follows the model, so a rescan updates it.
 struct SourceView: View {
     let model: SourcesModel
@@ -115,15 +110,7 @@ struct SourceView: View {
                 }
             }
         }
-        .sheet(item: $shownWord) { shown in
-            // The same word as on its card, so a choice made here or there shows in both.
-            if let word = cards.words.first(where: { $0.id == shown.id }) {
-                WordDetailView(word: word)
-                    .presentationDetents([.large])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(Color.cardBackground)
-            }
-        }
+        .wordPanel($shownWord, in: cards)
         .navigationTitle(source.note.url.deletingPathExtension().lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -132,7 +119,7 @@ struct SourceView: View {
     struct WordLine: Equatable {
         let title: String
         let detail: String?
-        /// The card whose panel it opens.
+        /// The word whose panel it opens.
         let wordID: Word.ID?
     }
 

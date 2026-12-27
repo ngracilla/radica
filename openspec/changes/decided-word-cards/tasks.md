@@ -7,8 +7,8 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 2. Vault screen
 
-- [ ] 2.1 (agent) Show "Needs a meaning" before Sources and "Words" in place of Notes, with rows that open the word's panel, and the progress, downloading and empty texts; verify unit tests cover which text or list is shown, and check Simulator screenshots with undecided and decided words, with nothing to decide, and at the largest text size
-- [ ] 2.2 (agent) Keep the panel open when a choice made from the first list moves the word to Words; verify a unit test covers finding the word before and after the choice
+- [x] 2.1 (agent) Show "Needs a meaning" before Sources and "Words" in place of Notes, with rows that open the word's panel, and the progress, downloading and empty texts; verify unit tests cover which text or list is shown, and check Simulator screenshots with undecided and decided words, with nothing to decide, and at the largest text size
+- [x] 2.2 (agent) Keep the panel open when a choice made from the first list moves the word to Words; verify a unit test covers finding the word before and after the choice
 - [ ] 2.3 (agent) Remove the note list, the note editor and the code and tests only they use; verify a search finds no use of the removed names, and the build and unit tests pass
 
 ## 3. Documents

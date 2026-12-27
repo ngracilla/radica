@@ -117,7 +117,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshCount += 1 }
         }
-        // A note edited from the vault sheet is picked up when the sheet closes.
+        // Changes made in the vault since the last scan are picked up when the vault screen opens and closes.
         .onChange(of: showsVault) { refreshCount += 1 }
         .preferredColorScheme(.dark)
     }
