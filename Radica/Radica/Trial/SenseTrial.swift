@@ -120,7 +120,7 @@ nonisolated struct TrialTally: Equatable {
     }
 
     /// Counts only, so the text can be posted in public.
-    func report(oddTranslations: Int, translations: Int) -> String {
+    func report() -> String {
         """
         Judged: \(judged)
         First sense right: \(firstRight)/\(judged)
@@ -128,7 +128,6 @@ nonisolated struct TrialTally: Equatable {
         Model, Italian and English: \(bothRight)/\(bothRun)
         None fits: \(noneFits); model said so: \(italianNoneRight) (Italian), \(bothNoneRight) (both)
         Average seconds for a choice: \(runs == 0 ? "-" : String(format: "%.1f", seconds / Double(runs)))
-        Odd translations: \(oddTranslations)/\(translations)
         """
     }
 }

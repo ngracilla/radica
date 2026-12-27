@@ -12,7 +12,6 @@ struct SenseTrialView: View {
     @State private var english: [String: [String]] = [:]
     @State private var results: [String: TrialResult] = [:]
     @State private var answers = UserDefaults.standard.dictionary(forKey: "trialAnswers") as? [String: Int] ?? [:]
-    @State private var odd = Set(UserDefaults.standard.stringArray(forKey: "trialOdd") ?? [])
     @State private var translation: TranslationSession.Configuration?
     @State private var translationMessage = ""
     @State private var readyToAsk = false
@@ -48,6 +47,7 @@ struct SenseTrialView: View {
             await wordData.load(highlights)
             items = TrialItem.items(from: sources, enrichments: wordData.results)
             guard !items.isEmpty else { return }
+            takeFlagsAsAnswers()
             #if targetEnvironment(simulator)
             // The Simulator cannot translate.
             translationMessage = "No English in the Simulator."
@@ -70,10 +70,17 @@ struct SenseTrialView: View {
     }
 
     private var report: String {
-        let senses = items.flatMap { item in item.senses.indices.map { "\(item.id)|\($0)" } }
-        let translated = items.reduce(0) { $0 + (english[$1.id]?.count ?? 0) }
-        return TrialTally(items: items, answers: answers, results: results)
-            .report(oddTranslations: senses.filter(odd.contains).count, translations: translated)
+        TrialTally(items: items, answers: answers, results: results).report()
+    }
+
+    /// The first version of this screen had a flag for odd translations, which was read as "this one fits".
+    private func takeFlagsAsAnswers() {
+        let flags = Set(UserDefaults.standard.stringArray(forKey: "trialOdd") ?? [])
+        for item in items where answers[item.id] == nil {
+            let flagged = item.senses.indices.filter { flags.contains("\(item.id)|\($0)") }
+            if flagged.count == 1 { answers[item.id] = flagged[0] + 1 }
+        }
+        UserDefaults.standard.set(answers, forKey: "trialAnswers")
     }
 
     @ViewBuilder private func row(_ item: TrialItem) -> some View {
@@ -82,26 +89,17 @@ struct SenseTrialView: View {
             Text("Tap the definition that fits.").font(.footnote).foregroundStyle(.secondary)
         }
         ForEach(Array(item.senses.enumerated()), id: \.offset) { index, sense in
-            HStack(alignment: .top) {
-                Button { answer(item, index + 1) } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(index + 1). \(sense)")
-                        if let line = english[item.id]?[index] {
-                            Text(line).font(.footnote).foregroundStyle(.secondary)
-                        }
-                        marks(item, index + 1)
+            Button { answer(item, index + 1) } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(index + 1). \(sense)")
+                    if let line = english[item.id]?[index] {
+                        Text(line).font(.footnote).foregroundStyle(.secondary)
                     }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                    marks(item, index + 1)
                 }
-                if english[item.id] != nil {
-                    let key = "\(item.id)|\(index)"
-                    Button { toggleOdd(key) } label: {
-                        Image(systemName: odd.contains(key) ? "flag.fill" : "flag")
-                    }
-                    .accessibilityLabel("Odd translation")
-                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .foregroundStyle(.primary)
@@ -136,12 +134,6 @@ struct SenseTrialView: View {
         answers[item.id] = sense
         copied = false
         UserDefaults.standard.set(answers, forKey: "trialAnswers")
-    }
-
-    private func toggleOdd(_ key: String) {
-        if odd.remove(key) == nil { odd.insert(key) }
-        copied = false
-        UserDefaults.standard.set(Array(odd), forKey: "trialOdd")
     }
 
     private func translate(with session: TranslationSession) async {
