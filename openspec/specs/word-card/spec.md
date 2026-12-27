@@ -18,7 +18,7 @@ Each card SHALL show one word: its lemma in lowercase (except where Italian spel
 - **THEN** the other content is shown with no placeholder or empty space for the pronunciation
 
 #### Scenario: Undecided word
-- **WHEN** a word has a sentence without a chosen meaning
+- **WHEN** a word has a chosen meaning for one sentence and none for another
 - **THEN** its card is marked "Da decidere"
 
 #### Scenario: Decided word
@@ -65,24 +65,28 @@ The user SHALL be able to swipe horizontally to the next and previous word. Exac
 - **WHEN** the user swipes left on the last card
 - **THEN** the last card stays in view
 
-### Requirement: Cards show the user's highlighted words
-The app SHALL show a card for each word whose file in `words` holds a chosen meaning, whether or not it is still highlighted, and for each word highlighted in the notes in the vault's `sources` folder. A highlight with a chosen meaning SHALL be on the card of the word it was saved under; any other highlight SHALL be on the card of the word it was looked up as. Highlights that lead to the same dictionary word with the same part of speech SHALL share one card. Words from the most recently changed sources SHALL come first, and words that are no longer highlighted SHALL come last. The words SHALL be available offline for notes that are on the device.
+### Requirement: Cards show the decided words
+The app SHALL show a card for each word whose file in `words` holds a chosen meaning, whether or not it is still highlighted, and for no other word. A highlight with a chosen meaning SHALL be on the card of the word it was saved under; any other highlight SHALL belong to the word it was looked up as, and SHALL be shown in that word's panel. Highlights that lead to the same dictionary word with the same part of speech SHALL belong to one word. Words from the most recently changed sources SHALL come first, and words that are no longer highlighted SHALL come last. The words SHALL be available offline for notes that are on the device.
 
 #### Scenario: Two forms of one verb
-- **WHEN** "aggiorno" is highlighted in one source and "aggiornare" in another
-- **THEN** there is one card for "aggiornare"
+- **WHEN** "aggiorno" is highlighted in one source and "aggiornare" in another, and a meaning is chosen for one of them
+- **THEN** there is one card for "aggiornare", and its panel shows both sentences
 
 #### Scenario: Same spelling, different part of speech
-- **WHEN** highlights lead to a verb and to a noun with the same lemma
+- **WHEN** a verb and a noun with the same lemma each have a chosen meaning
 - **THEN** there are two cards
 
 #### Scenario: New highlight
 - **WHEN** a word is highlighted in Obsidian and the user returns to the app
-- **THEN** its card appears, and the card that was in view stays in view
+- **THEN** it has no card until a meaning is chosen, and the card that was in view stays in view
+
+#### Scenario: First meaning chosen
+- **WHEN** the user chooses the first meaning for a word
+- **THEN** the word has a card
 
 #### Scenario: Word corrected
-- **WHEN** the user saves the only sentence of a card under another word, and the first word has no meaning left in a file
-- **THEN** the first card is gone and the other word's card is in view
+- **WHEN** the user saves the only sentence of a word under another word, and the first word has no meaning left in a file
+- **THEN** the first word has no card, and the other word's card is in view when the user is back at the cards
 
 #### Scenario: Source deleted
 - **WHEN** a word has a chosen meaning and its source is deleted from `sources`
@@ -94,21 +98,21 @@ The app SHALL show a card for each word whose file in `words` holds a chosen mea
 
 #### Scenario: Word file deleted, word still highlighted
 - **WHEN** the user deletes a word's file in Obsidian and its highlight is still in `sources`
-- **THEN** the word has a card marked "Da decidere"
+- **THEN** the word has no card, and needs a meaning again
 
 #### Scenario: Word file deleted, highlight gone
 - **WHEN** the user deletes a word's file and nothing in `sources` highlights it
 - **THEN** the word has no card
 
-### Requirement: Words without a definition have a card
-A highlight that is a phrase the dictionary does not list, or that the dictionary cannot find, SHALL have a card showing its text.
+### Requirement: Words without a definition can have a card
+A highlight that is a phrase the dictionary does not list, or that the dictionary cannot find, SHALL have a card showing its text once the user has written a meaning for it.
 
 #### Scenario: Unlisted phrase
-- **WHEN** a highlighted phrase is not in the dictionary
-- **THEN** there is a card with the phrase, and its panel says the dictionary does not have it
+- **WHEN** a highlighted phrase is not in the dictionary and the user writes a meaning for it
+- **THEN** there is a card with the phrase, and its panel shows the meaning and says the dictionary does not have it
 
 ### Requirement: The screen explains why there are no cards
-When there are no cards, the app SHALL say why and what to do: no vault is chosen or it cannot be opened, the vault has no `sources` folder, the sources have no highlights, notes are still downloading, notes could not be read, or the app has no dictionary. While words are being looked up for the first time, the app SHALL show that it is working.
+When there are no cards, the app SHALL say why and what to do: no vault is chosen or it cannot be opened, the vault has no `sources` folder, the sources have no highlights, the highlighted words still need a meaning, notes are still downloading, notes could not be read, or the app has no dictionary. While words are being looked up for the first time, the app SHALL show that it is working.
 
 #### Scenario: First launch
 - **WHEN** no vault has been chosen
@@ -117,6 +121,10 @@ When there are no cards, the app SHALL say why and what to do: no vault is chose
 #### Scenario: No highlights
 - **WHEN** the vault's sources have no highlights
 - **THEN** the screen says to highlight a word in a page saved to `sources`
+
+#### Scenario: Words waiting for a meaning
+- **WHEN** no word has a chosen meaning and some highlighted words need one
+- **THEN** the screen says how many words need a meaning and offers to open the vault screen, where they are listed
 
 #### Scenario: Notes cannot be read
 - **WHEN** there are no cards and a note in `sources` could not be read
