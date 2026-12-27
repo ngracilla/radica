@@ -2,8 +2,8 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 1. Cards
 
-- [ ] 1.1 (agent) Derive the decided words and the words to decide from the deck, and record when a lookup has finished; verify unit tests cover a word with no, some and all sentences decided, a phrase the dictionary does not have, a saved word that is no longer highlighted, a deleted word file, word files not read yet, the order of both lists, and a forgotten vault
-- [ ] 1.2 (agent) Show only decided words as cards, and say on the main screen how many words need a meaning, with a button to the vault screen; verify unit tests cover the new state and its place among the other reasons, and check a Simulator screenshot
+- [x] 1.1 (agent) Derive the decided words and the words to decide from the deck, and record when a lookup has finished; verify unit tests cover a word with no, some and all sentences decided, a phrase the dictionary does not have, a saved word that is no longer highlighted, a deleted word file, word files not read yet, the order of both lists, and a forgotten vault
+- [x] 1.2 (agent) Show only decided words as cards, and say on the main screen how many words need a meaning, with a button to the vault screen; verify unit tests cover the new state and its place among the other reasons, and check a Simulator screenshot
 
 ## 2. Vault screen
 

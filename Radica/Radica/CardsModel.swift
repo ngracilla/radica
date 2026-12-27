@@ -13,16 +13,18 @@ nonisolated enum CardsState: Equatable {
     case unreadable(String)
     case noDictionary
     case noHighlights
+    /// No word has a chosen meaning, and this many need one.
+    case wordsToDecide(Int)
 
     @MainActor
     static func of(vault: VaultModel.State, sourcesState: SourcesModel.State, sources: [Source],
-                   wordFiles: WordFilesModel.State = .ready, hasWords: Bool, dictionaryMissing: Bool) -> CardsState {
+                   wordFiles: WordFilesModel.State = .ready, hasCards: Bool, toDecide: Int = 0, dictionaryMissing: Bool) -> CardsState {
         switch vault {
         case .none: return .noVault
         case .unavailable(let reason): return .vaultUnavailable(reason)
         case .open: break
         }
-        if hasWords { return .cards }
+        if hasCards { return .cards }
         // Saved words have cards too, so it is not known yet that there are none.
         switch wordFiles {
         case .loading: return .lookingUp
@@ -30,6 +32,7 @@ nonisolated enum CardsState: Equatable {
         case .unreadable(let name): return .unreadable(name)
         case .ready: break
         }
+        if toDecide > 0 { return .wordsToDecide(toDecide) }
         switch sourcesState {
         case .idle: return .lookingUp
         case .noSourcesFolder: return .noSourcesFolder
@@ -48,10 +51,14 @@ nonisolated enum CardsState: Equatable {
     }
 }
 
-/// The cards for the word files and the highlights in the sources. They change only when a whole lookup has finished.
+/// The words for the word files and the highlights in the sources. They change only when a whole lookup has finished.
 @Observable
 final class CardsModel {
     private(set) var deck = WordCards.Deck()
+    /// Whether a lookup has finished for the open vault.
+    private(set) var isLoaded = false
+    /// Whether the deck was built with every word file read, so that it says which words need a meaning.
+    private(set) var knowsUndecided = false
     private let data: WordDataModel
     private let dictionary: WordDictionary?
     /// What the lookup results are for, so that a saved choice does not look every highlight up again.
@@ -67,7 +74,11 @@ final class CardsModel {
         data = WordDataModel(dictionary: dictionary)
     }
 
+    /// Every word, with a card or not.
     var words: [Word] { deck.words }
+
+    /// A word in the deck, whichever list it is in, so that an open panel keeps its word when a choice is saved.
+    func word(_ id: Word.ID) -> Word? { deck.words.first { $0.id == id } }
 
     var dictionaryMissing: Bool { dictionary == nil }
 
@@ -96,9 +107,13 @@ final class CardsModel {
         }.value
         guard !Task.isCancelled else { return }
         self.deck = deck
+        isLoaded = true
+        knowsUndecided = marksUndecided
     }
 
     func clear() {
         deck = WordCards.Deck()
+        isLoaded = false
+        knowsUndecided = false
     }
 }

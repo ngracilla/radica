@@ -36,6 +36,40 @@ struct WordDeckTests {
         #expect(all.map(\.id) == deck([highlight], []).words.map(\.id))
     }
 
+    @Test func onlyWordsWithAMeaningHaveACard() {
+        let file = WordFixture.file(cat, [("Uno.", [saved])])
+        func lists(_ deck: WordCards.Deck) -> [[String]] { [deck.toDecide.map(\.lemma), deck.decided.map(\.lemma)] }
+        #expect(lists(deck([highlight, second], [])) == [["gatto"], []])
+        #expect(lists(deck([highlight, second], [file])) == [["gatto"], ["gatto"]])
+        #expect(lists(deck([highlight], [file])) == [[], ["gatto"]])
+        // Saved and no longer highlighted.
+        #expect(lists(deck([], [file])) == [[], ["gatto"]])
+        // Some word files have not been read.
+        #expect(lists(deck([highlight, second], [file], marksUndecided: false)) == [[], ["gatto"]])
+    }
+
+    @Test func aPhraseTheDictionaryDoesNotHaveCanBeDecided() {
+        let phrase = WordFixture.highlight("fare il gatto", "Vuole ==fare il gatto==.")
+        let source = WordFixture.source([phrase])
+        let found = [phrase: enrichment(phrase, "fare il gatto", .phrase, .unconfirmed)]
+        #expect(WordCards.deck([source], enrichments: found).toDecide.map(\.lemma) == ["fare il gatto"])
+        let file = WordFixture.file(WordName(lemma: "fare il gatto", kind: .phrase),
+                                    [("Mio.", [WordFixture.sentence("Vuole fare il gatto.", "fare il gatto")])])
+        let decided = WordCards.deck([source], enrichments: found, files: [file])
+        #expect(decided.toDecide.isEmpty)
+        #expect(decided.decided.map(\.status) == [.unconfirmed])
+    }
+
+    @Test func wordsToDecideFollowTheNewestSource() {
+        func source(_ highlight: Highlight, _ name: String, _ changed: TimeInterval) -> Source {
+            Source(note: VaultNote(url: URL(filePath: "/v/sources/\(name).md"), path: "sources/\(name).md"),
+                   highlights: [highlight], state: .ready, modified: Date(timeIntervalSince1970: changed))
+        }
+        let deck = WordCards.deck([source(highlight, "A", 1), source(second, "B", 9)],
+                                  enrichments: [highlight: enrichment(highlight, "vecchio"), second: enrichment(second, "nuovo")])
+        #expect(deck.toDecide.map(\.lemma) == ["nuovo", "vecchio"])
+    }
+
     @Test func aWordHighlightedTwiceInASentenceIsDecidedTwice() {
         let text = "Un ==gatto== e un ==gatto==."
         let one = WordFixture.highlight("gatto", text, block: "p1")
@@ -202,7 +236,8 @@ struct WordFilesModelTests {
         _ = await app.files.choose("Felino.", for: word.examples[0], of: word, as: noun)
         try FileManager.default.removeItem(at: vault.appending(path: "words/gatto.md"))
         await app.reload()
-        #expect(app.cards.words.map(\.needsDecision) == [true])
+        #expect(app.cards.deck.toDecide.map(\.lemma) == ["gatto"])
+        #expect(app.cards.deck.decided.isEmpty)
     }
 
     @Test func aSavedWordHasACardWithoutTheDictionaryOrSources() async throws {
@@ -210,7 +245,7 @@ struct WordFilesModelTests {
         try WordFileStore.save(WordChoice(sentence: WordFixture.sentence("Il gatto dorme.", "gatto"), definition: "Felino.", name: noun), in: vault)
         let app = await launch(vault, dictionary: nil)
         #expect(app.cards.words.map(\.lemma) == ["gatto"])
-        #expect(CardsState.of(vault: .open(vault), sourcesState: .noSourcesFolder, sources: [], hasWords: !app.cards.words.isEmpty,
+        #expect(CardsState.of(vault: .open(vault), sourcesState: .noSourcesFolder, sources: [], hasCards: !app.cards.deck.decided.isEmpty,
                               dictionaryMissing: app.cards.dictionaryMissing) == .cards)
     }
 
