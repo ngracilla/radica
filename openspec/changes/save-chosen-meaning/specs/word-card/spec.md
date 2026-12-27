@@ -20,7 +20,7 @@ Each card SHALL show one word: its lemma in lowercase (except where Italian spel
 - **THEN** its card has no mark
 
 ### Requirement: Cards show the user's highlighted words
-The app SHALL show a card for each word highlighted in the notes in the vault's `sources` folder. A highlight with a chosen meaning SHALL be on the card of the word it was saved under; any other highlight SHALL be on the card of the word it was looked up as. Highlights that lead to the same dictionary word with the same part of speech SHALL share one card. Words from the most recently changed sources SHALL come first. The words SHALL be available offline for notes that are on the device.
+The app SHALL show a card for each word whose file in `words` holds a chosen meaning, whether or not it is still highlighted, and for each word highlighted in the notes in the vault's `sources` folder. A highlight with a chosen meaning SHALL be on the card of the word it was saved under; any other highlight SHALL be on the card of the word it was looked up as. Highlights that lead to the same dictionary word with the same part of speech SHALL share one card. Words from the most recently changed sources SHALL come first, and words that are no longer highlighted SHALL come last. The words SHALL be available offline for notes that are on the device.
 
 #### Scenario: Two forms of one verb
 - **WHEN** "aggiorno" is highlighted in one source and "aggiornare" in another
@@ -35,5 +35,21 @@ The app SHALL show a card for each word highlighted in the notes in the vault's 
 - **THEN** its card appears, and the card that was in view stays in view
 
 #### Scenario: Word corrected
-- **WHEN** the user saves the only sentence of a card under another word
+- **WHEN** the user saves the only sentence of a card under another word, and the first word has no meaning left in a file
 - **THEN** the first card is gone and the other word's card is in view
+
+#### Scenario: Page deleted
+- **WHEN** a word has a chosen meaning and its page is deleted from `sources`
+- **THEN** the word still has its card, with the meaning and sentence from its file
+
+#### Scenario: No sources
+- **WHEN** the vault has word files with meanings and no `sources` folder
+- **THEN** the cards for those words are shown
+
+#### Scenario: Word file deleted, word still highlighted
+- **WHEN** the user deletes a word's file in Obsidian and its highlight is still in `sources`
+- **THEN** the word has a card marked "Da decidere"
+
+#### Scenario: Word file deleted, highlight gone
+- **WHEN** the user deletes a word's file and nothing in `sources` highlights it
+- **THEN** the word has no card

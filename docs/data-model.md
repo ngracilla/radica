@@ -151,6 +151,7 @@ The MVP builds a smaller word file first (Issue #105 Spec: choose a word's meani
 - `radica_schema` is the plain text `word-schema-1`, because there is no schema file yet. The full version adds to these files.
 - Links give the page's path from the top of the vault, such as `[[sources/Esempi di prova#^e2bbbb|Esempi di prova]]`.
 - There is no queue and nothing is proposed: you choose each meaning.
+- Every word file with a meaning has a card, even when its page is gone. Highlights without a chosen meaning have cards too.
 
 The layout is in the change's design, `openspec/changes/save-chosen-meaning/design.md`.
 

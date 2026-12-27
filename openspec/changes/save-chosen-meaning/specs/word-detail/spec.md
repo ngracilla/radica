@@ -22,3 +22,18 @@
 #### Scenario: Nothing looks tappable that is not
 - **WHEN** sentences are shown
 - **THEN** no word in them is underlined or styled as a button or tag
+
+### Requirement: Open a sentence's source
+Each of the user's sentences SHALL offer to open its source in Obsidian, at the highlight's paragraph when Obsidian can. A sentence whose source is no longer in the vault SHALL be shown without that offer.
+
+#### Scenario: Open
+- **WHEN** the user taps "Apri la fonte" under a sentence and Obsidian is installed
+- **THEN** Obsidian opens that source
+
+#### Scenario: Obsidian cannot be opened
+- **WHEN** Obsidian cannot be opened
+- **THEN** the panel says so
+
+#### Scenario: Source deleted
+- **WHEN** the page of a saved sentence has been deleted
+- **THEN** the sentence is shown under its meaning without "Apri la fonte"

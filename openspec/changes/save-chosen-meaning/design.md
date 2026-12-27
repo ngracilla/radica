@@ -40,7 +40,9 @@ Same page and same bold text, and then the same sentence; or else the same block
 
 ### Building the cards
 
-`WordCards.build` also takes the word files. A matched highlight takes its card's key from the file's lemma and part of speech; the key format does not change, so the card in view stays in view. Forms and origin still come from the dictionary: from the highlight's own lookup when it is the same word, otherwise looked up by lemma and part of speech, using the plain verb for a reflexive one without its own entry.
+`WordCards.build` also takes the word files. The cards are never saved: they are rebuilt on each scan from the highlights, the word files and the dictionary. Every file with a meaning makes a card, and highlights without a choice add the rest. Words with no highlight left come last, the most recently changed file first. A matched highlight takes its card's key from the file's lemma and part of speech; the key format does not change, so the card in view stays in view. Forms and origin still come from the dictionary: from the highlight's own lookup when it is the same word, otherwise looked up by lemma and part of speech, using the plain verb for a reflexive one without its own entry. A card made from a file does not need the dictionary, so it is shown without forms and origin when the dictionary is missing.
+
+A saved sentence offers its source only when the linked page exists in the vault. Without that check, Obsidian would make a new empty note. Changing the choice of a sentence whose highlight is gone uses the sentence and the bold text in the file for the lookup.
 
 ### Saving
 
@@ -58,8 +60,8 @@ Same page and same bold text, and then the same sentence; or else the same block
 
 ## Risks / Trade-offs
 
-- [A sentence edited in a list, or edited in both text and block, no longer matches] → it becomes undecided again; its line stays in the word file. Issue #57 Spec: block ids for highlights in lists, quotes and tables removes most of these.
+- [A sentence edited in a list, or edited in both text and block, no longer matches] → the edited sentence is undecided, and the saved one stays under its meaning. Issue #57 Spec: block ids for highlights in lists, quotes and tables removes most of these.
 - [The user corrects `lemma` in a file, and later highlights still lead to the old form] → they are undecided on the old form's card, and the user can type the corrected form.
 - [Radica changes the layout for the full word file later] → the schema name and word id let it find and convert these files.
 - [Sentences from pages are copied into `words`] → same vault, as already planned in `docs/data-model.md`.
-- [A word whose page is deleted has no card] → its file stays in the vault and can be read in Obsidian.
+- [A saved word can be removed only by deleting its file in Obsidian, and comes back undecided while it is still highlighted] → accepted for the first version.

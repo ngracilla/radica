@@ -9,11 +9,12 @@ Radica shows the dictionary's first definition, which is not always the meaning 
 - Choosing creates or updates one file for the word in `words/`, holding the meaning, your sentence and a link to its page.
 - The choice is read back from the file, so it is there after a relaunch, and so are the edits you make to the file in Obsidian.
 - You can change a choice later.
+- Every word with a saved meaning has a card, even when its page or highlight is gone. Deleting the word file removes the saved word.
 - Cards with a sentence that still needs a meaning are marked "Da decidere".
 
 **Differs from the plan in `docs/data-model.md`:** a file is created only when you choose a meaning, so a wrong lookup does not leave a file with the wrong name. The document is updated with this plan.
 
-Not in this change: the queue and suggestions (Issue #89 Spec: queue for new senses, Issue #62 Spec: sense-selection), the full word file with sense ids, forms, origin and other senses (Issue #35 Spec: word-note-generation), block ids outside paragraphs (Issue #57 Spec: block ids for highlights in lists, quotes and tables), and showing words whose highlights are gone from `sources`.
+Not in this change: the queue and suggestions (Issue #89 Spec: queue for new senses, Issue #62 Spec: sense-selection), the full word file with sense ids, forms, origin and other senses (Issue #35 Spec: word-note-generation), and block ids outside paragraphs (Issue #57 Spec: block ids for highlights in lists, quotes and tables).
 
 ## Capabilities
 
@@ -23,8 +24,8 @@ Not in this change: the queue and suggestions (Issue #89 Spec: queue for new sen
 
 ### Modified Capabilities
 
-- `word-card`: cards follow the word you chose, and are marked while a sentence has no meaning.
-- `word-detail`: "Significati" shows your chosen meanings with their sentences, then the sentences still to decide, then the dictionary's definitions.
+- `word-card`: every word with a saved meaning has a card, cards follow the word you chose, and are marked while a sentence has no meaning.
+- `word-detail`: a sentence whose page is gone does not offer to open it, and "Significati" shows your chosen meanings with their sentences, then the sentences still to decide, then the dictionary's definitions.
 
 ## Impact
 
