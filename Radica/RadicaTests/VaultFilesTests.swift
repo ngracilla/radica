@@ -42,37 +42,16 @@ struct VaultFilesTests {
         #expect(try VaultFiles.read(url) == "first")
     }
 
-    @Test func savesAnUnchangedNote() throws {
-        let url = try note("old")
-        #expect(try VaultFiles.save("new", to: url, loaded: "old") == .saved)
-        #expect(try VaultFiles.read(url) == "new")
-    }
-
-    @Test func keepsBothWhenTheNoteChanged() throws {
-        let url = try note("theirs")
-        guard case .keptBoth(let copy) = try VaultFiles.save("mine", to: url, loaded: "old") else {
-            Issue.record("expected a copy beside the note")
-            return
-        }
-        #expect(try VaultFiles.read(url) == "theirs")
-        #expect(try VaultFiles.read(copy) == "mine")
-        #expect(copy.deletingLastPathComponent() == url.deletingLastPathComponent())
-        #expect(copy.lastPathComponent.hasPrefix("note (Radica copy "))
-    }
-
-    @Test func saveLeavesOtherNotesAlone() throws {
+    @Test func replacesOnlyANoteThatIsUnchanged() throws {
         let url = try note("old")
         let other = url.deletingLastPathComponent().appending(path: "other.md")
         try VaultFiles.create("keep", at: other)
-        _ = try VaultFiles.save("new", to: url, loaded: "old")
+        #expect(try VaultFiles.replace("new", at: url, ifStill: "old"))
+        #expect(try VaultFiles.read(url) == "new")
+        #expect(try !VaultFiles.replace("mine", at: url, ifStill: "old"))
+        #expect(try VaultFiles.read(url) == "new")
         #expect(try VaultFiles.read(other) == "keep")
         #expect(VaultFiles.notes(in: url.deletingLastPathComponent()).count == 2)
-    }
-
-    @Test func copyNamesStayApartWithinTheSameMillisecond() {
-        let url = URL(filePath: "/vault/note.md")
-        let names = Set((0..<200).map { _ in VaultFiles.copyURL(beside: url, label: "iCloud copy").lastPathComponent })
-        #expect(names.count == 200)
     }
 
     @Test(arguments: [

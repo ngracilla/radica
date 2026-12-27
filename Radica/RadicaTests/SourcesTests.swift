@@ -6,8 +6,6 @@ private struct FakeICloud: ICloudFiles {
     var notDownloaded: Set<String> = []
     func isDownloaded(_ url: URL) -> Bool { !notDownloaded.contains(url.lastPathComponent) }
     func requestDownload(of url: URL) throws {}
-    func conflictVersions(of url: URL) -> [ConflictVersion] { [] }
-    func resolve(_ versions: [ConflictVersion], of url: URL) {}
 }
 
 private func write(_ text: String, _ path: String, in vault: URL) throws {

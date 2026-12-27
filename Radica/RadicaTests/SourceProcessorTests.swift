@@ -6,8 +6,6 @@ private struct FakeICloud: ICloudFiles {
     var notDownloaded: Set<String> = []
     func isDownloaded(_ url: URL) -> Bool { !notDownloaded.contains(url.lastPathComponent) }
     func requestDownload(of url: URL) throws {}
-    func conflictVersions(of url: URL) -> [ConflictVersion] { [] }
-    func resolve(_ versions: [ConflictVersion], of url: URL) {}
 }
 
 /// Writes a note and makes it look as if it was last changed `age` seconds ago.

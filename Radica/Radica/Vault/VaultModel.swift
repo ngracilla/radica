@@ -16,7 +16,7 @@ struct UserDefaultsBookmarkStore: BookmarkStore {
     func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }
 
-/// The chosen vault folder and its notes.
+/// The chosen vault folder.
 @MainActor @Observable
 final class VaultModel {
     enum State: Equatable {
@@ -27,7 +27,6 @@ final class VaultModel {
     }
 
     private(set) var state = State.none
-    private(set) var notes: [VaultNote] = []
     private(set) var message = ""
 
     private let bookmarks: BookmarkStore
@@ -61,30 +60,8 @@ final class VaultModel {
     func forget() {
         release()
         bookmarks.clear()
-        notes = []
         state = .none
         message = ""
-    }
-
-    func refresh() async {
-        guard let url = vaultURL else { return }
-        let found = await Task.detached { VaultFiles.notes(in: url) }.value
-        // The vault may have been forgotten or replaced while the folder was being read.
-        guard vaultURL == url else { return }
-        notes = found
-    }
-
-    /// Creates an empty note at the top of the vault.
-    func createNote() async {
-        guard let vault = vaultURL else { return }
-        let url = vault.appending(path: "New note \(VaultFiles.stamp()).md")
-        do {
-            try VaultFiles.create("---\ncreated_by: radica\n---\n", at: url)
-            message = "Created \(url.lastPathComponent)."
-        } catch {
-            message = "Could not create a note: \(error.localizedDescription)"
-        }
-        await refresh()
     }
 
     private func open(_ url: URL, saveBookmark: Bool) {
@@ -103,7 +80,6 @@ final class VaultModel {
             }
         }
         state = .open(url)
-        notes = []
     }
 
     private func release() {

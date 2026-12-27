@@ -4,7 +4,7 @@ import Observation
 /// The word files in the vault, and the user's choices saved in them. The files are the only place a choice is kept.
 @Observable
 final class WordFilesModel {
-    enum State: Equatable {
+    nonisolated enum State: Equatable {
         case loading
         /// Some files are in iCloud and not on the device yet.
         case downloading

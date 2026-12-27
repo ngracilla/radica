@@ -190,8 +190,6 @@ private final class FakeICloud: ICloudFiles {
     init(notDownloaded: Set<String> = []) { self.notDownloaded = notDownloaded }
     func isDownloaded(_ url: URL) -> Bool { !notDownloaded.contains(url.lastPathComponent) }
     func requestDownload(of url: URL) throws {}
-    func conflictVersions(of url: URL) -> [ConflictVersion] { [] }
-    func resolve(_ versions: [ConflictVersion], of url: URL) {}
 }
 
 /// From a highlight in a vault to a saved file and back, without views.
