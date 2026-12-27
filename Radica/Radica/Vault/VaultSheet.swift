@@ -9,6 +9,10 @@ struct VaultSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var isPicking = false
+    #if DEBUG
+    // `-openVault YES -openTrial YES` on launch, for screenshots.
+    @State private var showsTrial = UserDefaults.standard.bool(forKey: "openTrial")
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -16,9 +20,17 @@ struct VaultSheet: View {
                 statusSection
                 if case .open(let url) = model.state {
                     SourcesSection(model: sources, vaultName: url.lastPathComponent)
+                    #if DEBUG
+                    Section("Trial") {
+                        Button("Sense trial") { showsTrial = true }
+                    }
+                    #endif
                     notesSection
                 }
             }
+            #if DEBUG
+            .navigationDestination(isPresented: $showsTrial) { SenseTrialView(sources: sources.sources) }
+            #endif
             .navigationTitle("Vault")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
