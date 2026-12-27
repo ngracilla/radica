@@ -74,7 +74,10 @@ nonisolated struct Word: Identifiable, Hashable, Sendable {
 }
 
 nonisolated extension Word {
-    /// The dictionary's definitions that the user has not chosen.
+    /// The word it comes from, when the user took its meaning from there.
+    var root: String? { name?.root }
+
+    /// The dictionary's definitions that the user has not chosen; the root's when the dictionary does not have the word.
     var unchosenDefinitions: [String] {
         let chosen = Set(meanings.map(\.definition))
         return ((definition.map { [$0] } ?? []) + otherSenses).filter { !chosen.contains(MarkdownText.oneLine($0)) }

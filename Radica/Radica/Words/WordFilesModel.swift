@@ -103,7 +103,8 @@ final class WordFilesModel {
     }
 
     /// Saves `definition` as the meaning of one of `word`'s sentences, under the word `name`.
-    func choose(_ definition: String, for example: WordExample, of word: Word, as name: WordName) async -> Outcome {
+    /// `root` is the word the definition was taken from, when that is another one.
+    func choose(_ definition: String, for example: WordExample, of word: Word, as name: WordName, root: String? = nil) async -> Outcome {
         if let reason = await checkReady() { return .failed(reason) }
         guard let vault else { return .failed("Nessun vault aperto.") }
         guard !MarkdownText.oneLine(definition).isEmpty else { return .failed("Scrivi un significato.") }
@@ -118,7 +119,7 @@ final class WordFilesModel {
         let error = await Task.detached { () -> WordFileError? in
             let known = current.flatMap { name in dictionary.map { DictionaryWords.definitions(of: name, in: $0) } } ?? []
             do {
-                try WordFileStore.save(WordChoice(sentence: sentence, definition: definition, name: name, from: from,
+                try WordFileStore.save(WordChoice(sentence: sentence, definition: definition, name: name, root: root, from: from,
                                                   fromDefinitions: known), in: vault, access: access)
                 return nil
             } catch {

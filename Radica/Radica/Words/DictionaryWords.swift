@@ -20,15 +20,25 @@ nonisolated enum DictionaryWords {
         return own
     }
 
-    /// Every definition of a word, without repeats.
+    /// Every definition of a word, without repeats: its own, or its root's when the dictionary does not have the word.
     static func definitions(of name: WordName, in dictionary: WordDictionary) -> [String] {
-        unique(entries(of: name, in: dictionary).flatMap { dictionary.senses(of: $0) })
+        var entries = entries(of: name, in: dictionary)
+        if entries.isEmpty, let root = name.root { entries = names(typed: root, in: dictionary).flatMap { Self.entries(of: $0, in: dictionary) } }
+        return unique(entries.flatMap { dictionary.senses(of: $0) })
+    }
+
+    /// The words with this dictionary form, one for each part of speech.
+    static func names(typed text: String, in dictionary: WordDictionary) -> [WordName] {
+        let names = dictionary.entries(word: text).map(name)
+        guard names.isEmpty else { return uniqueNames(names) }
+        let reflexive = WordName(lemma: text.lowercased(), kind: .verb, auxiliary: "essere")
+        return entries(of: reflexive, in: dictionary).isEmpty ? [] : [reflexive]
     }
 
     static func data(for name: WordName, in dictionary: WordDictionary) -> DictionaryData {
         let entries = entries(of: name, in: dictionary)
         return DictionaryData(
-            definitions: unique(entries.flatMap { dictionary.senses(of: $0) }),
+            definitions: definitions(of: name, in: dictionary),
             forms: entries.lazy.map { ItalianFormLabels.labelled(dictionary.forms(of: $0), kind: $0.kind) }.first { !$0.isEmpty } ?? [],
             origin: entries.lazy.compactMap(\.etymology).first { !$0.isEmpty },
             hasEntry: !entries.isEmpty)

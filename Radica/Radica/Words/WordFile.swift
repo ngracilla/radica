@@ -9,6 +9,8 @@ nonisolated struct WordName: Hashable, Sendable {
     var gender: String? = nil
     /// `avere`, `essere` or `avere,essere` for a verb.
     var auxiliary: String? = nil
+    /// The word it comes from, such as `corpo` for `corpicino`, when the user took its meaning from there.
+    var root: String? = nil
 
     /// The same for every highlight, file and card of one word.
     var key: String { Self.key(lemma: lemma, kind: kind) }
@@ -129,7 +131,7 @@ nonisolated struct WordFile: Hashable, Sendable {
         let title = note.url.deletingPathExtension().lastPathComponent
         let name = layout.name
         self.name = name.lemma.isEmpty
-            ? WordName(lemma: title, kind: name.kind, gender: name.gender, auxiliary: name.auxiliary) : name
+            ? WordName(lemma: title, kind: name.kind, gender: name.gender, auxiliary: name.auxiliary, root: name.root) : name
         self.meanings = layout.meanings
         self.modified = modified
         self.linkedPaths = linkedPaths

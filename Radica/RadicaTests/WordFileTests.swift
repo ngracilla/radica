@@ -136,6 +136,41 @@ struct WordFileTests {
         #expect(try layout(split).meanings.first?.sentences == [phone, group])
     }
 
+    // MARK: Root
+
+    private let small = WordName(lemma: "corpicino", kind: nil)
+
+    @Test(arguments: ["\n", "\r\n"])
+    func aRootIsAddedAndChangedOnItsOwnLine(ending: String) throws {
+        func text(_ root: String) -> String {
+            ("---\nradica_word_id: abc12345\nlemma: corpicino\n\(root)tags:\n  - mia\nnota: x\n---\nUna mia nota.\n\n> [!abstract]+ Esempi\n> ### Senso 1\n> Mio.\n")
+                .replacingOccurrences(of: "\n", with: ending)
+        }
+        var file = try layout(text(""))
+        #expect(file.name.root == nil)
+        file.setRoot("corpo")
+        #expect(file.text == text("root: corpo\n"))
+        #expect(file.name == WordName(lemma: "corpicino", kind: nil, root: "corpo"))
+        #expect(file.name.key == small.key)
+        #expect(file.meanings.map(\.definition) == ["Mio."])
+        file.setRoot("corpo")
+        #expect(file.text == text("root: corpo\n"))
+        // A root the user corrected, also as a list or a link.
+        for written in ["root: mano\n", "root:\n  - mano\n", "root: \"[[mano]]\"\n"] {
+            var corrected = try layout(text(written))
+            #expect(corrected.name.root == "mano")
+            corrected.setRoot("corpo")
+            #expect(corrected.text == text("root: corpo\n"))
+            #expect(corrected.meanings.map(\.definition) == ["Mio."])
+        }
+        #expect(try layout(text("root:\n")).name.root == nil)
+    }
+
+    @Test func aRootInANewFileReadsBack() throws {
+        let name = WordName(lemma: "corpicino", kind: nil, root: "sì")
+        #expect(try layout(WordFileLayout.newFile(name)).name == name)
+    }
+
     // MARK: Edits
 
     private let edited = """

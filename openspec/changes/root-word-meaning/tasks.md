@@ -2,17 +2,17 @@ Each task says who does it: (you) on the phone, (agent) the coding agent from th
 
 ## 1. Word files
 
-- [ ] 1.1 (agent) Read and write the `root` property, adding or replacing only its line; verify unit tests cover a new file, a file without a root, a changed root, a root corrected by hand, a file with Windows line endings, and that notes and other properties are unchanged
-- [ ] 1.2 (agent) Save a meaning with its root under the word that was read, and count the root's definitions as dictionary definitions when a meaning is left empty; verify unit tests cover *corpicino* with *corpo* in two sentences, one file and no file for *corpo*, and a file that changes while saving
+- [x] 1.1 (agent) Read and write the `root` property, adding or replacing only its line; verify unit tests cover a new file, a file without a root, a changed root, a root corrected by hand, a file with Windows line endings, and that notes and other properties are unchanged
+- [x] 1.2 (agent) Save a meaning with its root under the word that was read, and count the root's definitions as dictionary definitions when a meaning is left empty; verify unit tests cover *corpicino* with *corpo* in two sentences, one file and no file for *corpo*, and a file that changes while saving
 
 ## 2. Choosing
 
-- [ ] 2.1 (agent) Offer the root's definitions for every sentence of a word with a root; verify unit tests cover a second sentence, a root with two entries, and a root the dictionary does not have
-- [ ] 2.2 (agent) Change the caption for a word the dictionary does not have, and add the choice between staying on the word and moving the sentence; verify unit tests cover both results and a word the dictionary has, and check Simulator screenshots at normal and largest text size
+- [x] 2.1 (agent) Offer the root's definitions for every sentence of a word with a root; verify unit tests cover a second sentence, a root with two entries, and a root the dictionary does not have
+- [x] 2.2 (agent) Change the caption for a word the dictionary does not have, and add the choice between staying on the word and moving the sentence; verify unit tests cover both results and a word the dictionary has, and check Simulator screenshots at normal and largest text size
 
 ## 3. Word panel
 
-- [ ] 3.1 (agent) Show the root under the title and name it above its definitions; verify unit tests cover a word with and without a root, and check Simulator screenshots at normal and largest text size
+- [x] 3.1 (agent) Show the root under the title and name it above its definitions; verify unit tests cover a word with and without a root, and check Simulator screenshots at normal and largest text size
 
 ## 4. Documents
 

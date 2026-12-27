@@ -40,8 +40,8 @@ nonisolated struct WordFileLayout {
     private var lines: [Line]
     private let usesCRLF: Bool
     /// The first line after the properties.
-    private let bodyStart: Int
-    private let properties: [String: [String]]
+    private var bodyStart: Int
+    private var properties: [String: [String]]
 
     /// Nil when the text has no `radica_word_id`.
     init?(_ text: String) {
@@ -65,7 +65,13 @@ nonisolated struct WordFileLayout {
         }
         return WordName(lemma: properties["lemma"]?.first ?? "",
                         kind: properties["part_of_speech"]?.first.flatMap(EntryKind.init(rawValue:)),
-                        gender: list("gender"), auxiliary: list("auxiliary"))
+                        gender: list("gender"), auxiliary: list("auxiliary"), root: root)
+    }
+
+    /// The user may have made it a link to the word's file.
+    private var root: String? {
+        let root = MarkdownText.oneLine((properties["root"]?.first ?? "").replacing(/[\[\]]/, with: ""))
+        return root.isEmpty ? nil : root
     }
 
     var meanings: [SavedMeaning] {
@@ -77,6 +83,7 @@ nonisolated struct WordFileLayout {
     /// The text of a new file, with no meanings yet.
     static func newFile(_ name: WordName, id: String = randomID()) -> String {
         var lines = ["---", "radica_schema: \(schema)", "\(idKey): \(id)", "lemma: \(yaml(name.lemma))"]
+        if let root = name.root { lines.append("root: \(yaml(root))") }
         if let kind = name.kind { lines.append("part_of_speech: \(kind.rawValue)") }
         if name.kind == .noun, let gender = name.gender {
             lines.append("gender: \(gender.replacingOccurrences(of: ",", with: ", "))")
@@ -91,6 +98,22 @@ nonisolated struct WordFileLayout {
     static func randomID() -> String {
         let characters = Array("abcdefghijklmnopqrstuvwxyz0123456789")
         return String((0..<8).map { _ in characters.randomElement() ?? "a" })
+    }
+
+    /// Records the word this one comes from, in place of an earlier one.
+    mutating func setRoot(_ root: String) {
+        guard self.root != root else { return }
+        let end = bodyStart - 1
+        // A property's own line, and the lines of its list.
+        func range(of key: String) -> Range<Int>? {
+            guard let start = (1..<end).first(where: { lines[$0].raw.hasPrefix(key + ":") }) else { return nil }
+            let next = (start + 1..<end).first { !(lines[$0].raw.first?.isWhitespace == true || lines[$0].raw.hasPrefix("- ")) }
+            return start..<(next ?? end)
+        }
+        let place = range(of: "root") ?? range(of: "lemma").map { $0.upperBound..<$0.upperBound } ?? end..<end
+        lines.replaceSubrange(place, with: [Line(raw: "root: \(Self.yaml(root))")])
+        bodyStart += 1 - place.count
+        properties["root"] = [root]
     }
 
     /// Adds a sentence under the meaning with this definition, which is added when the file does not have it.
