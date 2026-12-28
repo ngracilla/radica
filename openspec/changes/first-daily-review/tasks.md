@@ -2,8 +2,8 @@ Each task says who does it: (you) in Xcode or on the phone, (agent) the coding a
 
 ## 1. The package
 
-- [ ] 1.1 (you) In Xcode, choose File > Add Package Dependencies, enter `https://github.com/open-spaced-repetition/swift-fsrs`, set the rule to Exact Version 6.0.0, and add the product FSRS to the target Radica; verify FSRS is listed under Frameworks, Libraries, and Embedded Content
-- [ ] 1.2 (agent) Commit the project file and `Package.resolved`; verify the version is exactly 6.0.0 and the build and unit tests pass
+- [x] 1.1 (you) In Xcode, choose File > Add Package Dependencies, enter `https://github.com/open-spaced-repetition/swift-fsrs`, set the rule to Exact Version 6.0.0, and add the product FSRS to the target Radica; verify FSRS is listed under Frameworks, Libraries, and Embedded Content
+- [x] 1.2 (agent) Commit the project file and `Package.resolved`; verify the version is exactly 6.0.0 and the build and unit tests pass
 
 ## 2. History and schedule
 
