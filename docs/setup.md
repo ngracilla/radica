@@ -85,6 +85,10 @@ xcodebuild test -project Radica/Radica.xcodeproj -scheme Radica -destination 'pl
 
 To run on your own iPhone, open `Radica/Radica.xcodeproj` in Xcode and choose your signing team. You may also need to change the bundle identifier.
 
+## Continuous integration
+
+GitHub Actions runs the dictionary script tests on every pull request. It does not build or test the app. See [Continuous integration](ci.md).
+
 ## Layout
 
 | Path | Contents |

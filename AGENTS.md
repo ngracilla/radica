@@ -19,6 +19,8 @@ Dictionary script tests, and the check of a built dictionary:
 
 Running on the iPhone is done from Xcode.
 
+CI runs only the script tests, so run the build and unit tests here before a merge. `docs/ci.md` explains CI; update it with any change to `.github/workflows/`.
+
 ## Layout
 
 - `Radica/Radica/`: app code
