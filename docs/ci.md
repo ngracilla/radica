@@ -1,6 +1,6 @@
 # Continuous integration (CI)
 
-On each pull request, GitHub runs the dictionary script tests on its own computers. It takes seconds. The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+On each pull request, GitHub runs the dictionary script tests on its own computers. It takes seconds, and it has to pass before a pull request can merge into `main`. The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 **GitHub does not build or test the app.** That happens on your Mac: your coding agent runs the build and unit tests before it merges, and you can run them yourself with the commands in [Setup and development](setup.md#build-and-test).
 
