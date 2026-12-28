@@ -71,7 +71,7 @@ It is added in Xcode, by the developer, with the exact version 6.0.0, since `AGE
 
 ## Risks / Trade-offs
 
-- [The id may show as text in the callout box in Obsidian] → The developer tries one by hand while reviewing this plan, before any file is changed
+- [The id could show as text in the callout box in Obsidian] → Checked by hand on 2026-12-28: an id at the end of a definition does not show in reading view
 - [The first run writes into every word file] → Only the end of the definition line changes, tests compare the rest, and a file that changed meanwhile is read again
 - [Rewriting a definition and deleting its id loses its schedule] → The old lines stay in the history; `docs/setup.md` says to leave the id
 - [A mistaken tap cannot be undone] → The next answer corrects the schedule; undo can follow if it is missed
