@@ -43,7 +43,11 @@ The day SHALL change at 4 in the morning in the time zone where each answer was 
 
 #### Scenario: Another time zone
 - **WHEN** the user travels to another time zone between two answers
-- **THEN** the review works, and an earlier local time does not count as a negative number of days
+- **THEN** each answer counts on its own local day, and an earlier local day counts as no days passed
+
+#### Scenario: Day change after travel to the west
+- **WHEN** the user answers at 05:00 on 28 December in Sydney, at 23:00 on 27 December in Los Angeles, and at 04:05 on 28 December in Los Angeles
+- **THEN** no day passes between the first two answers, and one day passes between the last two
 
 ### Requirement: New words each day
 At most 10 meanings SHALL be new each day. A meaning is new until its first answer. New meanings SHALL come in the order they were saved. Reviews that are due SHALL NOT be limited.

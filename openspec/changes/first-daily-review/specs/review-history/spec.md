@@ -12,8 +12,8 @@ Radica SHALL keep the review history in `reviews.jsonl` at the top of the vault,
 - **THEN** one line of type `review` is added with the meaning's id, the grade, the exercise and the time
 
 #### Scenario: Meaning recorded
-- **WHEN** a meaning gets a new id
-- **THEN** a line of type `sense` with the id, the word's id and the definition is in the history before the id is written to the word file
+- **WHEN** Radica makes an id for a meaning, or first uses an id the user made
+- **THEN** a line of type `sense` with the id, the word's id and the definition is added to the history; for an id Radica makes, before it is written to the word file
 
 #### Scenario: Scheduling settings recorded
 - **WHEN** the history has no line of type `scheduler`, or the last one differs from the settings the app uses
@@ -35,18 +35,18 @@ When reading, the app SHALL skip a line that is damaged, or whose schema or type
 - **THEN** the answer counts once
 
 ### Requirement: The history is not replaced by an empty one
-When the history is in iCloud but not on the device, the app SHALL request it and SHALL NOT start a review until it has been read. When word files have ids but there is no history file, the app SHALL say that the history is missing and SHALL create a new one only when the user asks for it.
+When the history is in iCloud but not on the device, the app SHALL request it and SHALL NOT start a review until it has been read. When word files have ids that Radica made but there is no history file, the app SHALL say that the history is missing and SHALL create a new one only when the user asks for it.
 
 #### Scenario: Still downloading
 - **WHEN** the history is not on the device yet
 - **THEN** the app says it is downloading, and nothing is written
 
 #### Scenario: Missing history
-- **WHEN** word files have ids and `reviews.jsonl` does not exist
+- **WHEN** word files have ids that Radica made and `reviews.jsonl` does not exist
 - **THEN** the app says the history is missing and offers to start a new one
 
 #### Scenario: First use
-- **WHEN** no word file has an id and there is no history file
+- **WHEN** no word file has an id that Radica made and there is no history file
 - **THEN** the file is created without asking
 
 #### Scenario: Unreadable history

@@ -27,6 +27,8 @@ When every word file and the history have been read, one step finds the meanings
 - **Putting an id back** uses the same rule: the same `radica_word_id`, exactly the same definition, and an id that no file has. Matching by sentence was rejected: when the user changes a sentence's meaning in the app, the new meaning would wrongly take over the old one's history.
 - An id in a file without a `sense` line gets one, so a history started again is complete.
 - Meanings are taken in the order their files last changed, oldest first. The order of the `sense` lines is then the order in which new meanings are offered.
+- A definition that already ends with a block id the user made uses that as its id, and only a `sense` line is added. Two ids on one line were rejected: Obsidian would show the first as text, and earlier versions of the app would read it as part of the definition. If another meaning has the same id, the rule for copied ids applies.
+- Only ids in Radica's own form, `s-` and six characters, count as a sign that a history is missing.
 - The writes use the same lock and "apply again if it changed" as a choice.
 
 *Alternative:* give the id in `WordFileStore.save`. Rejected because existing files need the scan step anyway, and choosing would then depend on the history being available.
@@ -51,12 +53,18 @@ A coordinated write adds to the end of the file, with a line break first if the 
 Settings: the FSRS-6 weights named explicitly, 90% recall, no random variation, steps of 1 and 10 minutes, relearning after 10 minutes.
 
 ### Days
-The package counts days by midnight UTC. Each time is therefore moved before it is passed in: the local time from the offset in `at`, minus 4 hours. Midnight for the package is then 4 in the morning for the user. A moved time is never earlier than the one before it, which covers travel to the west.
+The package counts days by midnight UTC, so it is given days that Radica has counted, not the real times.
 
-- An interval in days is read as a day number, and the meaning is due from 4:00 that day.
-- An interval in minutes is added to the real time of the answer.
+- **The day of an answer** is a day number: the local time from the offset in `at`, minus 4 hours.
+- **What the package gets** is a running count for each meaning. Each answer adds the difference between its day and the day of the answer before it, or nothing when that is negative, as after travel to the west. The count is passed in as noon UTC of that day, so the package sees the same whole days.
+- **An interval in days** is added to the answer's own day, not to the running count. The meaning is due from 4:00 local time that day.
+- **An interval in minutes** is added to the real time of the answer.
 
-*Alternative:* wait for the package to make the day configurable (its pull request 37). Rejected, because it is not merged and the shift is a few lines.
+For example, answers at 05:00 on 28 December in Sydney, 23:00 on 27 December in Los Angeles and 04:05 on 28 December in Los Angeles are 0 and then 1 day apart.
+
+*Alternative:* pass moved times that are never earlier than the one before. Rejected, because after travel to the west it can hide a change of day and make a meaning due a day late.
+
+*Alternative:* wait for the package to make the day configurable (its pull request 37). Rejected, because it is not merged and counting the days takes a few lines.
 
 ### The queue
 In order: repeated within minutes and now due, then due by day with the longest overdue first, then new ones up to what is left of the 10. When only meanings due within the next 20 minutes are left, they are shown early, so that a review can be finished in one go. The queue is worked out again after each answer, so nothing about a review in progress has to be saved.
@@ -80,4 +88,4 @@ It is added in Xcode, by the developer, with the exact version 6.0.0, since `AGE
 
 ## Migration Plan
 
-Nothing to convert. Going back to an earlier version is safe: it ignores the ids at the end of definitions and the history file.
+Nothing to convert. Going back to an earlier version is safe: it ignores the one id at the end of a definition, and the history file.
