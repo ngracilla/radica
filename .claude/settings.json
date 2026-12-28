@@ -34,7 +34,46 @@
       "Bash(gh issue comment *)",
       "Skill(openspec-explore)",
       "Bash(git switch *)",
-      "Bash(xcodebuild build *)"
+      "Bash(xcodebuild build *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch)",
+      "Bash(git branch --show-current)",
+      "Bash(git branch -d *)",
+      "Bash(git pull *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(gh pr edit * --add-reviewer *)",
+      "Bash(openspec *)"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push -d *)",
+      "Bash(git push * -d *)",
+      "Bash(git push * :**)",
+      "Bash(git push --prune*)",
+      "Bash(git push * --prune*)",
+      "Bash(git push --mirror*)",
+      "Bash(git push * --mirror*)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push * *:main)",
+      "Bash(git push * *:main *)",
+      "Bash(git push * refs/heads/main)",
+      "Bash(git push * refs/heads/main *)"
     ]
   }
 }
