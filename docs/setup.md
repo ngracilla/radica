@@ -87,7 +87,7 @@ To run on your own iPhone, open `Radica/Radica.xcodeproj` in Xcode and choose yo
 
 ## Continuous integration
 
-GitHub Actions runs two checks on every pull request, from [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): the dictionary script tests, and the build and unit tests on an iOS Simulator. The runner has no iOS 27.3 Simulator, so the workflow builds for iOS 27.0. The dictionary file is not built there, and the dictionary is not checked.
+GitHub Actions checks every pull request: it runs the dictionary script tests, and builds and tests the app when the pull request changes it. See [Continuous integration](ci.md) for how this works.
 
 ## Layout
 

@@ -1,3 +1,4 @@
+# How this works, and when to change it: docs/ci.md
 name: CI
 
 on:
@@ -21,8 +22,34 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts
 
+  changes:
+    name: Find what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      # A pull request is checked out as a merge commit, so its first parent
+      # is main and the difference from it is what the pull request changes.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: diff
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          if grep -qE '^(Radica/|\.github/workflows/)' <<< "$files"; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
   app:
     name: Build and unit tests
+    needs: changes
+    # Runs unless the job above says nothing relevant changed, so that a
+    # failure there cannot skip the tests.
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: xcode-27
     timeout-minutes: 45
     env:
