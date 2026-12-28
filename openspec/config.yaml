@@ -5,8 +5,10 @@ context: |
   iPhone first; Mac and iPad later from the same target. Not published to the App Store for now.
   Xcode 27.3, Swift Testing, signing with a free Personal Team (no iCloud capability).
   Build and test commands are in AGENTS.md. Tasks must say whether the developer
-  (you, new to Xcode) or the coding agent (agent) does them. Verify on the Simulator from the command line;
-  anything about the physical iPhone is checked by the developer.
+  (you, new to Xcode) or the coding agent (agent) does them. Each (agent) task
+  names its check. Archiving the change is the last (agent) task, after QA.
+  Verify on the Simulator from the command line; anything about the physical
+  iPhone is checked by the developer.
   The repository is public.
 githubCopilot:
   cloudAgent: false

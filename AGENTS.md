@@ -41,7 +41,7 @@ Follow the table. Do not ask about a moment the table answers.
 
 ### Always
 
-- The backlog is in GitHub Issues, in the order the milestones give. An issue says what and why, an OpenSpec change in `openspec/changes/` says how, and a pull request implements it.
+- The backlog is in GitHub Issues, one issue per small slice of behavior, in the order the milestones give. An issue says what and why, an OpenSpec change in `openspec/changes/` says how, and a pull request implements it.
 - Every time you mention an issue or pull request, write "Issue" or "PR", its number and its title, such as `Issue #35 Spec: word-note-generation` or `PR #82 Propose the radica-source-id change`: they share one numbering, so a number does not say which it is. The keywords `Fixes #N` and `Refs #N` stay as they are.
 - Do the tasks marked (agent) in the change's `tasks.md` and stop at those marked (you). Mark an (agent) task done only when its check has passed. Never mark a (you) task done on your own.
 - A pull request body links the change folder and says `Fixes #N`, or `Refs #N` if part of the issue stays open. A plan pull request says `Refs #N`. The body also says what changed in `README.md`, or that nothing needed to change.
