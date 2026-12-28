@@ -40,6 +40,55 @@ struct WordFileTests {
 
     private func layout(_ text: String) throws -> WordFileLayout { try #require(WordFileLayout(text)) }
 
+    // MARK: Ids
+
+    @Test func anIDChangesOnlyTheEndOfTheDefinition() throws {
+        let text = WordFixture.text(verb, [("Rendere attuale.", [phone]), ("Informare.", [group])]) + "\nLa mia nota.\n"
+        var layout = try layout(text)
+        layout.setID("s-4kd9qx", of: "Informare.", replacing: nil)
+        #expect(layout.text == text.replacing("> Informare.", with: "> Informare. ^s-4kd9qx"))
+        #expect(layout.meanings.map(\.id) == [nil, "s-4kd9qx"])
+        #expect(layout.meanings.map(\.definition) == ["Rendere attuale.", "Informare."])
+        // Another file, or a definition that has changed.
+        let same = layout.text
+        layout.setID("s-aaaaaa", of: "Informare.", replacing: nil)
+        layout.setID("s-aaaaaa", of: "Altro.", replacing: nil)
+        #expect(layout.text == same)
+        layout.setID("s-bbbbbb", of: "Informare.", replacing: "s-4kd9qx")
+        #expect(layout.text == text.replacing("> Informare.", with: "> Informare. ^s-bbbbbb"))
+    }
+
+    @Test func anIDGoesAfterTheLastLineOfALongDefinition() throws {
+        let text = WordFixture.text(verb, [("Rendere attuale.", [phone])])
+        for ending in ["\n", "\r\n"] {
+            // The second line lost its `>`.
+            let long = text.replacing("> Rendere attuale.", with: "> Rendere\nattuale.  ").replacing("\n", with: ending)
+            var layout = try layout(long)
+            #expect(layout.meanings.map(\.definition) == ["Rendere attuale."])
+            layout.setID("s-4kd9qx", of: "Rendere attuale.", replacing: nil)
+            #expect(layout.text == long.replacing("attuale.  ", with: "attuale. ^s-4kd9qx"))
+            #expect(layout.meanings.map(\.id) == ["s-4kd9qx"])
+        }
+    }
+
+    @Test func theUsersOwnBlockIDIsTheID() throws {
+        let text = WordFixture.text(verb, [("Rendere attuale.", [phone])]).replacing("attuale.", with: "attuale. ^il-mio-1")
+        #expect(try layout(text).meanings.map(\.id) == ["il-mio-1"])
+        // Text that only looks like one.
+        let escaped = WordFixture.text(verb, [("Segno ^abc", [phone])])
+        #expect(try layout(escaped).meanings == [SavedMeaning(definition: "Segno ^abc", sentences: [phone])])
+    }
+
+    @Test func aMeaningKeepsItsIDWhenSentencesChange() throws {
+        var layout = try layout(WordFixture.text(verb, [("Rendere attuale.", [phone])]))
+        layout.setID("s-4kd9qx", of: "Rendere attuale.", replacing: nil)
+        layout.add(group, to: "Rendere attuale.")
+        layout.remove(phone, dictionary: ["Rendere attuale."])
+        #expect(layout.meanings == [SavedMeaning(definition: "Rendere attuale.", sentences: [group], id: "s-4kd9qx")])
+        layout.remove(group, dictionary: ["Rendere attuale."])
+        #expect(layout.meanings.isEmpty)
+    }
+
     // MARK: Layout
 
     @Test func aNewFileHasThePlannedLayout() {

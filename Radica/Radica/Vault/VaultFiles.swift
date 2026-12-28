@@ -76,6 +76,40 @@ nonisolated enum VaultFiles {
         return try result.get()
     }
 
+    /// Adds whole lines to the end of a file, without writing the text before them again.
+    /// Without `creating`, a file that is not there is an error.
+    static func append(_ lines: String, to url: URL, creating: Bool) throws {
+        var coordinationError: NSError?
+        var result: Result<Void, Error>?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
+            result = Result {
+                if creating, !FileManager.default.fileExists(atPath: url.path) {
+                    return try Data(lines.utf8).write(to: url, options: .withoutOverwriting)
+                }
+                let file = try FileHandle(forUpdating: url)
+                defer { try? file.close() }
+                let end = try file.seekToEnd()
+                var added = Data(lines.utf8)
+                if end > 0 {
+                    try file.seek(toOffset: end - 1)
+                    if try file.read(upToCount: 1) != Data("\n".utf8) { added.insert(UInt8(ascii: "\n"), at: 0) }
+                }
+                do {
+                    try file.seek(toOffset: end)
+                    try file.write(contentsOf: added)
+                    try file.synchronize()
+                } catch {
+                    // Part of a line may have been written; the caller is told that nothing was saved.
+                    try? file.truncate(atOffset: end)
+                    throw error
+                }
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let result else { throw CocoaError(.fileWriteUnknown) }
+        try result.get()
+    }
+
     /// Sets one frontmatter property and leaves the rest alone. A note without frontmatter gains a block.
     /// Notes with Windows line endings (CRLF) keep them.
     static func settingProperty(_ key: String, to value: String, in text: String) -> String {

@@ -32,6 +32,8 @@ nonisolated struct WordFileLayout {
         /// The lines of the definition; empty when there is none.
         let definitionLines: Range<Int>
         let definition: String
+        /// The block id at the end of the definition.
+        let id: String?
         let sentences: [(line: Int, sentence: SavedSentence)]
         /// Where the meaning ends inside its box.
         let end: Int
@@ -57,6 +59,8 @@ nonisolated struct WordFileLayout {
 
     var text: String { lines.map(\.raw).joined(separator: usesCRLF ? "\r\n" : "\n") }
 
+    var wordID: String { properties[Self.idKey]?.first ?? "" }
+
     var name: WordName {
         func list(_ key: String) -> String? {
             let values = (properties[key] ?? []).flatMap { $0.split(separator: ",") }
@@ -81,7 +85,7 @@ nonisolated struct WordFileLayout {
     }
 
     var meanings: [SavedMeaning] {
-        sections.map { SavedMeaning(definition: $0.definition, sentences: $0.sentences.map(\.sentence)) }
+        sections.map { SavedMeaning(definition: $0.definition, sentences: $0.sentences.map(\.sentence), id: $0.id) }
     }
 
     // MARK: Writing
@@ -101,9 +105,9 @@ nonisolated struct WordFileLayout {
         return (lines + ["---", "> \(boxHeader)", ""]).joined(separator: "\n")
     }
 
-    static func randomID() -> String {
+    static func randomID(length: Int = 8) -> String {
         let characters = Array("abcdefghijklmnopqrstuvwxyz0123456789")
-        return String((0..<8).map { _ in characters.randomElement() ?? "a" })
+        return String((0..<length).map { _ in characters.randomElement() ?? "a" })
     }
 
     /// Records the word this one comes from, in place of an earlier one.
@@ -133,6 +137,18 @@ nonisolated struct WordFileLayout {
             bodyStart += 1
         }
         properties["root"] = [root]
+    }
+
+    /// Writes a meaning's id at the end of its definition, in place of `old`. Nothing changes when the file
+    /// no longer has a meaning with this definition and `old` as its id.
+    mutating func setID(_ id: String, of definition: String, replacing old: String?) {
+        // Of two with the same id, the first keeps it.
+        guard let section = sections.last(where: { $0.definition == definition && $0.id == old }),
+              let line = section.definitionLines.last else { return }
+        var raw = lines[line].raw
+        if old != nil, let mark = raw.range(of: Self.idPattern, options: .regularExpression) { raw.removeSubrange(mark) }
+        while raw.last?.isWhitespace == true { raw.removeLast() }
+        lines[line].raw = raw + " ^" + id
     }
 
     /// Adds a sentence under the meaning with this definition, which is added when the file does not have it.
@@ -237,8 +253,8 @@ nonisolated struct WordFileLayout {
             } else {
                 end = ((end - 1..<limit).last { !lines[$0].isBlank } ?? end - 1) + 1
             }
-            return Section(heading: heading, definitionLines: definition,
-                           definition: Self.definition(definition.map { lines[$0].body }), sentences: sentences, end: end)
+            let (text, id) = Self.definition(definition.map { lines[$0].body })
+            return Section(heading: heading, definitionLines: definition, definition: text, id: id, sentences: sentences, end: end)
         }
     }
 
@@ -248,11 +264,17 @@ nonisolated struct WordFileLayout {
         return lines[index...].first { !$0.isBlank }?.isQuoted != true
     }
 
-    private static func definition(_ lines: [String]) -> String {
+    private static let idPattern = #"(^|\s)\^[A-Za-z0-9-]+\s*$"#
+
+    /// A block id at the end is a mark for links and the meaning's id, not part of the text.
+    private static func definition(_ lines: [String]) -> (text: String, id: String?) {
         var text = lines.joined(separator: " ")
-        // A block id at the end is a mark for links, not part of the text.
-        if let id = text.range(of: #"\s\^[A-Za-z0-9-]+$"#, options: .regularExpression) { text.removeSubrange(id) }
-        return MarkdownText.oneLine(MarkdownText.unescaped(text))
+        var id: String?
+        if let mark = text.range(of: idPattern, options: .regularExpression) {
+            id = String(text[mark].trimmingCharacters(in: .whitespaces).dropFirst())
+            text.removeSubrange(mark)
+        }
+        return (MarkdownText.oneLine(MarkdownText.unescaped(text)), id)
     }
 
     /// The properties, each with its value or its list of values.

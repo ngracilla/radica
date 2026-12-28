@@ -113,6 +113,8 @@ nonisolated extension SavedSentence {
 nonisolated struct SavedMeaning: Hashable, Sendable {
     let definition: String
     let sentences: [SavedSentence]
+    /// The lasting id that the review history knows it by; nil while it has none.
+    var id: String? = nil
 }
 
 /// A file in `words`, as read from the vault.
@@ -120,6 +122,8 @@ nonisolated struct WordFile: Hashable, Sendable {
     let note: VaultNote
     let name: WordName
     let meanings: [SavedMeaning]
+    /// `radica_word_id`.
+    let wordID: String
     var modified: Date? = nil
     /// The notes in the vault that its links lead to, by the link's target.
     var linkedPaths: [String: String] = [:]
@@ -133,6 +137,7 @@ nonisolated struct WordFile: Hashable, Sendable {
         self.name = name.lemma.isEmpty
             ? WordName(lemma: title, kind: name.kind, gender: name.gender, auxiliary: name.auxiliary, root: name.root) : name
         self.meanings = layout.meanings
+        self.wordID = layout.wordID
         self.modified = modified
         self.linkedPaths = linkedPaths
     }
