@@ -87,7 +87,7 @@ To run on your own iPhone, open `Radica/Radica.xcodeproj` in Xcode and choose yo
 
 ## Continuous integration
 
-GitHub Actions checks every pull request: it runs the dictionary script tests, and builds and tests the app when the pull request changes it. See [Continuous integration](ci.md) for how this works.
+GitHub Actions runs the dictionary script tests on every pull request. It does not build or test the app. See [Continuous integration](ci.md).
 
 ## Layout
 

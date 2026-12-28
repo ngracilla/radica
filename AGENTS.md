@@ -19,7 +19,7 @@ Dictionary script tests, and the check of a built dictionary:
 
 Running on the iPhone is done from Xcode.
 
-CI runs the script tests on every pull request, and the unit tests when the app or a workflow changes. `docs/ci.md` explains it; update it with any change to `.github/workflows/`.
+CI runs only the script tests, so run the build and unit tests here before a merge. `docs/ci.md` explains CI; update it with any change to `.github/workflows/`.
 
 ## Layout
 
