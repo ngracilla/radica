@@ -19,6 +19,8 @@ Dictionary script tests, and the check of a built dictionary:
 
 Running on the iPhone is done from Xcode.
 
+CI (`.github/workflows/ci.yml`) runs the unit tests and the script tests on every pull request.
+
 ## Layout
 
 - `Radica/Radica/`: app code
